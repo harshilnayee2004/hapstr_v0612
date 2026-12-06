@@ -134,7 +134,7 @@ export default function SignupsTrendCard({ series, status = 'ready', title = 'Si
     body = (
       <div className="flex h-full flex-col items-center justify-center gap-2" role="status">
         <AlertTriangle className="h-5 w-5 text-ds-error" aria-hidden />
-        <p className="text-[13px] text-ds-text-1">Couldn’t load signups for this range.</p>
+        <p className="text-[14px] text-ds-text-1">Couldn’t load signups for this range.</p>
       </div>
     );
   } else if (status === 'unavailable') {
@@ -148,7 +148,7 @@ export default function SignupsTrendCard({ series, status = 'ready', title = 'Si
         action={onPickRange ? (
           <div className="flex gap-2">
             {[['week', '7d'], ['month', '30d'], ['quarter', '90d']].map(([v, l]) => (
-              <button key={v} type="button" onClick={() => onPickRange(v)} className="h-8 rounded-[8px] border border-ds-border bg-ds-surface px-3 text-[13px] font-medium text-ds-text-1 transition-colors hover:bg-ds-surface-2">{l}</button>
+              <button key={v} type="button" onClick={() => onPickRange(v)} className="h-8 rounded-[8px] border border-ds-border bg-ds-surface px-3 text-[14px] font-medium text-ds-text-1 transition-colors hover:bg-ds-surface-2">{l}</button>
             ))}
           </div>
         ) : null}
@@ -221,7 +221,7 @@ export default function SignupsTrendCard({ series, status = 'ready', title = 'Si
   return (
     <Card className={`flex flex-col p-4 transition-[box-shadow,border-color] duration-200 hover:border-ds-icon-muted hover:shadow-ds-2 ${className}`} aria-label={heading}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[15px] font-semibold leading-[22px] text-ds-text-1">{heading}</h2>
+        <h2 className="text-[16px] font-semibold leading-[22px] text-ds-text-1">{heading}</h2>
         <div className="flex items-center gap-3 text-[12px] leading-4 text-ds-text-3">
           {showLegend ? (
             <span className="flex items-center gap-3" aria-hidden>

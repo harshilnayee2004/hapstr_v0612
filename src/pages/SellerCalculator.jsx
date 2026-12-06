@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { estimateMonthlyInsurance } from '@/lib/buyingCostCalc';
 import {
@@ -37,6 +37,12 @@ export default function SellerCalculator() {
   });
   const [listingDraft, setListingDraft] = useState(null);
   const [published, setPublished] = useState(null);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Seller calculator · HapSTR';
+    return () => { document.title = previousTitle; };
+  }, []);
 
   const updateInputs = useCallback((patch) => {
     setInputs((prev) => ({ ...prev, ...patch }));
@@ -169,9 +175,9 @@ export default function SellerCalculator() {
       ) : null}
 
       {step === 6 ? (
-        <p className="mt-8 text-center text-xs text-slate-400">
+        <p className="mt-8 text-center text-xs/[1.5] text-[#5B6577]">
           Prefer an agent now?{' '}
-          <Link to={REALTOR_LOGIN_HREF} className="font-semibold text-slate-600 underline">
+          <Link to={REALTOR_LOGIN_HREF} className="font-semibold text-[#1A1A2E] underline underline-offset-2">
             Sign in as a realtor
           </Link>
         </p>

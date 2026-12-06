@@ -24,7 +24,7 @@ export default function AdminConversionCards({ people, data, isPending, isAllTim
             sub={loading ? 'Loading totals…' : sub} compact />;
         })}
       </div>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[12px] text-slate-500">
         Based on recorded totals, not matched visitor journeys. Creation rates are per 100 visitors and can exceed 100.
       </p>
     </section>

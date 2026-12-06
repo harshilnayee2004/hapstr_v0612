@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, Menu } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import { getRouteMeta, workspaceHome } from '@/lib/workspaceRoutes';
 import { useBackLabel, useWorkspaceBack } from './useWorkspaceBack';
 import CountBadge from './CountBadge';
@@ -30,14 +30,16 @@ export function WorkspaceTopBar({ workspace, onOpenMore, moreCount = 0 }) {
       }`}
     >
       {isRoot ? (
-        <Link
-          to={workspaceHome(workspace)}
-          className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5"
-          aria-label={`${areaLabel} home`}
-        >
-          <HapstrLogo height={22} variant="ink" />
-          <span className="truncate text-[13px] font-medium text-[var(--hs-text-3)]">{areaLabel}</span>
-        </Link>
+        <div className="flex min-w-0 flex-1 items-center gap-1 pl-1">
+          <HapstrLogo height={22} variant="ink" to={HAPSTR_HOME_PATH} linkClassName="px-1.5" />
+          <Link
+            to={workspaceHome(workspace)}
+            className="flex min-h-[44px] min-w-0 items-center rounded-xl px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E]"
+            aria-label={`${areaLabel} home`}
+          >
+            <span className="truncate text-[13px] font-medium text-[var(--hs-text-3)]">{areaLabel}</span>
+          </Link>
+        </div>
       ) : (
         <>
           <button

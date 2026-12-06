@@ -6,9 +6,9 @@ export default function AdminFoldersPage() {
     <div>
       <AdminPageHeader
         title="Folders"
-        description="Buyer open-house albums — pictures taken, account IDs, and place (listing city when known)."
+        description="Buyer open-house albums: when they were created, where, and which ones people actually used."
       />
-      <AdminFolderStatsCard />
+      <AdminFolderStatsCard showHeading={false} />
     </div>
   );
 }

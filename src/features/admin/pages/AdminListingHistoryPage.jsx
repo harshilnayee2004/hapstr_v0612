@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { History, Archive, Play, Loader2 } from 'lucide-react';
+import { Archive, Play, Loader2 } from 'lucide-react';
+import { AdminErrorState, AdminPageHeader } from '@/features/admin/components/AdminPrimitives';
 import { fetchListingHistoryAdmin, runListingHistoryMigration } from '@/lib/listingHistory';
 import ListingHistoryTable from '@/components/listingHistory/ListingHistoryTable';
 import { toast } from '@/components/ui/use-toast';
@@ -70,63 +71,56 @@ export default function AdminListingHistoryPage() {
   const orphanedCount = rows.filter((r) => r.status === 'orphaned').length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <History className="w-6 h-6 text-primary" /> Listing URL History
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Saved property URLs and share links, excluding known mockups and test records.
-            Orphaned rows refer to deleted listings.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <label className="inline-flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={includeArchived}
-              onChange={(e) => setIncludeArchived(e.target.checked)}
-              className="w-4 h-4 rounded border-border accent-primary"
-            />
-            <Archive className="w-4 h-4" /> Show archived
-          </label>
-          <button
-            type="button"
-            onClick={runMigration}
-            disabled={migrating}
-            title="One-time backfill from existing listings — does not run automatically"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-foreground text-sm font-semibold hover:bg-secondary/80 disabled:opacity-50"
-          >
-            {migrating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            Run migration
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="URL history"
+        description="Every saved property URL and share link. Mock-ups and test records are left out."
+        actions={(
+          <>
+            <label className="adm-btn adm-press cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={includeArchived}
+                onChange={(e) => setIncludeArchived(e.target.checked)}
+                className="h-4 w-4 rounded border-ds-border accent-[#0F172A]"
+              />
+              <Archive className="h-4 w-4 text-ds-text-2" aria-hidden /> Show archived
+            </label>
+            <button
+              type="button"
+              onClick={runMigration}
+              disabled={migrating}
+              title="One-time backfill from existing listings — does not run automatically"
+              className="adm-btn adm-press"
+            >
+              {migrating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+              Backfill history
+            </button>
+          </>
+        )}
+      />
 
-      <div className="flex gap-3 text-sm">
-        <div className="px-4 py-2 rounded-xl bg-secondary/60 border border-border/60">
-          <span className="text-muted-foreground">Active</span>{' '}
-          <span className="font-bold text-foreground">{activeCount}</span>
-        </div>
-        <div className="px-4 py-2 rounded-xl bg-secondary/60 border border-border/60">
-          <span className="text-muted-foreground">Orphaned</span>{' '}
-          <span className="font-bold text-amber-400">{orphanedCount}</span>
-        </div>
-        <div className="px-4 py-2 rounded-xl bg-secondary/60 border border-border/60">
-          <span className="text-muted-foreground">Total</span>{' '}
-          <span className="font-bold text-foreground">{rows.length}</span>
-        </div>
-      </div>
-
+      {/* Daisy: on error, show ONE honest error card — not "0 / 0 / 0" counts plus an empty-state that says nothing exists. */}
       {error && !loading ? (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 flex items-center justify-between gap-3">
-          <span>{error}</span>
-          <button type="button" onClick={load} className="text-xs font-semibold text-primary shrink-0">Retry</button>
-        </div>
-      ) : null}
-
-      <ListingHistoryTable rows={rows} showRealtor loading={loading} />
+        <AdminErrorState title={error.replace(/\.$/, '')} body="Your saved URLs are safe. Check your connection and try again." onRetry={load} />
+      ) : (
+        <>
+          <dl className="adm-reveal grid grid-cols-3 divide-x divide-ds-divider overflow-hidden rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-1">
+            {[
+              { label: 'Active', value: activeCount, hint: 'Linked to a live listing', tone: 'text-ds-text-1' },
+              { label: 'Orphaned', value: orphanedCount, hint: 'Listing was deleted', tone: orphanedCount > 0 ? 'text-[#B45309]' : 'text-ds-text-1' },
+              { label: 'Total', value: rows.length, hint: includeArchived ? 'Including archived' : 'Archived hidden', tone: 'text-ds-text-1' },
+            ].map((k) => (
+              <div key={k.label} className="p-4 sm:px-6">
+                <dt className="text-[12px] font-medium text-ds-text-2">{k.label}</dt>
+                <dd className={`num mt-1 text-[20px] font-bold leading-7 ${k.tone}`}>{loading ? <span className="ds-skel inline-block h-5 w-8 align-middle" /> : k.value}</dd>
+                <p className="mt-0.5 text-[12px] text-ds-text-3">{k.hint}</p>
+              </div>
+            ))}
+          </dl>
+          <ListingHistoryTable rows={rows} showRealtor loading={loading} />
+        </>
+      )}
     </div>
   );
 }

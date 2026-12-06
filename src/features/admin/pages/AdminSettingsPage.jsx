@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Shield } from 'lucide-react';
-import { AdminPageHeader } from '@/features/admin/components/AdminPrimitives';
+import { ChevronRight, ShieldOff } from 'lucide-react';
+import { AdminPageHeader, AdminSection } from '@/features/admin/components/AdminPrimitives';
 import AdminAccessControl from '@/features/admin/components/AdminAccessControl';
 import InternalTesterSettings from '@/features/admin/components/InternalTesterSettings';
 
@@ -20,42 +20,46 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Settings"
-        description="Admin access control, internal accounts, notifications, and platform configuration."
+        description="Who can use the admin panel, which accounts count as internal, and platform configuration."
       />
 
       <AdminAccessControl />
+
+      {/* Daisy: internal accounts is a link row, not a second primary button competing with "Send invite". */}
+      <Link
+        to="/admin/settings/internal"
+        className="adm-reveal adm-press group flex items-center gap-4 rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 hover:border-[#CBD5E1] hover:bg-[#F8FAFC] sm:p-6"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] bg-ds-surface-2 text-ds-text-1">
+          <ShieldOff className="h-5 w-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold leading-6 text-ds-text-1">Internal accounts</span>
+          <span className="mt-1 block max-w-xl text-[14px] leading-5 text-ds-text-2">
+            Exclude team and QA emails, domains or account IDs from visitors, signups, folders, listings and analytics.
+          </span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-ds-text-3 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+
       <InternalTesterSettings />
 
-      <section className="rounded-xl border border-border/60 bg-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <Shield className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-          <div>
-            <h2 className="text-sm font-bold">Internal accounts</h2>
-            <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Exclude team and QA emails, domains, or Account IDs from visitors, signups, folders, listings, and analytics.
-            </p>
-          </div>
-        </div>
-        <Link
-          to="/admin/settings/internal"
-          className="h-9 inline-flex items-center justify-center px-4 rounded-lg bg-primary text-white text-xs font-semibold shrink-0"
-        >
-          Manage internal accounts
-        </Link>
-      </section>
-
-      <div className="grid md:grid-cols-2 gap-3">
+      {/* Daisy: these were grey rows that looked clickable but did nothing. Now honestly labelled. */}
+      <div className="grid gap-4 md:grid-cols-2">
         {SECTIONS.map((section) => (
-          <section key={section.title} className="rounded-xl border border-border/60 bg-card p-4">
-            <h2 className="text-sm font-bold mb-3">{section.title}</h2>
-            <ul className="space-y-2">
+          <AdminSection
+            key={section.title}
+            title={section.title}
+            actions={<span className="rounded-full bg-ds-surface-2 px-2 py-1 text-[12px] font-semibold text-ds-text-2">Coming soon</span>}
+          >
+            <ul className="divide-y divide-ds-divider">
               {section.items.map((item) => (
-                <li key={item} className="text-sm text-muted-foreground rounded-lg border border-border/40 px-3 py-2 bg-secondary/20">
+                <li key={item} className="py-3 text-[14px] text-ds-text-2 first:pt-0 last:pb-0">
                   {item}
                 </li>
               ))}
             </ul>
-          </section>
+          </AdminSection>
         ))}
       </div>
     </div>

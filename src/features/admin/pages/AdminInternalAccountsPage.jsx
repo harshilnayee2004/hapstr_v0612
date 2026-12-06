@@ -8,6 +8,7 @@ import {
   AdminConfirmButton,
   AdminEmptyState,
   AdminPageHeader,
+  AdminSkeletonRows,
   AdminTableShell,
 } from '@/features/admin/components/AdminPrimitives';
 import { getInternalMatcher, parseInternalRuleInput } from '@/lib/internalAccounts';
@@ -98,21 +99,25 @@ export default function AdminInternalAccountsPage() {
     <div>
       <AdminPageHeader
         title="Internal accounts"
-        description="Exclude HapSTR team and QA from visitors, signups, folders, listings, workspaces, and analytics so you can iterate on real signal."
+        description="Keep HapSTR team and QA out of visitors, signups, folders, listings, workspaces and analytics, so every number is real."
+        back={{ to: '/admin/settings', label: 'Settings' }}
         actions={(
-          <Link to="/admin/users" className="tap44 text-xs font-semibold text-primary hover:underline">
-            Back to Users
+          <Link to="/admin/users" className="adm-btn adm-press">
+            View users
           </Link>
         )}
       />
 
-      <div className="mb-4 rounded-xl border border-border/60 bg-secondary/20 p-4 space-y-3">
-        <p className="text-sm text-muted-foreground">
-          Add by email (<code className="text-[11px]">qa@hapstr.com</code>), domain (
-          <code className="text-[11px]">@hapstr.com</code>), or Account ID for unsigned QR visitors.
-        </p>
+      <div className="adm-reveal mb-6 rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6 space-y-4">
+        <div>
+          <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1">Add an internal account</h2>
+          <p className="mt-1 text-[14px] leading-5 text-ds-text-2">
+            Use an email (<code className="rounded bg-ds-surface-2 px-1 text-[12px]">qa@hapstr.com</code>), a domain (
+            <code className="rounded bg-ds-surface-2 px-1 text-[12px]">@hapstr.com</code>) or an Account ID for QR visitors who never signed up.
+          </p>
+        </div>
         <form
-          className="flex flex-col sm:flex-row gap-2"
+          className="flex flex-col sm:flex-row gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             add.mutate();
@@ -122,23 +127,25 @@ export default function AdminInternalAccountsPage() {
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
             placeholder="email, @domain, or Account ID"
-            className="flex-1 h-9 rounded-lg bg-secondary border border-border px-3 text-sm"
+            aria-label="Email, domain or Account ID"
+            className="adm-input flex-1"
           />
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Note (optional)"
-            className="sm:w-48 h-9 rounded-lg bg-secondary border border-border px-3 text-sm"
+            aria-label="Note (optional)"
+            className="adm-input sm:w-56"
           />
           <button
             type="submit"
             disabled={add.isPending || !raw.trim()}
-            className="h-9 px-4 rounded-lg bg-primary text-white text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
+            className="adm-btn adm-btn-primary adm-press"
           >
-            {add.isPending ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Adding…</> : 'Add'}
+            {add.isPending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Adding…</> : 'Add account'}
           </button>
         </form>
-        <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-[14px] text-ds-text-2 cursor-pointer">
           <input
             type="checkbox"
             checked={thisDevice}
@@ -158,8 +165,8 @@ export default function AdminInternalAccountsPage() {
       </div>
 
       <AdminTableShell>
-        <table className="w-full text-sm">
-          <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+        <table className="w-full">
+          <thead>
             <tr>
               <th className="text-left px-4 py-3">Kind</th>
               <th className="text-left px-4 py-3">Value</th>
@@ -171,51 +178,49 @@ export default function AdminInternalAccountsPage() {
           </thead>
           <tbody className="divide-y divide-border/40">
             {isLoading && (
-              <tr><td colSpan={6} className="px-4 py-6 text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</span>
-              </td></tr>
+              <AdminSkeletonRows rows={4} cols={6} />
             )}
             {!isLoading && refreshing && (
-              <tr><td colSpan={6} className="px-4 py-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Refreshing list…</span>
+              <tr><td colSpan={6} className="px-4 py-2 text-[12px] text-ds-text-2" role="status">
+                <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> Refreshing list…</span>
               </td></tr>
             )}
             {!isLoading && summary.ruleCount === 0 && (
               <tr>
                 <td colSpan={6} className="p-6">
-                  <AdminEmptyState title="No internal accounts yet" description="Add team emails or domains to filter noise." />
+                  <AdminEmptyState compact icon={Shield} title="No internal accounts yet" description="Add a team email or domain above to keep it out of your numbers." />
                 </td>
               </tr>
             )}
             {builtInRows.map((rule) => (
-              <tr key={rule.id} className="opacity-70">
-                <td className="px-4 py-3 text-xs uppercase text-muted-foreground">email</td>
-                <td className="px-4 py-3 font-mono text-xs">{rule.value}</td>
-                <td className="px-4 py-3 text-xs">
+              <tr key={rule.id} className="bg-[#F8FAFC]">
+                <td className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-ds-text-2">email</td>
+                <td className="px-4 py-3 font-mono text-[12px] text-ds-text-1 break-all">{rule.value}</td>
+                <td className="px-4 py-3 text-[12px]">
                   {rule.hasMatch ? (
-                    <span className="text-muted-foreground">{rule.matchedCount} account{rule.matchedCount === 1 ? '' : 's'}</span>
+                    <span className="text-ds-text-2">{rule.matchedCount} account{rule.matchedCount === 1 ? '' : 's'}</span>
                   ) : (
-                    <span className="text-amber-600 font-medium">no matching account</span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#B45309]"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />No match yet</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">Built-in</td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">—</td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">Locked</td>
+                <td className="px-4 py-3 text-[12px] text-ds-text-2">HapSTR</td>
+                <td className="px-4 py-3 text-[12px] text-ds-text-2">—</td>
+                <td className="px-4 py-3 text-[12px] text-ds-text-2">Built-in · locked</td>
               </tr>
             ))}
             {managedRows.map((rule) => (
-              <tr key={rule.id} className="hover:bg-secondary/20">
-                <td className="px-4 py-3 text-xs uppercase text-muted-foreground">{rule.kind}</td>
-                <td className="px-4 py-3 font-mono text-xs">{rule.value}</td>
-                <td className="px-4 py-3 text-xs">
+              <tr key={rule.id}>
+                <td className="px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.04em] text-ds-text-2">{rule.kind}</td>
+                <td className="px-4 py-3 font-mono text-[12px] text-ds-text-1 break-all">{rule.value}</td>
+                <td className="px-4 py-3 text-[12px]">
                   {rule.hasMatch ? (
-                    <span className="text-muted-foreground">{rule.matchedCount} account{rule.matchedCount === 1 ? '' : 's'}</span>
+                    <span className="text-ds-text-2">{rule.matchedCount} account{rule.matchedCount === 1 ? '' : 's'}</span>
                   ) : (
-                    <span className="text-amber-600 font-medium">no matching account</span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#B45309]"><span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />No match yet</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">{rule.added_by_email || '—'}</td>
-                <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                <td className="px-4 py-3 text-[12px] text-ds-text-2">{rule.added_by_email || '—'}</td>
+                <td className="px-4 py-3 text-[12px] text-ds-text-2 whitespace-nowrap">
                   {rule.created_date ? new Date(rule.created_date).toLocaleString() : '—'}
                 </td>
                 <td className="px-4 py-3">
@@ -224,7 +229,7 @@ export default function AdminInternalAccountsPage() {
                     title="Remove internal rule?"
                     description="This account will count in metrics again."
                     confirmLabel="Remove"
-                    className="text-[11px] font-semibold text-red-400"
+                    className="adm-btn adm-btn-sm adm-btn-danger"
                     onConfirm={() => remove.mutate(rule.raw?.id || rule.id)}
                   />
                 </td>
@@ -234,8 +239,8 @@ export default function AdminInternalAccountsPage() {
         </table>
       </AdminTableShell>
 
-      <p className="mt-3 text-[11px] text-muted-foreground flex items-center gap-1.5">
-        <Shield className="w-3.5 h-3.5" />
+      <p className="mt-4 text-[12px] text-ds-text-2 flex items-center gap-2">
+        <Shield className="w-3.5 h-3.5" aria-hidden />
         {summary.ruleCount} rules · {summary.matchedAccountCount} matched accounts. Linked from Users and Analytics.
       </p>
     </div>

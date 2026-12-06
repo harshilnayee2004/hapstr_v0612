@@ -25,7 +25,7 @@ export default function AreaSwitch({ collapsed = false }) {
   return (
     <div className={collapsed ? 'px-1.5' : 'px-1'}>
       {!collapsed && (
-        <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+        <p className="mb-1.5 px-1 text-[12px] font-semibold uppercase tracking-wide text-slate-600">
           You are in
         </p>
       )}

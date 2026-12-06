@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { UserPlus, Heart, Download, ArrowLeft, Map, Images } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import BuyerProfileMenu from '../../showcase/BuyerProfileMenu';
 import { cleanListingText, formatCurrency, listingDisplayTitle, parseListingPrice } from '@/lib/listingDetails';
 
@@ -55,9 +55,7 @@ export default function BuyerWorkspaceHeader({
             <span className="hidden sm:inline">3D Map</span>
           </Link>
         )}
-        <Link to="/buyer-open-house" title="Back to home">
-          <HapstrLogo height={34} variant="pink" />
-        </Link>
+        <HapstrLogo height={34} variant="pink" to={HAPSTR_HOME_PATH} />
       </div>
 
       <div className="min-w-0 flex-1">

@@ -29,9 +29,9 @@ function fmtWhen(iso) {
 function KpiCard({ label, value, hint }) {
   return (
     <div className="rounded-xl border border-border/60 bg-card p-4">
-      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[12px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="text-2xl font-bold mt-1 tabular-nums">{value}</p>
-      {hint ? <p className="text-[11px] text-muted-foreground mt-1">{hint}</p> : null}
+      {hint ? <p className="text-[12px] text-muted-foreground mt-1">{hint}</p> : null}
     </div>
   );
 }
@@ -60,7 +60,7 @@ export default function AdminLiveVisitorFeed({ visitorFeed = [], retention = nul
       <div className="flex items-center gap-2 mb-3">
         <Users className="w-4 h-4 text-primary" />
         <h2 className="text-sm font-bold">People on the site</h2>
-        <span className="ml-auto text-[11px] text-muted-foreground inline-flex items-center gap-1">
+        <span className="ml-auto text-[12px] text-muted-foreground inline-flex items-center gap-1">
           <RotateCcw className="w-3 h-3" /> refreshes ~45s
         </span>
       </div>
@@ -95,7 +95,7 @@ export default function AdminLiveVisitorFeed({ visitorFeed = [], retention = nul
 
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-ds-surface-2 text-[12px] uppercase tracking-[0.04em] text-ds-text-2">
             <tr>
               <th className="text-left px-3 py-2">Location</th>
               <th className="text-left px-3 py-2">Source</th>
@@ -124,11 +124,11 @@ export default function AdminLiveVisitorFeed({ visitorFeed = [], retention = nul
                 <td className="px-3 py-2 text-muted-foreground">{v.lastAction || 'Homepage only'}</td>
                 <td className="px-3 py-2">
                   {v.isReturning ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#15803D]">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Returning
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
                       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground" /> New
                     </span>
                   )}
@@ -141,7 +141,7 @@ export default function AdminLiveVisitorFeed({ visitorFeed = [], retention = nul
           </tbody>
         </table>
         {feed.length > 12 && (
-          <p className="text-[11px] text-muted-foreground mt-2 px-3">Showing 12 of {feed.length} visitors.</p>
+          <p className="text-[12px] text-muted-foreground mt-2 px-3">Showing 12 of {feed.length} visitors.</p>
         )}
       </div>
     </section>

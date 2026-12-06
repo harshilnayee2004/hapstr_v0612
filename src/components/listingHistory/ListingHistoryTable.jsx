@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, History, AlertTriangle, Archive } from 'lucide-react';
 
 const TYPE_TONE = {
-  Zillow: 'bg-blue-500/15 text-blue-300',
-  'Realtor.com': 'bg-emerald-500/15 text-emerald-300',
-  'Realtor.ca': 'bg-emerald-500/15 text-emerald-300',
-  Zolo: 'bg-emerald-500/15 text-emerald-300',
-  Redfin: 'bg-rose-500/15 text-rose-300',
-  MLS: 'bg-amber-500/15 text-amber-300',
-  Hapstr: 'bg-primary/15 text-primary',
-  Other: 'bg-white/10 text-white/60',
+  // Daisy 6 Dec: light-surface AA tones (old 300-weight text was ~1.5:1 on white).
+  Zillow: 'bg-[#EFF6FF] text-[#1D4ED8]',
+  'Realtor.com': 'bg-[#F0FDF4] text-[#15803D]',
+  'Realtor.ca': 'bg-[#F0FDF4] text-[#15803D]',
+  Zolo: 'bg-[#F0FDF4] text-[#15803D]',
+  Redfin: 'bg-[#FFF1F2] text-[#BE123C]',
+  MLS: 'bg-[#FFFBEB] text-[#B45309]',
+  Hapstr: 'bg-[#F1F5F9] text-[#0F172A]',
+  Other: 'bg-[#F1F5F9] text-[#475569]',
 };
 
 const SOURCE_LABEL = {
@@ -26,20 +27,20 @@ const SOURCE_LABEL = {
 function StatusPill({ status }) {
   if (status === 'archived') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/50">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#F1F5F9] text-[#475569]">
         <Archive className="w-3 h-3" /> Archived
       </span>
     );
   }
   if (status === 'orphaned') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#FFFBEB] text-[#B45309]">
         <AlertTriangle className="w-3 h-3" /> Orphaned
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#F0FDF4] text-[#15803D]">
       Active
     </span>
   );
@@ -80,7 +81,7 @@ export default function ListingHistoryTable({ rows = [], showRealtor = false, lo
     return (
       <div className="space-y-2" role="status" aria-label="Loading history">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-16 animate-pulse rounded-xl border border-border/60 bg-secondary/30" />
+          <div key={i} className="ds-skel h-16 rounded-xl" />
         ))}
       </div>
     );
@@ -108,7 +109,7 @@ export default function ListingHistoryTable({ rows = [], showRealtor = false, lo
         return (
           <div key={r.id} className="p-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${TYPE_TONE[r.url_type] || TYPE_TONE.Other}`}>
+              <span className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold ${TYPE_TONE[r.url_type] || TYPE_TONE.Other}`}>
                 {r.url_type || 'Other'}
               </span>
               <StatusPill status={r.status} />
@@ -175,7 +176,7 @@ export default function ListingHistoryTable({ rows = [], showRealtor = false, lo
                   )}
                 </td>
                 <td className="px-4 py-2.5">
-                  <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${TYPE_TONE[r.url_type] || TYPE_TONE.Other}`}>
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold ${TYPE_TONE[r.url_type] || TYPE_TONE.Other}`}>
                     {r.url_type || 'Other'}
                   </span>
                 </td>
@@ -197,7 +198,7 @@ export default function ListingHistoryTable({ rows = [], showRealtor = false, lo
                       View
                     </Link>
                   ) : (
-                    <span className="text-muted-foreground/40 text-xs">—</span>
+                    <span className="text-muted-foreground text-xs">—</span>
                   )}
                 </td>
               </tr>

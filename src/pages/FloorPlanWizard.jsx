@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { track } from '@/lib/analytics';
 import { ArrowLeft } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import FloorPlanUploadStep from '@/components/floorplan/FloorPlanUploadStep';
 import CategoryPhotosStep from '@/components/floorplan/CategoryPhotosStep';
 import StitchPreviewStep from '@/components/floorplan/StitchPreviewStep';
@@ -21,9 +21,7 @@ export default function FloorPlanWizard() {
               <ArrowLeft className="w-4 h-4" /> Free Start
             </Link>
           </div>
-          <Link to="/buyer-open-house" className="flex items-center">
-                <HapstrLogo height={28} variant="ink" />
-          </Link>
+          <HapstrLogo height={28} variant="ink" to={HAPSTR_HOME_PATH} />
           <div className="w-24" aria-hidden />
         </div>
       </header>

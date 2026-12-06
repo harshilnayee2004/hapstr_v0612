@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import SidebarProfileMenu from '@/components/SidebarProfileMenu';
 import LanguageToggle from '@/components/LanguageToggle';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import AreaSwitch from '@/components/AreaSwitch';
 import { useRealtorUnreadCount } from '@/hooks/useUnreadMessageCount';
 import CountBadge from '@/components/workspace-shell/CountBadge';
@@ -54,18 +54,16 @@ export default function SidebarNav({ collapsed, onToggle }) {
           </button>
         )}
         {!collapsed && (
-          <Link to="/app" className="flex min-w-0 flex-1 items-center gap-2.5" title="Realtor home">
-            <HapstrLogo height={30} variant="ink" />
-            <div className="min-w-0 leading-tight">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <HapstrLogo height={30} variant="ink" to={HAPSTR_HOME_PATH} />
+            <Link to="/app" className="min-w-0 flex-1 rounded-lg py-1 leading-tight outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2" title="Realtor home">
               <p className="truncate text-[13px] font-bold text-slate-900">Realtor</p>
               <p className="truncate text-[11px] text-slate-500">Your work home</p>
-            </div>
-          </Link>
+            </Link>
+          </div>
         )}
         {collapsed && (
-          <Link to="/app" aria-label="Realtor home" className="flex items-center justify-center">
-            <HapstrLogo height={24} variant="ink" />
-          </Link>
+          <HapstrLogo height={24} variant="ink" to={HAPSTR_HOME_PATH} linkClassName="justify-center" />
         )}
       </div>
 

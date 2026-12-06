@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -19,11 +19,11 @@ import {
   FolderOpen,
   UserCog,
 } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import AreaSwitch from '@/components/AreaSwitch';
-import AdminWorkspaceHeadline from '@/components/admin/AdminWorkspaceHeadline';
 import { useAuth } from '@/lib/AuthContext';
 import { useAdminSearch } from '@/features/admin/hooks/useAdminData';
+import { adminDocumentTitle, DEFAULT_DOCUMENT_TITLE } from '@/features/admin/adminTitles';
 import { useAdminFeedbackUnread } from '@/features/admin/hooks/useAdminFeedbackUnread';
 import { feedbackBadgeLabel, hasUnreadNotifications } from '@/lib/adminFeedbackBadge';
 import { toast } from '@/components/ui/use-toast';
@@ -44,7 +44,7 @@ const NAV_SECTIONS = [
       { to: '/admin/users', label: 'Users', icon: Users },
       { to: '/admin/listings', label: 'Listings', icon: Box },
       { to: '/admin/folders', label: 'Folders', icon: FolderOpen },
-      { to: '/admin/listing-history', label: 'URL History', icon: History },
+      { to: '/admin/listing-history', label: 'URL history', icon: History },
       { to: '/admin/workspaces', label: 'Workspaces', icon: Layers },
     ],
   },
@@ -60,7 +60,7 @@ const NAV_SECTIONS = [
     label: 'System',
     items: [
       { to: '/admin/settings', label: 'Settings', icon: Settings, end: true },
-      { to: '/admin/settings/internal', label: 'Internal testers', icon: UserCog },
+      { to: '/admin/settings/internal', label: 'Internal accounts', icon: UserCog },
     ],
   },
 ];
@@ -114,7 +114,7 @@ function NavItems({ onNavigate, feedbackUnreadCount = null }) {
     <>
       {NAV_SECTIONS.map((section) => (
         <div key={section.label} className="mb-4">
-          <p className="px-3 mb-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-ds-text-3">
+          <p className="px-3 mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ds-text-3">
             {section.label}
           </p>
           <div className="space-y-0.5">
@@ -125,7 +125,7 @@ function NavItems({ onNavigate, feedbackUnreadCount = null }) {
                 end={end}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex h-9 items-center gap-2.5 px-3 rounded-[10px] text-[13px] font-medium transition-colors duration-200 ${
+                  `adm-press flex h-10 items-center gap-3 px-3 rounded-[8px] text-[14px] font-medium ${
                     isActive
                       ? 'bg-ds-text-1 text-white shadow-ds-1'
                       : 'text-ds-text-2 hover:text-ds-text-1 hover:bg-ds-surface-2'
@@ -153,6 +153,11 @@ export default function AdminLayout() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pageTitle = adminPageTitle(pathname);
+
+  // Browser-tab title: "<Page> · Admin · HapSTR", set once here from the route. On leaving admin, reset to
+  // the neutral default (never a captured value, which can be stale) so the next page sets its own.
+  useEffect(() => { document.title = adminDocumentTitle(pathname); }, [pathname]);
+  useEffect(() => () => { document.title = DEFAULT_DOCUMENT_TITLE; }, []);
   const { data: searchResults } = useAdminSearch(query);
   const feedbackUnreadCount = useAdminFeedbackUnread();
 
@@ -169,46 +174,44 @@ export default function AdminLayout() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <div className="workspace-light ds flex h-screen overflow-hidden bg-ds-bg text-ds-text-1">
-      <aside className="hidden lg:flex w-60 shrink-0 flex-col border-r border-slate-200/80 bg-white">
-        <div className="h-14 px-4 flex items-center border-b border-slate-100">
-          <Link to="/admin" className="flex items-center gap-2.5 min-w-0" title="Admin home">
-            <HapstrLogo height={28} variant="ink" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-900 leading-tight">HapSTR Admin</p>
-              <p className="text-[10px] text-slate-500 truncate">Platform control</p>
-            </div>
-          </Link>
+    <div className="workspace-light ds flex h-screen overflow-hidden bg-ds-bg text-ds-text-1" data-admin-shell="daisy-1206">
+      <aside className="hidden lg:flex w-60 shrink-0 flex-col border-r border-ds-border bg-ds-surface">
+        <div className="h-16 px-4 flex items-center border-b border-ds-divider">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <HapstrLogo height={28} variant="ink" to={HAPSTR_HOME_PATH} />
+            <Link to="/admin" className="min-w-0 flex-1 rounded-lg py-1 leading-tight outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2" title="Admin home">
+              <p className="text-[14px] font-bold text-ds-text-1 leading-5">HapSTR Admin</p>
+              <p className="text-[12px] text-ds-text-3 leading-4 truncate">Platform control</p>
+            </Link>
+          </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-3">
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Admin">
           <NavItems feedbackUnreadCount={feedbackUnreadCount} />
         </nav>
 
-        <div className="p-3 border-t border-slate-100">
+        <div className="p-3 border-t border-ds-divider">
           <AreaSwitch />
         </div>
       </aside>
 
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Close menu" onClick={closeMobile} />
-          <aside className="relative w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 flex flex-col shadow-xl">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-slate-100">
-              <Link to="/admin" onClick={closeMobile} title="Admin home">
-                <HapstrLogo height={26} variant="ink" />
-              </Link>
-              <button type="button" onClick={closeMobile} className="text-slate-500 p-1">
+          <button type="button" className="adm-backdrop absolute inset-0 bg-slate-900/40" aria-label="Close menu" onClick={closeMobile} />
+          <aside className="adm-drawer relative w-72 max-w-[85vw] h-full bg-ds-surface border-r border-ds-border flex flex-col shadow-ds-2" role="dialog" aria-modal="true" aria-label="Admin menu">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-ds-divider">
+              <HapstrLogo height={26} variant="ink" to={HAPSTR_HOME_PATH} onClick={closeMobile} />
+              <button type="button" onClick={closeMobile} className="adm-press tap44 h-10 w-10 -mr-2 rounded-[8px] flex items-center justify-center text-ds-text-2 hover:bg-ds-surface-2" aria-label="Close menu">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto px-2 py-3">
+            <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Admin">
               <NavItems
                 onNavigate={closeMobile}
                 feedbackUnreadCount={feedbackUnreadCount}
               />
             </nav>
-            <div className="p-3 border-t border-slate-100">
+            <div className="p-3 border-t border-ds-divider">
               <AreaSwitch />
             </div>
           </aside>
@@ -217,11 +220,11 @@ export default function AdminLayout() {
 
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Dashboard shows its own quiet Live pill in the page header. */}
-        {pathname !== '/admin' ? <AdminWorkspaceHeadline /> : null}
-        <header className="h-14 shrink-0 border-b border-slate-200/80 bg-white px-3 sm:px-5 flex items-center gap-2 sm:gap-3">
+        {/* Daisy: the full-width Live strip is now a compact pill in the header (saves 32px of chrome per page). */}
+        <header className="h-16 shrink-0 border-b border-ds-border bg-ds-surface px-4 sm:px-6 flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            className="tap44 lg:hidden h-9 w-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600"
+            className="adm-press tap44 lg:hidden h-10 w-10 rounded-[8px] border border-ds-border bg-ds-surface flex items-center justify-center text-ds-text-2 hover:bg-ds-surface-2"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
           >
@@ -229,26 +232,27 @@ export default function AdminLayout() {
           </button>
 
           {!searchOpen ? (
-            <h1 className="sm:hidden flex-1 min-w-0 truncate text-[15px] font-semibold text-slate-900" data-testid="admin-page-title">
+            <p className="sm:hidden flex-1 min-w-0 truncate text-[16px] font-semibold text-ds-text-1" data-testid="admin-page-title">
               {pageTitle}
-            </h1>
+            </p>
           ) : null}
 
           <div className={`relative flex-1 max-w-xl ${searchOpen ? '' : 'hidden sm:block'}`}>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ds-text-3" aria-hidden />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoFocus={searchOpen}
               onBlur={() => { if (!query) setSearchOpen(false); }}
               placeholder="Search users, listings, workspaces…"
-              className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 focus:border-slate-400"
+              aria-label="Search admin"
+              className="adm-input pl-9"
             />
             {resultGroups.length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1 rounded-xl border border-slate-200 bg-white shadow-lg z-40 overflow-hidden max-h-80 overflow-y-auto">
+              <div className="ds-enter absolute top-full left-0 right-0 mt-2 rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-2 z-40 overflow-hidden max-h-80 overflow-y-auto">
                 {resultGroups.map((group) => (
                   <div key={group.label} className="py-2">
-                    <p className="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">
+                    <p className="px-3 text-[12px] uppercase tracking-[0.06em] text-ds-text-3 font-semibold mb-1">
                       {group.label}
                     </p>
                     {group.items.map((item) => (
@@ -259,7 +263,7 @@ export default function AdminLayout() {
                           setQuery('');
                           navigate(item.to);
                         }}
-                        className="w-full text-left px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 truncate"
+                        className="adm-press w-full text-left px-3 py-2 text-[14px] text-ds-text-1 hover:bg-ds-surface-2 truncate"
                       >
                         {item.title}
                       </button>
@@ -271,10 +275,16 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
+            {pathname !== '/admin' ? (
+              <span className="hidden md:inline-flex h-7 items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 text-[12px] font-semibold text-[#15803D]" title="Connected to HapSTR data">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden />
+                Live
+              </span>
+            ) : null}
             {!searchOpen ? (
               <button
                 type="button"
-                className="tap44 sm:hidden h-9 w-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-500"
+                className="adm-press tap44 sm:hidden h-10 w-10 rounded-[8px] border border-ds-border bg-ds-surface flex items-center justify-center text-ds-text-2 hover:bg-ds-surface-2"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search"
               >
@@ -285,13 +295,14 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setQuickOpen((v) => !v)}
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                aria-expanded={quickOpen}
+                className="adm-btn adm-press hidden sm:inline-flex"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4" aria-hidden />
                 Quick actions
               </button>
               {quickOpen && (
-                <div className="absolute right-0 top-full mt-1 w-48 rounded-xl border border-slate-200 bg-white shadow-lg z-40 py-1">
+                <div className="ds-enter absolute right-0 top-full mt-2 w-52 rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-2 z-40 py-1">
                   {[
                     { label: 'Feedback', path: '/admin/feedback' },
                     { label: 'Invite admin', path: '/admin/settings' },
@@ -299,7 +310,7 @@ export default function AdminLayout() {
                     <button
                       key={item.label}
                       type="button"
-                      className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                      className="adm-press w-full text-left px-4 py-2 text-[14px] text-ds-text-1 hover:bg-ds-surface-2"
                       onClick={() => {
                         setQuickOpen(false);
                         navigate(item.path);
@@ -315,7 +326,7 @@ export default function AdminLayout() {
 
             <button
               type="button"
-              className="tap44 relative h-9 w-9 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+              className="adm-press tap44 relative h-10 w-10 rounded-[8px] border border-ds-border bg-ds-surface flex items-center justify-center text-ds-text-2 hover:text-ds-text-1 hover:bg-ds-surface-2"
               title="Notifications"
               aria-label={hasUnreadNotifications(feedbackUnreadCount) ? `Notifications: ${feedbackUnreadCount} unread` : 'Notifications'}
               onClick={() => (hasUnreadNotifications(feedbackUnreadCount)
@@ -328,20 +339,20 @@ export default function AdminLayout() {
               ) : null}
             </button>
 
-            <div className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
+            <div className="h-10 px-2 sm:px-3 rounded-[8px] border border-ds-border bg-ds-surface flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-ds-surface-2 text-ds-text-1 flex items-center justify-center">
                 <Shield className="w-3.5 h-3.5" />
               </div>
               <div className="hidden sm:block leading-tight min-w-0">
-                <p className="text-xs font-semibold truncate text-slate-900">{user?.full_name || 'Admin'}</p>
-                <p className="text-[10px] text-slate-500 truncate">{user?.email}</p>
+                <p className="text-[12px] font-semibold truncate text-ds-text-1 leading-4">{user?.full_name || 'Admin'}</p>
+                <p className="text-[12px] text-ds-text-3 truncate leading-4 max-w-[180px]">{user?.email}</p>
               </div>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 xl:px-8 flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col">
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 md:p-6 xl:p-8 flex flex-col">
+          <div key={pathname} className="adm-page flex-1 min-h-0 flex flex-col w-full max-w-[1360px] mx-auto">
             <Outlet />
           </div>
         </main>

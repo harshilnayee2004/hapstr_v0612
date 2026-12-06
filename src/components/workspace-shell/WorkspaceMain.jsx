@@ -24,6 +24,11 @@ export default function WorkspaceMain({ className = '' }) {
     document.title = documentTitleFor(pathname);
   }, [pathname]);
 
+  // Leaving the shell (workspace -> admin / public page) resets to the neutral default. Do NOT capture
+  // document.title at mount: when arriving from another titled page (e.g. admin) that value is stale and
+  // would leak back onto the next page. The destination page sets its own title in its own effect.
+  useEffect(() => () => { document.title = 'HapSTR'; }, []);
+
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;

@@ -1,3 +1,4 @@
+import LoadError from '@/components/ds/LoadError';
 import { useEffect, useMemo, useState } from 'react';
 import { useAdminDashboardMode, useAdminFolderStats } from '@/features/admin/hooks/useAdminData';
 import { fetchLiveFolderStats } from '@/features/admin/data/liveAdminData';
@@ -134,7 +135,7 @@ function DayCell({ cell, max, selected, isToday, details, onSelect }) {
           {cell.day}
         </span>
         <span
-          className={`text-[13px] font-bold tabular-nums ${
+          className={`text-[14px] font-bold tabular-nums ${
             cell.folders ? (textDark ? 'text-white' : 'text-slate-900') : textDark ? 'text-white/50' : 'text-slate-300'
           }`}
         >
@@ -158,7 +159,7 @@ function DayCell({ cell, max, selected, isToday, details, onSelect }) {
               : 'No folders created'}
           </p>
           {cell.folders && details ? (
-            <p className="mt-1 text-[11px] leading-snug text-slate-300">
+            <p className="mt-1 text-[12px] leading-snug text-slate-300">
               {formatNumber(details.active)} active
               {details.photos ? ` · ${formatNumber(details.photos)} photos` : ''}
               {details.tours ? ` · ${formatNumber(details.tours)} tours` : ''}
@@ -180,8 +181,8 @@ function DayCell({ cell, max, selected, isToday, details, onSelect }) {
 
 function Kpi({ label, value, sub, tone = 'default', progress }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
-      <p className="text-[12px] font-medium text-slate-500">{label}</p>
+    <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-ds-1 sm:p-6">
+      <p className="text-[12px] font-medium text-[#475569]">{label}</p>
       <p
         className={`mt-1 text-[28px] font-bold tabular-nums tracking-tight ${
           tone === 'success' ? 'text-emerald-600' : 'text-slate-900'
@@ -276,7 +277,7 @@ function MonthHeatmapCalendar({ folders = [], calendar = [], onSelectDay, select
     <div className="flex h-full min-h-[420px] flex-col">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-slate-900">Folders created</p>
+          <p className="text-[14px] font-semibold text-slate-900">Folders created</p>
           <p className="text-[12px] text-slate-600">Darker blue means more folders that day · click a square to filter</p>
         </div>
 
@@ -295,7 +296,7 @@ function MonthHeatmapCalendar({ folders = [], calendar = [], onSelectDay, select
               aria-label="Month"
               value={monthIndex}
               onChange={(e) => setMonthSelect(e.target.value)}
-              className="h-8 rounded-lg border-0 bg-transparent px-1.5 text-[13px] font-semibold text-slate-900 focus:outline-none focus:ring-0"
+              className="h-8 rounded-lg border-0 bg-transparent px-1.5 text-[14px] font-semibold text-slate-900 focus:outline-none focus:ring-0"
             >
               {MONTHS_FULL.map((name, i) => (
                 <option key={name} value={i}>
@@ -307,7 +308,7 @@ function MonthHeatmapCalendar({ folders = [], calendar = [], onSelectDay, select
               aria-label="Year"
               value={year}
               onChange={(e) => setYearSelect(e.target.value)}
-              className="h-8 rounded-lg border-0 bg-transparent px-1.5 text-[13px] font-semibold text-slate-900 focus:outline-none focus:ring-0"
+              className="h-8 rounded-lg border-0 bg-transparent px-1.5 text-[14px] font-semibold text-slate-900 focus:outline-none focus:ring-0"
             >
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -325,7 +326,7 @@ function MonthHeatmapCalendar({ folders = [], calendar = [], onSelectDay, select
               ›
             </button>
           </div>
-          <div className="flex items-center gap-1 text-[11px] text-slate-500">
+          <div className="flex items-center gap-1 text-[12px] text-slate-500">
             <span>Less</span>
             {INTENSITY.map((c) => (
               <span key={c} className="inline-block h-3 w-3 rounded-[3px]" style={{ backgroundColor: c }} />
@@ -335,7 +336,7 @@ function MonthHeatmapCalendar({ folders = [], calendar = [], onSelectDay, select
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+      <div className="grid grid-cols-7 gap-1.5 text-center text-[12px] font-semibold uppercase tracking-wide text-slate-500">
         {WEEKDAYS.map((d) => (
           <div key={d} className="py-1">
             {d}
@@ -434,7 +435,7 @@ function TablePhotoThumbs({ urls = [], photoCount = 0 }) {
         </span>
       ))}
       {photoCount > visible.length ? (
-        <span className="pl-1 text-[11px] font-semibold text-slate-500">
+        <span className="pl-1 text-[12px] font-semibold text-slate-500">
           +{photoCount - visible.length}
         </span>
       ) : null}
@@ -484,7 +485,7 @@ function PicturesTaken({ urls = [], totalCount = 0 }) {
         ))}
       </div>
       {totalCount > visible.length ? (
-        <p className="mt-1.5 text-[11px] text-slate-500">
+        <p className="mt-1.5 text-[12px] text-slate-500">
           Showing {visible.length} of {formatNumber(totalCount)}
         </p>
       ) : null}
@@ -515,7 +516,7 @@ function FolderDetail({ row, onClose }) {
               <DialogDescription className="text-left">
                 {row.location ? <span>{row.location}</span> : <span>No place on file</span>}
                 {row.accountId ? (
-                  <span className="mt-1 block font-mono text-[11px] text-slate-500">Account {row.accountId}</span>
+                  <span className="mt-1 block font-mono text-[12px] text-slate-500">Account {row.accountId}</span>
                 ) : null}
               </DialogDescription>
             </DialogHeader>
@@ -545,7 +546,7 @@ function FolderDetail({ row, onClose }) {
                 {events.map((e) => (
                   <li key={e.label} className="relative">
                     <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#3B9BE8] ring-4 ring-white" />
-                    <p className="text-[13px] font-medium text-slate-900">{e.label}</p>
+                    <p className="text-[14px] font-medium text-slate-900">{e.label}</p>
                     <p className="text-[12px] text-slate-600">{formatWhen(e.at)}</p>
                   </li>
                 ))}
@@ -564,7 +565,7 @@ function FolderDetail({ row, onClose }) {
 function ActivityPills({ row }) {
   if (!row.active && !row.tourStarted) {
     return (
-      <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-300">
+      <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-300">
         Quiet
       </span>
     );
@@ -572,17 +573,17 @@ function ActivityPills({ row }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {row.photoCount ? (
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">
           {formatNumber(row.photoCount)} {row.photoCount === 1 ? 'photo' : 'photos'}
         </span>
       ) : null}
       {row.messageCount ? (
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-700">
           {formatNumber(row.messageCount)} {row.messageCount === 1 ? 'message' : 'messages'}
         </span>
       ) : null}
       {row.tourStarted ? (
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Tour</span>
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">Tour</span>
       ) : null}
     </div>
   );
@@ -602,7 +603,7 @@ const TIME_CHIPS = [
   { id: '30d', label: 'Last 30 days' },
 ];
 
-export default function AdminFolderStatsCard() {
+export default function AdminFolderStatsCard({ showHeading = true }) {
   const { isProduction } = useAdminDashboardMode();
   const { data, isLoading, isFetching, isError, error } = useAdminFolderStats();
   const [selected, setSelected] = useState(null);
@@ -686,13 +687,15 @@ export default function AdminFolderStatsCard() {
 
   const heading = (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Folders</p>
-        <h2 className="text-[17px] font-bold tracking-tight text-slate-900">Folder creation and engagement</h2>
-        <p className="mt-0.5 text-[13px] leading-snug text-slate-600">
-          See when folders are created, where they are, and which ones people used.
-        </p>
-      </div>
+      {/* Daisy: no "FOLDERS" eyebrow + second title when the page header already says Folders. */}
+      {showHeading ? (
+        <div>
+          <h2 className="text-[20px] font-bold leading-7 tracking-tight text-slate-900">Folder creation and engagement</h2>
+          <p className="mt-1 text-[14px] leading-5 text-slate-600">
+            See when folders are created, where they are, and which ones people used.
+          </p>
+        </div>
+      ) : <span />}
       {data?.generatedAt ? (
         <p className="text-[12px] text-slate-500">
           Updated {formatWhen(data.generatedAt)}
@@ -708,7 +711,7 @@ export default function AdminFolderStatsCard() {
     return (
       <>
         {heading}
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-[13px] text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-[14px] text-slate-500">
           Folder stats load on the live admin dashboard.
         </div>
       </>
@@ -721,7 +724,10 @@ export default function AdminFolderStatsCard() {
     return (
       <>
         {heading}
-        <div className="h-72 animate-pulse rounded-2xl border border-slate-200/80 bg-slate-100" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-busy="true" aria-label="Loading folders">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="ds-skel h-28 rounded-[12px]" />)}
+        </div>
+        <div className="ds-skel mt-4 h-72 rounded-[12px]" />
       </>
     );
   }
@@ -730,9 +736,7 @@ export default function AdminFolderStatsCard() {
     return (
       <>
         {heading}
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-[13px] text-rose-700">
-          Could not load folder stats{error?.message ? `: ${error.message}` : '.'}
-        </div>
+        <LoadError title="Couldn't load folder stats" body={error?.message ? `${error.message}. Your folders are safe.` : undefined} onRetry={() => window.location.reload()} />
       </>
     );
   }
@@ -742,16 +746,16 @@ export default function AdminFolderStatsCard() {
       {heading}
 
       {status === 'not_deployed' ? (
-        <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-800">
-          Couldn&apos;t load folders yet. Retry after the folder stats function is available.
+        <div role="status" className="mb-4 rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[14px] text-[#92400E]">
+          Folder stats aren&apos;t available yet — the stats function hasn&apos;t been deployed.
         </div>
       ) : null}
       {status === 'forbidden' || status === 'error' ? (
-        <div className="mb-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-[13px] text-rose-700 flex items-center justify-between gap-3">
-          <span>Couldn&apos;t load folders. Retry.</span>
+        <div role="alert" className="mb-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[14px] text-[#991B1B] flex items-center justify-between gap-3">
+          <span>Couldn&apos;t load folders. Numbers below may be out of date.</span>
           <button
             type="button"
-            className="text-xs font-semibold text-[#1B6FB5] shrink-0"
+            className="adm-btn adm-btn-sm adm-press shrink-0"
             onClick={() => {
               console.warn('[admin] folderStats', data?.liveStatus, data?.error);
               window.location.reload();
@@ -762,7 +766,7 @@ export default function AdminFolderStatsCard() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi
           label="Folders created"
           value={formatNumber(totals.folders)}
@@ -798,13 +802,13 @@ export default function AdminFolderStatsCard() {
         </div>
 
         <div className="flex min-h-[420px] flex-col rounded-2xl border border-slate-200/80 bg-white p-4 lg:col-span-2">
-          <p className="text-[13px] font-semibold text-slate-900">Places</p>
+          <p className="text-[14px] font-semibold text-slate-900">Places</p>
           <p className="mt-0.5 text-[12px] text-slate-600">
             From the address in the folder name. {formatNumber(totals.withLocation || 0)} of{' '}
             {formatNumber(totals.folders)} folders have one.
           </p>
           {placeChips.length === 0 ? (
-            <p className="mt-6 flex-1 text-center text-[13px] text-slate-500">No places yet.</p>
+            <p className="mt-6 flex-1 text-center text-[14px] text-slate-500">No places yet.</p>
           ) : (
             <ul className="mt-3 flex-1 divide-y divide-slate-100 overflow-auto">
               {placeChips.map((place) => {
@@ -821,7 +825,7 @@ export default function AdminFolderStatsCard() {
                         active ? 'bg-blue-50/70' : ''
                       }`}
                     >
-                      <span className="min-w-0 truncate text-[13px] font-medium text-slate-900">{place.name}</span>
+                      <span className="min-w-0 truncate text-[14px] font-medium text-slate-900">{place.name}</span>
                       <span className="shrink-0 text-[12px] tabular-nums text-slate-600">
                         {formatNumber(place.folders)} · {share}%
                       </span>
@@ -838,7 +842,7 @@ export default function AdminFolderStatsCard() {
         <div className="space-y-3 border-b border-slate-100 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[13px] font-semibold text-slate-900">All folders</p>
+              <p className="text-[14px] font-semibold text-slate-900">All folders</p>
               <p className="text-[12px] text-slate-600">
                 Showing {formatNumber(filtered.length)} of {formatNumber(allFolders.length)}
               </p>
@@ -848,7 +852,7 @@ export default function AdminFolderStatsCard() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name or place…"
-              className="h-9 w-full max-w-xs rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-[#3B9BE8] focus:outline-none focus:ring-2 focus:ring-[#3B9BE8]/20"
+              className="h-9 w-full max-w-xs rounded-lg border border-slate-200 bg-white px-3 text-[14px] text-slate-800 placeholder:text-slate-400 focus:border-[#3B9BE8] focus:outline-none focus:ring-2 focus:ring-[#3B9BE8]/20"
             />
           </div>
 
@@ -910,7 +914,7 @@ export default function AdminFolderStatsCard() {
         </div>
 
         {filtered.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[13px] text-slate-600">
+          <p className="px-4 py-10 text-center text-[14px] text-slate-600">
             No folders match these filters.
           </p>
         ) : (
@@ -949,8 +953,8 @@ export default function AdminFolderStatsCard() {
             })}
           </div>
           <div className="hidden md:block max-h-[480px] overflow-auto">
-            <table className="w-full min-w-[640px] text-left text-[13px]">
-              <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+            <table className="w-full min-w-[640px] text-left text-[14px]">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-[12px] uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Date</th>
                   <th className="px-4 py-2.5 font-semibold">Photos</th>
@@ -979,7 +983,7 @@ export default function AdminFolderStatsCard() {
                   >
                     <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">
                       <div className="font-medium text-slate-900 underline-offset-2 hover:underline">{row.title}</div>
-                      <div className="text-[11px]">{formatWhen(row.createdAt || row.lastActivityAt)}</div>
+                      <div className="text-[12px]">{formatWhen(row.createdAt || row.lastActivityAt)}</div>
                     </td>
                     <td className="px-4 py-2.5">
                       {thumbs.length > 0 ? (
@@ -990,7 +994,7 @@ export default function AdminFolderStatsCard() {
                     </td>
                     <td className="px-4 py-2.5 text-slate-600">{row.location || '—'}</td>
                     <td className="px-4 py-2.5">
-                      <span className="font-mono text-[11px] text-slate-600" title={row.accountId || ''}>
+                      <span className="font-mono text-[12px] text-slate-600" title={row.accountId || ''}>
                         {row.accountId || '—'}
                       </span>
                     </td>
@@ -1010,7 +1014,7 @@ export default function AdminFolderStatsCard() {
         )}
       </div>
 
-      <p className="mt-3 text-[11px] text-slate-500">
+      <p className="mt-3 text-[12px] text-slate-500">
         Includes test folders. Up to 500 newest. Place comes from the linked listing address when available
         (otherwise from the folder name). Account IDs are assigned for unsigned owners. Click a folder for
         pictures and timeline.

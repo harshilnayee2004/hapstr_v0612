@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, MoreHorizontal, Search } from 'lucide-react';
+import { ExternalLink, Home, MoreHorizontal, Search } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +23,7 @@ import { useAdminTable } from '@/features/admin/hooks/useAdminTable';
 import {
   AdminConfirmButton,
   AdminEmptyState,
+  AdminErrorState,
   AdminPageHeader,
   AdminSortHeader,
   AdminStatusBadge,
@@ -59,21 +60,21 @@ function ListingRowActions({ isProduction, onAction, large = false }) {
           align="end"
           className="min-w-[11rem] rounded-xl border border-[#E2E8F0] bg-white p-1 text-sm shadow-[0_8px_24px_rgba(15,23,42,0.10)]"
         >
-          <DropdownMenuItem className="rounded-lg text-[13px] font-medium" onSelect={() => onAction('Approve listing')}>
+          <DropdownMenuItem className="rounded-lg text-[14px] font-medium" onSelect={() => onAction('Approve listing')}>
             Approve
           </DropdownMenuItem>
-          <DropdownMenuItem className="rounded-lg text-[13px] font-medium" onSelect={() => onAction('Hide listing')}>
+          <DropdownMenuItem className="rounded-lg text-[14px] font-medium" onSelect={() => onAction('Hide listing')}>
             Hide
           </DropdownMenuItem>
-          <DropdownMenuItem className="rounded-lg text-[13px] font-medium" onSelect={() => onAction('Mark as internal')}>
+          <DropdownMenuItem className="rounded-lg text-[14px] font-medium" onSelect={() => onAction('Mark as internal')}>
             Mark as internal
           </DropdownMenuItem>
-          <DropdownMenuItem className="rounded-lg text-[13px] font-medium" onSelect={() => onAction('Rebuild AI summary')}>
+          <DropdownMenuItem className="rounded-lg text-[14px] font-medium" onSelect={() => onAction('Rebuild AI summary')}>
             Rebuild AI
           </DropdownMenuItem>
           <DropdownMenuSeparator className="bg-[#E2E8F0]" />
           <DropdownMenuItem
-            className="rounded-lg text-[13px] font-medium text-[#B91C1C] focus:text-[#B91C1C]"
+            className="rounded-lg text-[14px] font-medium text-[#B91C1C] focus:text-[#B91C1C]"
             onSelect={(e) => {
               e.preventDefault();
               setDeleteOpen(true);
@@ -119,7 +120,7 @@ function ListingUrlCell({ url }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex max-w-[220px] items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+      className="inline-flex max-w-[220px] items-center gap-1 text-[12px] font-medium text-primary hover:underline"
       title={url}
       onClick={(e) => e.stopPropagation()}
     >
@@ -130,7 +131,7 @@ function ListingUrlCell({ url }) {
 }
 
 export default function AdminListingsPage() {
-  const { data: listings = [], isLoading } = useAdminListings();
+  const { data: listings = [], isLoading, isError, refetch } = useAdminListings();
   const { isProduction } = useAdminDashboardMode();
   const [source, setSource] = useState('all');
 
@@ -159,7 +160,7 @@ export default function AdminListingsPage() {
         title="Listings"
         description={
           isProduction
-            ? 'Production — live showcase inventory from the platform. Demo listings are hidden.'
+            ? 'Every published listing on the platform, with views, shares and favourites.'
             : 'Demo inventory synced with the realtor portal — Crystyl Ranch, 55 Water St, and 75 Park Lane South.'
         }
         actions={table.selectedCount > 0 ? (
@@ -168,7 +169,7 @@ export default function AdminListingsPage() {
             title="Hide selected listings?"
             description="Selected listings will be hidden from buyers until approved again."
             confirmLabel="Hide"
-            className="h-9 px-3 rounded-lg border border-amber-500/30 text-amber-400 text-xs font-semibold"
+            className="adm-btn adm-btn-sm adm-btn-danger"
             onConfirm={() => {
               act(`Hidden ${table.selectedCount} listings`);
               table.clearSelection();
@@ -176,22 +177,25 @@ export default function AdminListingsPage() {
           />
         ) : null}
       />
+      {isError ? <AdminErrorState title="Couldn't load listings" onRetry={() => refetch()} /> : (
       <AdminTableShell
         toolbar={(
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ds-text-3" aria-hidden />
               <input
                 value={table.search}
                 onChange={(e) => table.setSearch(e.target.value)}
                 placeholder="Search listings…"
-                className="w-full h-9 pl-9 pr-3 rounded-lg bg-secondary border border-border text-sm"
+                aria-label="Search listings"
+                className="adm-input pl-9"
               />
             </div>
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="h-9 rounded-lg bg-secondary border border-border px-2 text-sm"
+              aria-label="Filter by source"
+              className="adm-input sm:w-auto pr-8"
             >
               <option value="all">All sources</option>
               <option value="mls">MLS</option>
@@ -203,12 +207,12 @@ export default function AdminListingsPage() {
           </div>
         )}
       >
-        <div className="md:hidden divide-y divide-slate-100" data-testid="admin-listings-cards">
+        <div className="md:hidden divide-y divide-ds-divider" data-testid="admin-listings-cards">
           {isLoading && Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="p-4"><div className="h-4 bg-secondary rounded animate-pulse w-2/3" /></div>
+            <div key={i} className="flex gap-3 p-4"><div className="ds-skel h-12 w-16 rounded-[8px]" /><div className="flex-1"><div className="ds-skel h-4 w-2/3" /><div className="ds-skel mt-2 h-3 w-1/3" /></div></div>
           ))}
           {!isLoading && table.pageRows.length === 0 && (
-            <div className="p-4"><AdminEmptyState title={isProduction ? 'No live listings yet' : 'No listings found'} compact /></div>
+            <div className="p-4"><AdminEmptyState icon={Home} title="No listings found" description="Try another search or source." compact /></div>
           )}
           {table.pageRows.map((listing) => (
             <div key={listing.id} className="flex items-start gap-3 p-4">
@@ -220,16 +224,16 @@ export default function AdminListingsPage() {
                 aria-label={`Select ${listing.address}`}
               />
               {listing.thumbnailUrl ? (
-                <img src={listing.thumbnailUrl} alt="" className="w-14 h-11 rounded object-cover bg-secondary shrink-0" />
+                <img src={listing.thumbnailUrl} alt="" className="w-16 h-12 rounded-[8px] object-cover bg-ds-surface-2 shrink-0" />
               ) : (
-                <div className="w-14 h-11 rounded bg-secondary shrink-0" />
+                <div className="w-16 h-12 rounded-[8px] bg-ds-surface-2 shrink-0" aria-hidden />
               )}
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-foreground break-words leading-snug">{listing.address}</p>
+                <p className="text-[16px] font-semibold text-ds-text-1 break-words leading-6">{listing.address}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
                   <AdminStatusBadge status={listing.status} />
                   {listing.isSample && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">Sample</span>
+                    <span className="px-1.5 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">Sample</span>
                   )}
                   <span className="uppercase font-semibold">{listing.source}</span>
                   <span>{formatUploaded(listing.createdAt)}</span>
@@ -245,7 +249,7 @@ export default function AdminListingsPage() {
           ))}
         </div>
         <table className="hidden md:table w-full text-sm">
-          <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <thead>
             <tr>
               <th className="px-4 py-3 w-10">
                 <input
@@ -280,24 +284,21 @@ export default function AdminListingsPage() {
           </thead>
           <tbody className="divide-y divide-border/40">
             {isLoading && Array.from({ length: 4 }).map((_, i) => (
-              <tr key={i}><td colSpan={12} className="px-4 py-3"><div className="h-4 bg-secondary rounded animate-pulse w-2/3" /></td></tr>
+              <tr key={i}><td colSpan={12} className="px-4 py-4"><div className="ds-skel h-4" style={{ width: `${60 + (i % 3) * 12}%` }} /></td></tr>
             ))}
             {!isLoading && table.pageRows.length === 0 && (
               <tr>
                 <td colSpan={12} className="p-6">
                   <AdminEmptyState
-                    title={isProduction ? 'No live listings yet' : 'No listings found'}
-                    description={
-                      isProduction
-                        ? 'Demo inventory (Crystyl Ranch, Manhattan, Park Lane) is hidden in production.'
-                        : undefined
-                    }
+                    icon={Home}
+                    title="No listings found"
+                    description="Listings appear here as soon as a realtor publishes one. Try another search or source." 
                   />
                 </td>
               </tr>
             )}
             {table.pageRows.map((listing) => (
-              <tr key={listing.id} className="h-14 hover:bg-secondary/20">
+              <tr key={listing.id} className="h-14">
                 <td className="px-4 py-3">
                   <input
                     type="checkbox"
@@ -306,24 +307,24 @@ export default function AdminListingsPage() {
                     aria-label={`Select ${listing.address}`}
                   />
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                <td className="px-4 py-3 whitespace-nowrap text-[12px] text-ds-text-2 tabular-nums">
                   {formatUploaded(listing.createdAt)}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3 min-w-0">
                     {listing.thumbnailUrl ? (
-                      <img src={listing.thumbnailUrl} alt="" className="w-12 h-9 rounded object-cover bg-secondary" />
+                      <img src={listing.thumbnailUrl} alt="" className="w-12 h-9 rounded-[6px] object-cover bg-ds-surface-2" />
                     ) : (
-                      <div className="w-12 h-9 rounded bg-secondary" />
+                      <div className="w-12 h-9 rounded-[6px] bg-ds-surface-2" aria-hidden />
                     )}
-                    <span className="font-medium truncate max-w-[240px]">{listing.address}</span>
+                    <span className="font-semibold text-ds-text-1 truncate max-w-[240px]">{listing.address}</span>
                     {listing.isSample && (
-                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">Sample</span>
+                      <span className="shrink-0 px-1.5 py-0.5 rounded text-[12px] font-bold uppercase tracking-wider bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">Sample</span>
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-3">{listing.owner}</td>
-                <td className="px-4 py-3 uppercase text-[11px] font-semibold text-muted-foreground">{listing.source}</td>
+                <td className="px-4 py-3 text-[12px] text-ds-text-2 break-all">{listing.owner}</td>
+                <td className="px-4 py-3 uppercase text-[12px] font-semibold text-muted-foreground">{listing.source}</td>
                 <td className="px-4 py-3"><AdminStatusBadge status={listing.status} /></td>
                 <td className="px-4 py-3 tabular-nums">{listing.views}</td>
                 <td className="px-4 py-3 tabular-nums">{listing.shares}</td>
@@ -345,6 +346,7 @@ export default function AdminListingsPage() {
           onPageChange={table.setPage}
         />
       </AdminTableShell>
+      )}
     </div>
   );
 }

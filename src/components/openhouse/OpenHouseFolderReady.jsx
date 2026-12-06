@@ -64,7 +64,7 @@ export default function OpenHouseFolderReady({
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="mb-6 text-center"
         >
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A847C]">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#6F6A63]">
             Camera ready
           </p>
           <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{heading}</h1>
@@ -76,7 +76,7 @@ export default function OpenHouseFolderReady({
         <div className="mb-7">
           <label
             htmlFor="folder-address"
-            className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-[#8A847C]"
+            className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-[#6F6A63]"
           >
             Address of this open house
           </label>

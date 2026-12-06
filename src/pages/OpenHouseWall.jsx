@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useNavigationType, useParams } from 'react-router-dom';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import { Camera, LayoutDashboard, Loader2, Upload, Video, Home, X, ArrowLeft, MapPin, Users, Globe, GitCompare, Pencil, Check, StickyNote, ImageIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import OpenHousePhotoCard from '@/components/openhouse/OpenHousePhotoCard';
@@ -76,10 +77,12 @@ function PhotoMasonry({ photos, emptyLabel, emptyHint, renderPhoto, onOpenPhoto 
   if (!photos.length) {
     if (!emptyLabel) return null;
     return (
-      <div className="rounded-2xl border border-dashed border-[#E4DCD2] bg-white/70 px-5 py-10 text-center">
-        <Camera className="mx-auto mb-3 h-8 w-8 text-[#8A847C]" aria-hidden />
-        <p className="text-sm font-medium text-[#1A1A2E]">{emptyLabel}</p>
-        {emptyHint ? <p className="mt-1.5 text-xs leading-relaxed text-[#8A847C]">{emptyHint}</p> : null}
+      <div className="rounded-2xl border border-[#E4DCD2] bg-white px-6 py-8 text-center shadow-[0_1px_2px_rgba(26,26,46,0.06)]">
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#F3EEE6]">
+          <Camera className="h-6 w-6 text-[#1A1A2E]" aria-hidden />
+        </span>
+        <p className="text-base font-semibold text-[#1A1A2E]">{emptyLabel}</p>
+        {emptyHint ? <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-[#6F6A63]">{emptyHint}</p> : null}
       </div>
     );
   }
@@ -111,9 +114,9 @@ function PhotoMasonry({ photos, emptyLabel, emptyHint, renderPhoto, onOpenPhoto 
 
 function PhotoSection({ title, subtitle, children }) {
   return (
-    <section className="mb-8">
+    <section className="ds-enter mb-8" style={{ '--ds-i': 1 }}>
       <div className="mb-3">
-        <h2 className="text-sm font-semibold tracking-wide text-[#1A1A2E]">{title}</h2>
+        <h2 className="text-base font-semibold text-[#1A1A2E]">{title}</h2>
         {subtitle ? <p className="text-xs text-[#8A847C] mt-0.5 hidden">{subtitle}</p> : null}
       </div>
       {children}
@@ -992,12 +995,17 @@ export default function OpenHouseWall() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F3EE] text-[#14161C]">
-        <div className="h-[200px] w-full animate-pulse rounded-b-[16px] bg-[#E8E2DA]" />
-        <div className="mx-auto max-w-3xl space-y-3 px-4 pt-3">
-          <div className="h-16 animate-pulse rounded-2xl bg-white/80" />
-          <div className="h-10 w-4/5 animate-pulse rounded-xl bg-[#E8E2DA]/70" />
-          <div className="h-40 animate-pulse rounded-2xl border border-dashed border-[#E4DCD2] bg-white/70" />
+      <div className="home-editorial min-h-screen bg-[#FAF7F2] text-[#1A1A2E]" aria-busy="true" aria-label="Loading open house">
+        <div className="mx-auto max-w-3xl space-y-4 px-4 pt-4">
+          <div className="h-11 animate-pulse rounded-xl bg-white motion-reduce:animate-none" />
+          <div className="space-y-2">
+            <div className="h-3 w-24 animate-pulse rounded bg-[#EFE9E0] motion-reduce:animate-none" />
+            <div className="h-7 w-3/5 animate-pulse rounded-lg bg-[#EFE9E0] motion-reduce:animate-none" />
+            <div className="h-4 w-2/5 animate-pulse rounded bg-[#EFE9E0] motion-reduce:animate-none" />
+          </div>
+          <div className="h-[72px] animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
+          <div className="h-48 animate-pulse rounded-2xl bg-white motion-reduce:animate-none" />
+          <p className="pt-2 text-center text-sm text-[#6F6A63]">Getting your tour ready…</p>
         </div>
       </div>);
 
@@ -1005,9 +1013,15 @@ export default function OpenHouseWall() {
 
   if (error || !openHouse) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F6F1EA] text-[#1A1A2E] px-6 text-center">
-        <p className="text-lg font-medium">{error || 'Open house not found'}</p>
-        <Link to="/" className="text-sm text-[#1A1A2E] hover:underline">Back to HapSTR</Link>
+      <div className="home-editorial min-h-screen flex items-center justify-center bg-[#FAF7F2] text-[#1A1A2E] px-6">
+        <div className="ds-enter w-full max-w-sm rounded-2xl border border-[#E4DCD2] bg-white p-6 text-center shadow-[0_8px_24px_-12px_rgba(26,26,46,0.18)]">
+          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#F3EEE6]">
+            <Home className="h-6 w-6 text-[#1A1A2E]" aria-hidden />
+          </span>
+          <h1 className="text-xl font-semibold">We couldn’t open this tour</h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#6F6A63]">{error || 'This open house link is invalid or has ended.'} Ask the host for a fresh QR code.</p>
+          <Link to="/" className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#1A1A2E] text-sm font-semibold text-[#F6F1EA] transition-colors duration-200 hover:bg-[#2A2A3C]">Back to HapSTR</Link>
+        </div>
       </div>);
 
   }
@@ -1234,14 +1248,18 @@ export default function OpenHouseWall() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F1EA] text-[#1A1A2E]">
+    <div className="home-editorial min-h-screen bg-[#FAF7F2] text-[#1A1A2E]">
       {guestAuthBanner}
-      <header className="sticky top-0 z-20 border-b border-[#E4DCD2] bg-[#F6F1EA]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-[#E4DCD2] bg-[#FAF7F2]/90 backdrop-blur-md">
         <div className="max-w-3xl mx-auto px-4 py-4">
           {openHouse.status !== 'ended' && <OpenHouseTourTimer key={token} />}
           <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#1A1A2E] font-semibold">Open House</p>
+            <div className="flex items-center gap-2">
+              <HapstrLogo height={20} variant="ink" to={HAPSTR_HOME_PATH} linkClassName="-my-3 -ml-1 px-1" />
+              <span aria-hidden className="text-xs text-[#C9C1B6]">·</span>
+              <p className="text-xs uppercase tracking-[0.16em] text-[#6F6A63] font-semibold">Open house</p>
+            </div>
             {editingTitle ?
               <div className="flex items-center gap-2">
                 <input
@@ -1274,7 +1292,7 @@ export default function OpenHouseWall() {
               </div> :
 
               <div className="flex items-center gap-1.5 group">
-                <h1 className="text-lg sm:text-xl font-semibold truncate">{title}</h1>
+                <h1 className="mt-1 text-xl font-semibold leading-tight truncate">{title}</h1>
                 {!cleanGuestMode ?
                 <button
                   type="button"
@@ -1301,25 +1319,22 @@ export default function OpenHouseWall() {
               null
               }
           </div>
-          <div className="shrink-0 flex items-center gap-2">
-            <button
-                type="button"
-                onClick={handleDoneWithHome}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1A2E] hover:bg-[#2A2A3C] px-3 py-1.5 text-xs font-semibold text-[#F6F1EA]"
-                title="Finish touring this home">
-                
-              <Check className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">SAVE</span>
-            </button>
+          <div className="shrink-0 flex items-center gap-1">
             <button
                 type="button"
                 onClick={handleBackToChoices}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#1A1A2E]/25 bg-[#1A1A2E]/5 px-3 py-1.5 text-xs text-[#6F6A63] hover:bg-[#1A1A2E]/10"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-[#4A4A5A] hover:bg-[#1A1A2E]/5 hover:text-[#1A1A2E] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
                 title="Back to choices">
-                
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Back
-                </span>
+              <ArrowLeft className="w-4 h-4" aria-hidden />
+              <span>Back</span>
+            </button>
+            <button
+                type="button"
+                onClick={handleDoneWithHome}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold border border-[#E4DCD2] bg-white text-[#1A1A2E] shadow-[0_1px_2px_rgba(26,26,46,0.06)] hover:border-[#D6CCBF] hover:bg-[#FFFDF9] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+                title="Finish touring this home">
+              <Check className="w-4 h-4" aria-hidden />
+              <span>Save</span>
             </button>
             <Link to={dashboardHref}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#E4DCD2] px-3 py-1.5 text-xs text-[#6F6A63] hover:bg-white hidden"
@@ -1345,9 +1360,8 @@ export default function OpenHouseWall() {
               <button
               type="button"
               onClick={() => setShowInviteModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1A2E] hover:bg-[#2A2A3C] px-3.5 py-1.5 text-xs font-semibold text-[#F6F1EA]">
-              
-                <Users className="w-3.5 h-3.5" />
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold border border-[#E4DCD2] bg-white text-[#1A1A2E] shadow-[0_1px_2px_rgba(26,26,46,0.06)] hover:border-[#D6CCBF] hover:bg-[#FFFDF9] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100">
+                <Users className="w-4 h-4" aria-hidden />
                 Invite family & discuss
               </button>
               {has3D ?
@@ -1369,14 +1383,14 @@ export default function OpenHouseWall() {
             </div> :
           null}
           {cleanGuestMode && personalPhotos.length ? (
-            <p className="mt-3 text-[13px] leading-snug text-[#6F6A63]">
+            <p className="mt-3 text-xs leading-snug text-[#6F6A63]">
               Private to you until you share.
             </p>
           ) : null}
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pb-36 pt-5">
+      <main className="max-w-3xl mx-auto px-4 pb-40 pt-6">
         {selectedShowcaseId ?
         <section className="mb-6 rounded-2xl border border-[#E4DCD2] bg-[#1A1A2E]/[0.04] p-4">
             <div className="flex items-center justify-between gap-3">
@@ -1452,10 +1466,10 @@ export default function OpenHouseWall() {
           <div id="visitor" />
           <PhotoMasonry
             photos={personalPhotos}
-            emptyLabel={cleanGuestMode ? 'Snap a room — or skip' : 'No photos yet'}
+            emptyLabel={cleanGuestMode ? 'Snap a room — or skip' : 'Your photos will show up here'}
             emptyHint={cleanGuestMode ?
             'Your private folder for this visit. Add a note or photo below — only you can see it until you share.' :
-            'Tap Take photo or Add a note below.'}
+            'Snap rooms as you walk. Only you can see them until you share.'}
             renderPhoto={(photo) => <TourPhotoWithNotes photo={photo} notes={notesByPhoto.get(photo.id) || []}
               canDelete={isOwnedOpenHousePhoto(photo, ownershipOpts) || isListingRealtor} onDelete={handleDeleteGuestPhoto}
               onOpen={openLightbox} onNote={setActiveNote} albumAccessToken={album?.access_token || null} />} />
@@ -1551,45 +1565,47 @@ export default function OpenHouseWall() {
 
       {captureInputs}
 
-      <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E4DCD2] bg-[#F6F1EA]/95 backdrop-blur-md">
+      <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E4DCD2] bg-[#FAF7F2]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(26,26,46,0.18)]">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2">
           <button
             type="button"
             disabled={openHouse.status === 'ended'}
             onClick={() => setNoteOpen(true)}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-secondary text-secondary-foreground font-semibold py-3.5 disabled:opacity-50">
-            <StickyNote className="w-5 h-5" />
-            Add a note
+            className="flex-1 min-w-0 inline-flex flex-col items-center justify-center gap-1 rounded-2xl h-16 px-2 text-[13px] font-semibold leading-none disabled:opacity-50 border border-[#E4DCD2] bg-white text-[#1A1A2E] shadow-[0_1px_2px_rgba(26,26,46,0.06)] hover:border-[#D6CCBF] hover:bg-[#FFFDF9] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            title="Add a note">
+            <StickyNote className="w-[22px] h-[22px]" aria-hidden />
+            <span className="sm:hidden">Note</span><span className="hidden sm:inline">Add a note</span>
           </button>
           <button
             type="button"
             disabled={uploading || openHouse.status === 'ended'}
             onClick={() => cameraRef.current?.click()}
-            className="flex-1 inline-flex flex-col sm:flex-row items-center justify-center gap-2 rounded-2xl border border-border bg-secondary px-3 py-3.5 text-secondary-foreground disabled:opacity-50"
+            className="flex-1 min-w-0 inline-flex flex-col items-center justify-center gap-1 rounded-2xl h-16 px-2 text-[13px] font-semibold leading-none disabled:opacity-50 bg-[#1A1A2E] text-[#F6F1EA] shadow-[0_8px_20px_-10px_rgba(26,26,46,0.6)] hover:bg-[#2A2A3C] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
             title="Take photo">
-            {uploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Camera className="w-6 h-6" />}
-            <span className="text-xs sm:text-sm font-semibold">Take photo</span>
+            {uploading ? <Loader2 className="w-[22px] h-[22px] animate-spin" aria-hidden /> : <Camera className="w-[22px] h-[22px]" aria-hidden />}
+            <span className="sm:hidden">Photo</span><span className="hidden sm:inline">Take photo</span>
           </button>
           <button
             type="button"
             disabled={uploading || openHouse.status === 'ended'}
             onClick={() => videoRef.current?.click()}
-            className="flex-1 inline-flex flex-col sm:flex-row items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-primary px-3 py-3.5 text-primary-foreground disabled:opacity-50"
+            className="flex-1 min-w-0 inline-flex flex-col items-center justify-center gap-1 rounded-2xl h-16 px-2 text-[13px] font-semibold leading-none disabled:opacity-50 border border-[#E4DCD2] bg-white text-[#1A1A2E] shadow-[0_1px_2px_rgba(26,26,46,0.06)] hover:border-[#D6CCBF] hover:bg-[#FFFDF9] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
             title="Record video">
-            <Video className="w-6 h-6" />
-            <span className="text-xs sm:text-sm font-semibold">Record video</span>
+            <Video className="w-[22px] h-[22px]" aria-hidden />
+            <span className="sm:hidden">Video</span><span className="hidden sm:inline">Record video</span>
           </button>
           <button
             type="button"
             disabled={uploading || openHouse.status === 'ended'}
             onClick={() => galleryRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#E4DCD2] px-4 py-3.5 text-[#1A1A2E] hover:bg-white disabled:opacity-50"
-            title="Upload from gallery">
-            <Upload className="w-5 h-5" />
+            className="inline-flex h-16 w-12 shrink-0 items-center justify-center rounded-2xl disabled:opacity-50 border border-[#E4DCD2] bg-white text-[#1A1A2E] shadow-[0_1px_2px_rgba(26,26,46,0.06)] hover:border-[#D6CCBF] hover:bg-[#FFFDF9] transition duration-200 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+            title="Upload from gallery"
+            aria-label="Upload from gallery">
+            <Upload className="w-5 h-5" aria-hidden />
           </button>
         </div>
         {openHouse.status === 'ended' ?
-        <p className="text-center text-xs text-[#8A847C] pb-3">This open house has ended.</p> :
+        <p className="text-center text-xs text-[#6F6A63] pb-3">This open house has ended.</p> :
         null}
       </div>
 

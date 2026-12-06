@@ -17,8 +17,8 @@ export default function LoadError({
       className={`rounded-[var(--ds-r-12,12px)] border border-[var(--ds-border,#E2E8F0)] bg-white px-4 py-8 text-center sm:px-6 ${className}`}
     >
       <AlertTriangle className="mx-auto h-5 w-5 text-[var(--ds-error,#B91C1C)]" strokeWidth={2} aria-hidden />
-      <p className="mt-3 text-[15px] font-semibold text-[var(--ds-text-1,#0F172A)]">{title}</p>
-      <p className="mx-auto mt-1 max-w-sm text-[13px] leading-snug text-[var(--ds-text-2,#475569)]">{body}</p>
+      <p className="mt-3 text-[16px] font-semibold text-[var(--ds-text-1,#0F172A)]">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-[14px] leading-5 text-[var(--ds-text-2,#475569)]">{body}</p>
       {onRetry ? (
         <button
           type="button"

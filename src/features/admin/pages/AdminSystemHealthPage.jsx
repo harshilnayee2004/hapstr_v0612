@@ -1,61 +1,81 @@
+import { Activity } from 'lucide-react';
 import { useAdminDashboardMode, useAdminSystemHealth } from '@/features/admin/hooks/useAdminData';
 import {
+  AdminEmptyState,
+  AdminErrorState,
   AdminKpiCard,
   AdminPageHeader,
   AdminSkeletonCards,
   AdminStatusBadge,
 } from '@/features/admin/components/AdminPrimitives';
 
+const TITLE = 'System health';
+
 export default function AdminSystemHealthPage() {
-  const { data, isLoading } = useAdminSystemHealth();
+  const { data, isLoading, isError, refetch } = useAdminSystemHealth();
   const { isProduction } = useAdminDashboardMode();
   const description = isProduction
-    ? 'Production — health shell until live infra telemetry is connected. Demo latency/queue fixtures are hidden.'
-    : 'Demo servers, queues, storage, and database status for walkthroughs.';
+    ? 'Servers, queues, storage and database status.'
+    : 'Demo servers, queues, storage and database status for walkthroughs.';
+
+  if (isError) {
+    return (
+      <div>
+        <AdminPageHeader title={TITLE} description={description} />
+        <AdminErrorState title="Couldn't load system health" onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   if (isLoading || !data) {
     return (
       <div>
-        <AdminPageHeader title="System Health" description={description} />
-        <AdminSkeletonCards count={6} />
+        <AdminPageHeader title={TITLE} description={description} />
+        <AdminSkeletonCards count={4} />
       </div>
     );
   }
 
   if (data.available === false) return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <h1 className="text-xl font-bold">System Health</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Infrastructure telemetry is not connected. Health, latency, storage, and error rates are unavailable.</p>
+    <div>
+      <AdminPageHeader title={TITLE} description={description} />
+      <AdminEmptyState
+        icon={Activity}
+        title="Telemetry isn't connected yet"
+        description="Health, latency, storage and error rates will show here once infrastructure monitoring is linked."
+      />
     </div>
   );
 
+  const errorPct = (data.errorRate || 0) * 100;
   return (
-    <div>
-      <AdminPageHeader title="System Health" description={description} />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <AdminKpiCard label="API latency" value={`${data.apiLatencyMs}ms`} tone="success" />
+    <div className="space-y-6">
+      <AdminPageHeader title={TITLE} description={description} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <AdminKpiCard label="API latency" value={`${data.apiLatencyMs}ms`} />
         <AdminKpiCard label="Queue depth" value={data.queueDepth} />
         <AdminKpiCard label="Background jobs" value={data.backgroundJobs} />
-        <AdminKpiCard label="Error rate" value={`${(data.errorRate * 100).toFixed(2)}%`} tone="warning" />
+        <AdminKpiCard label="Error rate" value={`${errorPct.toFixed(2)}%`} tone={errorPct >= 1 ? 'warning' : 'default'} />
       </div>
 
-      <div className="grid md:grid-cols-2 gap-3">
-        {[
-          { label: 'Server status', value: data.server },
-          { label: 'Webhook status', value: data.webhookStatus },
-          { label: 'Database health', value: data.database },
-          { label: 'Storage', value: `${data.storageUsedGb} / ${data.storageTotalGb} GB` },
-        ].map((row) => (
-          <div key={row.label} className="rounded-xl border border-border/60 bg-card px-4 py-3 flex items-center justify-between">
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{row.label}</p>
-              <p className="text-sm font-semibold mt-1 capitalize">{row.value}</p>
-            </div>
-            {typeof row.value === 'string' && ['healthy', 'degraded', 'down'].includes(row.value) && (
-              <AdminStatusBadge status={row.value} />
-            )}
-          </div>
-        ))}
+      <div className="adm-reveal overflow-hidden rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-1">
+        <ul className="divide-y divide-ds-divider">
+          {[
+            { label: 'Server', value: data.server },
+            { label: 'Webhooks', value: data.webhookStatus },
+            { label: 'Database', value: data.database },
+            { label: 'Storage', value: `${data.storageUsedGb} / ${data.storageTotalGb} GB` },
+          ].map((row) => (
+            <li key={row.label} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
+              <p className="text-[14px] font-medium text-ds-text-1">{row.label}</p>
+              {typeof row.value === 'string' && ['healthy', 'degraded', 'down'].includes(row.value) ? (
+                <AdminStatusBadge status={row.value} />
+              ) : (
+                <p className="num text-[14px] text-ds-text-2">{row.value}</p>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { MailPlus, Shield } from 'lucide-react';
+import { MailPlus, Shield, Users } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import {
   useAdminAccessRoles,
@@ -20,14 +20,14 @@ import { normalizeEmail, isPlatformAdmin } from '@/lib/adminAuth';
 import { useAuth } from '@/lib/AuthContext';
 
 const ROLE_BADGE = {
-  owner: 'bg-amber-500/15 text-amber-300 border-amber-500/25',
-  editor: 'bg-primary/15 text-primary border-primary/25',
-  view: 'bg-sky-500/15 text-sky-300 border-sky-500/25',
+  owner: 'bg-[#0F172A] text-white border-[#0F172A]',
+  editor: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+  view: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
 };
 
 function AccessRoleBadge({ role, label }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border capitalize ${ROLE_BADGE[role] || ROLE_BADGE.view}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[12px] font-semibold border capitalize ${ROLE_BADGE[role] || ROLE_BADGE.view}`}>
       {label || role}
     </span>
   );
@@ -154,14 +154,14 @@ export default function AdminAccessControl() {
   };
 
   return (
-    <section className="rounded-xl border border-border/60 bg-card overflow-hidden">
-      <div className="px-4 py-4 border-b border-border/50 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+    <section className="adm-reveal rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-1 overflow-hidden" aria-labelledby="admin-access-title">
+      <div className="p-4 sm:p-6 border-b border-ds-divider flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold flex items-center gap-2">
-            <Shield className="w-4 h-4 text-primary" />
-            Admin access control
+          <h2 id="admin-access-title" className="text-[16px] font-semibold leading-6 text-ds-text-1 flex items-center gap-2">
+            <Shield className="w-4 h-4 text-ds-text-2" aria-hidden />
+            Admin access
           </h2>
-          <p className="text-xs text-muted-foreground mt-1 max-w-xl">
+          <p className="text-[14px] leading-5 text-ds-text-2 mt-1 max-w-xl">
             Invite sends a real email. Choose Owner, View, or Editor. Members must accept the invite link to activate access.
           </p>
         </div>
@@ -171,15 +171,15 @@ export default function AdminAccessControl() {
             title="Delete selected admins?"
             description="They will lose admin panel access immediately."
             confirmLabel="Delete"
-            className="h-9 px-3 rounded-lg border border-red-500/30 text-red-400 text-xs font-semibold"
+            className="adm-btn adm-btn-sm adm-btn-danger"
             onConfirm={handleBulkDelete}
           />
         )}
       </div>
 
-      <form onSubmit={handleInvite} className="px-4 py-4 border-b border-border/50 grid gap-3 md:grid-cols-[1fr_1fr_160px_auto]">
+      <form onSubmit={handleInvite} className="p-4 sm:p-6 border-b border-ds-divider grid gap-4 md:grid-cols-[1fr_1fr_160px_auto]">
         <div>
-          <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Email</label>
+          <label className="block text-[12px] font-semibold text-ds-text-2">Email</label>
           <input
             type="email"
             required
@@ -187,27 +187,27 @@ export default function AdminAccessControl() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@company.com"
             disabled={!canManage || invite.isPending}
-            className="mt-1 w-full h-9 rounded-lg bg-secondary border border-border px-3 text-sm"
+            className="adm-input mt-2"
           />
         </div>
         <div>
-          <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Name (optional)</label>
+          <label className="block text-[12px] font-semibold text-ds-text-2">Name (optional)</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Display name"
             disabled={!canManage || invite.isPending}
-            className="mt-1 w-full h-9 rounded-lg bg-secondary border border-border px-3 text-sm"
+            className="adm-input mt-2"
           />
         </div>
         <div>
-          <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Access</label>
+          <label className="block text-[12px] font-semibold text-ds-text-2">Access</label>
           <select
             value={accessRole}
             onChange={(e) => setAccessRole(e.target.value)}
             disabled={!canManage || invite.isPending}
-            className="mt-1 w-full h-9 rounded-lg bg-secondary border border-border px-2 text-sm"
+            className="adm-input mt-2"
           >
             {roles.map((role) => (
               <option key={role.value} value={role.value}>{role.label}</option>
@@ -218,64 +218,65 @@ export default function AdminAccessControl() {
           <button
             type="submit"
             disabled={!canManage || invite.isPending || !email.trim()}
-            className="h-9 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary text-white text-xs font-semibold px-3 disabled:opacity-40"
+            className="adm-btn adm-btn-primary adm-press w-full"
           >
-            <MailPlus className="w-3.5 h-3.5" />
+            <MailPlus className="w-4 h-4" aria-hidden />
             {invite.isPending ? 'Sending…' : 'Send invite'}
           </button>
         </div>
       </form>
 
       {!canManage && (
-        <p className="px-4 py-2 text-xs text-amber-300 bg-amber-500/10 border-b border-amber-500/20">
-          View-only: only Owners can invite or delete admins. Ask an Owner to upgrade your access role.
+        <p role="status" className="px-4 sm:px-6 py-3 text-[14px] leading-5 text-[#92400E] bg-[#FFFBEB] border-b border-[#FDE68A]">
+          You have view-only access. Only Owners can invite or remove admins — ask an Owner to upgrade you.
         </p>
       )}
 
       {canManage && meError && (
-        <p className="px-4 py-2 text-xs text-amber-300 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-3">
-          <span>Couldn&apos;t load team. Retry.</span>
+        <p role="alert" className="px-4 sm:px-6 py-3 text-[14px] leading-5 text-[#92400E] bg-[#FFFBEB] border-b border-[#FDE68A] flex items-center justify-between gap-3">
+          <span>Couldn&apos;t confirm your access level.</span>
           <button
             type="button"
             onClick={() => {
               console.warn('[admin] team load failed', meLoadErrorStatus, meLoadErrorMessage, meLoadError);
               refetch();
             }}
-            className="text-xs font-semibold text-primary shrink-0"
+            className="adm-btn adm-btn-sm adm-press shrink-0"
           >
             Retry
           </button>
         </p>
       )}
 
-      <div className="px-4 py-3 grid sm:grid-cols-3 gap-2 border-b border-border/40">
+      <div className="px-4 sm:px-6 py-4 grid sm:grid-cols-3 gap-4 border-b border-ds-divider bg-[#F8FAFC]">
         {roles.map((role) => (
-          <div key={role.value} className="rounded-lg border border-border/40 bg-secondary/20 px-3 py-2">
+          <div key={role.value} className="min-w-0">
             <AccessRoleBadge role={role.value} label={role.label} />
-            <p className="text-[11px] text-muted-foreground mt-1.5 leading-snug">{role.description}</p>
+            <p className="text-[12px] text-ds-text-2 mt-2 leading-4">{role.description}</p>
           </div>
         ))}
       </div>
 
       {isError && (
-        <div className="px-4 py-3 text-sm text-destructive border-b border-border/40 flex items-center justify-between gap-3">
-          <span>Couldn&apos;t load team. Retry.</span>
+        <div role="alert" className="px-4 sm:px-6 py-3 text-[14px] leading-5 text-[#991B1B] bg-[#FEF2F2] border-b border-[#FECACA] flex items-center justify-between gap-3">
+          <span>Couldn&apos;t load the admin team.</span>
           <button
             type="button"
             onClick={() => {
               console.warn('[admin] listTeam failed', error);
               refetch();
             }}
-            className="text-xs font-semibold text-primary shrink-0"
+            className="adm-btn adm-btn-sm adm-press shrink-0"
           >
             Retry
           </button>
         </div>
       )}
 
-      <AdminTableShell>
-        <table className="w-full text-sm">
-          <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+      {isError ? null : (
+      <AdminTableShell flush>
+        <table className="w-full">
+          <thead>
             <tr>
               <th className="px-4 py-3 w-10">
                 <input
@@ -296,20 +297,20 @@ export default function AdminAccessControl() {
           <tbody className="divide-y divide-border/40">
             {isLoading && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-muted-foreground">Loading team…</td>
+                <td colSpan={6} className="px-4 py-6 text-[14px] text-ds-text-2" role="status">Loading team…</td>
               </tr>
             )}
-            {!isLoading && members.length === 0 && (
+            {!isLoading && !isError && members.length === 0 && (
               <tr>
                 <td colSpan={6} className="p-6">
-                  <AdminEmptyState title="No admin members yet" description="Invite someone with Owner, View, or Editor access." />
+                  <AdminEmptyState compact icon={Users} title="No admins yet" description="Invite a teammate above with Owner, Editor or View access." />
                 </td>
               </tr>
             )}
             {members.map((member) => {
               const isSelf = normalizeEmail(member.email) === currentEmail;
               return (
-                <tr key={member.id} className="hover:bg-secondary/20">
+                <tr key={member.id}>
                   <td className="px-4 py-3">
                     <input
                       type="checkbox"
@@ -320,18 +321,18 @@ export default function AdminAccessControl() {
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium">
+                    <p className="font-semibold text-ds-text-1">
                       {member.name}
-                      {isSelf ? <span className="text-[10px] text-muted-foreground ml-1.5">you</span> : null}
+                      {isSelf ? <span className="ml-2 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[12px] font-medium text-ds-text-2">You</span> : null}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">{member.email}</p>
+                    <p className="text-[12px] text-ds-text-3">{member.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     <select
                       value={member.accessRole}
                       onChange={(e) => handleRoleChange(member.id, e.target.value)}
                       disabled={!canManage || updateRole.isPending}
-                      className="h-8 rounded-md bg-secondary border border-border px-2 text-xs"
+                      className="adm-input h-8 w-auto text-[12px]"
                     >
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>{role.label}</option>
@@ -341,7 +342,7 @@ export default function AdminAccessControl() {
                   <td className="px-4 py-3">
                     <AdminStatusBadge status={member.status} />
                   </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                  <td className="px-4 py-3 text-[12px] text-ds-text-2 whitespace-nowrap">
                     {member.invitedAt ? format(new Date(member.invitedAt), 'MMM d, yyyy') : '—'}
                   </td>
                   <td className="px-4 py-3">
@@ -350,7 +351,7 @@ export default function AdminAccessControl() {
                       title={`Remove ${member.name}?`}
                       description="They will lose access to the admin panel."
                       confirmLabel="Delete"
-                      className="text-[11px] font-semibold text-red-400 hover:underline disabled:opacity-40"
+                      className="adm-btn adm-btn-sm adm-btn-danger"
                       onConfirm={() => handleDelete(member.id)}
                     />
                   </td>
@@ -360,6 +361,7 @@ export default function AdminAccessControl() {
           </tbody>
         </table>
       </AdminTableShell>
+      )}
     </section>
   );
 }

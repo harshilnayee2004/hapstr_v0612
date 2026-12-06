@@ -24,31 +24,31 @@ import { AdminPageHeader, AdminSkeletonCards } from '@/features/admin/components
 
 
 const STATUS_LABEL = {
-  fast_growing: { label: 'Fast growing', className: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' },
-  declining: { label: 'Declining', className: 'bg-red-500/15 text-red-400 border-red-500/25' },
-  underused: { label: 'Underused', className: 'bg-amber-500/15 text-amber-400 border-amber-500/25' },
+  fast_growing: { label: 'Fast growing', className: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]' },
+  declining: { label: 'Declining', className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
+  underused: { label: 'Underused', className: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
   never_revisited: { label: 'Never revisited', className: 'bg-orange-500/15 text-orange-400 border-orange-500/25' },
-  stable: { label: 'Stable', className: 'bg-sky-500/15 text-sky-400 border-sky-500/25' },
+  stable: { label: 'Stable', className: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' },
 };
 
 const JOURNEY_TYPE = {
-  highest_converting: { label: 'Highest converting', tone: 'text-emerald-400' },
-  highest_abandonment: { label: 'Highest abandonment', tone: 'text-red-400' },
-  common_path: { label: 'Most common path', tone: 'text-sky-400' },
+  highest_converting: { label: 'Highest converting', tone: 'text-[#15803D]' },
+  highest_abandonment: { label: 'Highest abandonment', tone: 'text-[#B91C1C]' },
+  common_path: { label: 'Most common path', tone: 'text-[#1D4ED8]' },
 };
 
 function Section({ title, subtitle, icon: Icon, children, className = '' }) {
   return (
-    <section className={`rounded-xl border border-border/60 bg-card p-4 md:p-5 ${className}`}>
-      <div className="flex items-start gap-2.5 mb-4">
+    <section className={`adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6 ${className}`}>
+      <div className="flex items-start gap-3 mb-4">
         {Icon ? (
-          <div className="mt-0.5 h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Icon className="w-4 h-4" />
+          <div className="h-8 w-8 rounded-[8px] bg-ds-surface-2 text-ds-text-1 flex items-center justify-center shrink-0">
+            <Icon className="w-4 h-4" aria-hidden />
           </div>
         ) : null}
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-foreground">{title}</h2>
-          {subtitle ? <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p> : null}
+          <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1">{title}</h2>
+          {subtitle ? <p className="text-[12px] text-ds-text-2 mt-0.5">{subtitle}</p> : null}
         </div>
       </div>
       {children}
@@ -58,7 +58,7 @@ function Section({ title, subtitle, icon: Icon, children, className = '' }) {
 
 function InsightQuote({ children }) {
   return (
-    <blockquote className="rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-3 text-sm text-foreground/90 leading-relaxed">
+    <blockquote className="rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-3 text-[14px] text-foreground leading-relaxed">
       <span className="text-primary font-semibold mr-1.5">AI</span>
       {children}
     </blockquote>
@@ -70,7 +70,7 @@ function JourneyFlow({ steps }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {steps.map((step, i) => (
         <div key={`${step}-${i}`} className="flex items-center gap-1.5">
-          <span className="inline-flex items-center rounded-md border border-border/50 bg-secondary/40 px-2 py-1 text-[11px] font-medium text-foreground">
+          <span className="inline-flex items-center rounded-md border border-border/50 bg-secondary/40 px-2 py-1 text-[12px] font-medium text-foreground">
             {step}
           </span>
           {i < steps.length - 1 ? <ArrowRight className="w-3 h-3 text-muted-foreground shrink-0" /> : null}
@@ -83,7 +83,7 @@ function JourneyFlow({ steps }) {
 function TrendBadge({ value }) {
   if (value > 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 text-emerald-400 text-xs font-semibold tabular-nums">
+      <span className="inline-flex items-center gap-0.5 text-[#15803D] text-[12px] font-semibold tabular-nums">
         <ArrowUpRight className="w-3.5 h-3.5" />
         {value}%
       </span>
@@ -91,13 +91,13 @@ function TrendBadge({ value }) {
   }
   if (value < 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 text-red-400 text-xs font-semibold tabular-nums">
+      <span className="inline-flex items-center gap-0.5 text-[#B91C1C] text-[12px] font-semibold tabular-nums">
         <ArrowDownRight className="w-3.5 h-3.5" />
         {Math.abs(value)}%
       </span>
     );
   }
-  return <span className="text-xs text-muted-foreground tabular-nums">0%</span>;
+  return <span className="text-[12px] text-muted-foreground tabular-nums">0%</span>;
 }
 
 function HealthRing({ score, flagged }) {
@@ -122,14 +122,14 @@ function HealthRing({ score, flagged }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`text-sm font-bold tabular-nums ${flagged ? 'text-red-400' : 'text-foreground'}`}>{score}</span>
+        <span className={`text-[14px] font-bold tabular-nums ${flagged ? 'text-[#B91C1C]' : 'text-foreground'}`}>{score}</span>
       </div>
     </div>
   );
 }
 
 function EmptyHint({ children }) {
-  return <p className="text-sm text-muted-foreground py-6 text-center">{children}</p>;
+  return <p className="text-[14px] text-muted-foreground py-6 text-center">{children}</p>;
 }
 
 export default function AdminProductIntelligencePage() {
@@ -157,23 +157,11 @@ export default function AdminProductIntelligencePage() {
   }));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <AdminPageHeader
         title="AI Product Intelligence"
         description={description}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1.5 text-[11px] font-semibold text-primary">
-              <Brain className="w-3.5 h-3.5" />
-              Executive assistant
-            </div>
-            {isProduction ? (
-              <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
-                Live data
-              </span>
-            ) : null}
-          </div>
-        }
+        /* Daisy: removed the 'Executive assistant' label (looked like a button) and the 'Live data' pill (the header already shows Live). */
       />
 
       {/* 9. Founder Daily Report — top for executive scan */}
@@ -183,36 +171,36 @@ export default function AdminProductIntelligencePage() {
         icon={Flag}
       >
         <div className="grid md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3.5">
-            <p className="text-[10px] uppercase tracking-wider font-semibold text-emerald-400 mb-2">Wins</p>
+          <div className="rounded-[12px] border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+            <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-[#15803D] mb-2">Wins</p>
             <ul className="space-y-2">
               {(data.founderReport?.wins || []).map((w) => (
-                <li key={w} className="text-sm text-foreground/90 leading-snug flex gap-2">
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                <li key={w} className="text-[14px] text-foreground leading-snug flex gap-2">
+                  <TrendingUp className="w-3.5 h-3.5 text-[#15803D] shrink-0 mt-0.5" />
                   <span>{w}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3.5">
-            <p className="text-[10px] uppercase tracking-wider font-semibold text-red-400 mb-2">Risks</p>
+          <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] p-4">
+            <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-[#B91C1C] mb-2">Risks</p>
             <ul className="space-y-2">
               {(data.founderReport?.risks || []).map((r) => (
-                <li key={r} className="text-sm text-foreground/90 leading-snug flex gap-2">
-                  <TrendingDown className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                <li key={r} className="text-[14px] text-foreground leading-snug flex gap-2">
+                  <TrendingDown className="w-3.5 h-3.5 text-[#B91C1C] shrink-0 mt-0.5" />
                   <span>{r}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-lg border border-primary/20 bg-primary/5 p-3.5">
-            <p className="text-[10px] uppercase tracking-wider font-semibold text-primary mb-2">Top 3 recommendations</p>
+          <div className="rounded-[12px] border border-ds-border bg-[#F8FAFC] p-4">
+            <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-primary mb-2">Top 3 recommendations</p>
             <ol className="space-y-2.5">
               {(data.founderReport?.topRecommendations || []).map((rec, i) => (
-                <li key={rec.id} className="text-sm leading-snug">
+                <li key={rec.id} className="text-[14px] leading-snug">
                   <span className="text-primary font-bold mr-1.5">{i + 1}.</span>
-                  <span className="text-foreground/90">{rec.title}</span>
-                  <span className="block text-[11px] text-muted-foreground mt-0.5">Impact {rec.impact}/100 · {rec.action}</span>
+                  <span className="text-foreground">{rec.title}</span>
+                  <span className="block text-[12px] text-muted-foreground mt-0.5">Impact {rec.impact}/100 · {rec.action}</span>
                 </li>
               ))}
             </ol>
@@ -223,14 +211,18 @@ export default function AdminProductIntelligencePage() {
       {/* 1. Daily AI Summary */}
       <Section title={data.dailySummary?.title || "Today's Product Summary"} subtitle="Natural-language daily briefing" icon={Sparkles}>
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-4">
-          {(data.dailySummary?.bullets || []).map((b) => (
-            <li key={b} className="rounded-lg border border-border/40 bg-secondary/25 px-3 py-2 text-sm text-foreground/90">
+          {(data.dailySummary?.bullets || []).filter((b) => {
+            // Daisy: hide summary bullets that only repeat a Founder report win/risk (same fact shown twice).
+            const said = [...(data.founderReport?.wins || []), ...(data.founderReport?.risks || [])].map((x) => String(x).toLowerCase());
+            return !said.some((x) => x.includes(String(b).toLowerCase()));
+          }).map((b) => (
+            <li key={b} className="rounded-lg border border-border/40 bg-secondary/25 px-3 py-2 text-[14px] text-foreground">
               {b}
             </li>
           ))}
         </ul>
         <div className="space-y-2">
-          <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">AI observations</p>
+          <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-muted-foreground">AI observations</p>
           {(data.dailySummary?.observations || []).map((o) => (
             <InsightQuote key={o}>{o}</InsightQuote>
           ))}
@@ -244,15 +236,15 @@ export default function AdminProductIntelligencePage() {
             {healthChart.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={healthChart} layout="vertical" margin={{ left: 8, right: 8, top: 4, bottom: 4 }}>
-                  <XAxis type="number" domain={[0, 100]} tick={{ fill: 'hsl(215,20%,50%)', fontSize: 10 }} />
-                  <YAxis type="category" dataKey="name" width={88} tick={{ fill: 'hsl(215,20%,55%)', fontSize: 10 }} />
+                  <XAxis type="number" domain={[0, 100]} tick={{ fill: '#475569', fontSize: 12 }} />
+                  <YAxis type="category" dataKey="name" width={88} tick={{ fill: '#475569', fontSize: 12 }} />
                   <Tooltip
                     contentStyle={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 8 }}
                     formatter={(v) => [`${v}`, 'Health']}
                   />
                   <Bar dataKey="score" radius={[0, 4, 4, 0]}>
                     {healthChart.map((entry) => (
-                      <Cell key={entry.name} fill={entry.flagged ? '#f87171' : entry.score >= 75 ? '#34d399' : '#38bdf8'} />
+                      <Cell key={entry.name} fill={entry.flagged ? '#B91C1C' : entry.score >= 75 ? '#15803D' : '#475569'} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -272,12 +264,12 @@ export default function AdminProductIntelligencePage() {
                 <HealthRing score={f.score} flagged={f.flagged} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold truncate">{f.label}</p>
+                    <p className="text-[14px] font-semibold truncate">{f.label}</p>
                     {f.flagged ? (
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-red-400">Flagged</span>
+                      <span className="text-[12px] font-bold uppercase tracking-wide text-[#B91C1C]">Flagged</span>
                     ) : null}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-[12px] text-muted-foreground mt-0.5">
                     Adoption {f.drivers?.adoption} · Retention {f.drivers?.retention} · Completion {f.drivers?.completion}
                   </p>
                 </div>
@@ -293,13 +285,13 @@ export default function AdminProductIntelligencePage() {
               <div key={rec.id} className="rounded-lg border border-border/50 bg-secondary/20 p-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold text-primary uppercase tracking-wider mb-1">#{i + 1} · Impact {rec.impact}</p>
-                    <p className="text-sm font-semibold text-foreground leading-snug">{rec.title}</p>
-                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{rec.rationale}</p>
-                    <p className="text-[11px] text-primary/90 mt-2 font-medium">{rec.action}</p>
+                    <p className="text-[12px] font-semibold text-primary uppercase tracking-wider mb-1">#{i + 1} · Impact {rec.impact}</p>
+                    <p className="text-[14px] font-semibold text-foreground leading-snug">{rec.title}</p>
+                    <p className="text-[12px] text-muted-foreground mt-1.5 leading-relaxed">{rec.rationale}</p>
+                    <p className="text-[12px] text-primary/90 mt-2 font-medium">{rec.action}</p>
                   </div>
                   <div className="shrink-0 w-10 h-10 rounded-full border border-primary/30 bg-primary/10 flex items-center justify-center">
-                    <span className="text-xs font-bold text-primary tabular-nums">{rec.impact}</span>
+                    <span className="text-[12px] font-bold text-primary tabular-nums">{rec.impact}</span>
                   </div>
                 </div>
               </div>
@@ -312,9 +304,9 @@ export default function AdminProductIntelligencePage() {
       {/* 2. Feature Adoption */}
       <Section title="Feature Adoption" subtitle="Active users, frequency, completion, trends — with AI status detection" icon={TrendingUp}>
         <div className="overflow-x-auto -mx-1">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-[14px]">
             <thead>
-              <tr className="border-b border-border/50 text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border/50 text-[12px] uppercase tracking-wider text-muted-foreground">
                 <th className="pb-2 pr-3 font-semibold">Feature</th>
                 <th className="pb-2 pr-3 font-semibold">Users</th>
                 <th className="pb-2 pr-3 font-semibold">Freq</th>
@@ -340,7 +332,7 @@ export default function AdminProductIntelligencePage() {
                     <td className="py-2.5 pr-3"><TrendBadge value={f.trend7} /></td>
                     <td className="py-2.5 pr-3"><TrendBadge value={f.trend30} /></td>
                     <td className="py-2.5">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border ${st.className}`}>
+                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[12px] font-semibold border ${st.className}`}>
                         {st.label}
                       </span>
                     </td>
@@ -364,15 +356,15 @@ export default function AdminProductIntelligencePage() {
                 return (
                   <div key={j.id} className="rounded-lg border border-border/40 bg-secondary/15 p-3.5">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-sm font-semibold">{j.name}</p>
-                      <span className={`text-[10px] font-bold uppercase tracking-wide ${meta.tone}`}>{meta.label}</span>
+                      <p className="text-[14px] font-semibold">{j.name}</p>
+                      <span className={`text-[12px] font-bold uppercase tracking-wide ${meta.tone}`}>{meta.label}</span>
                     </div>
                     <JourneyFlow steps={j.steps} />
-                    <div className="flex gap-4 mt-2.5 text-[11px] text-muted-foreground">
+                    <div className="flex gap-4 mt-2.5 text-[12px] text-muted-foreground">
                       <span>{j.users} users</span>
                       <span className="tabular-nums">{j.conversion}% conversion</span>
                     </div>
-                    <p className="text-xs text-foreground/80 mt-2 leading-relaxed">
+                    <p className="text-[12px] text-foreground/80 mt-2 leading-relaxed">
                       <span className="text-primary font-semibold">Why: </span>
                       {j.why}
                     </p>
@@ -393,18 +385,18 @@ export default function AdminProductIntelligencePage() {
                 <div key={d.id} className="rounded-lg border border-border/40 bg-secondary/15 p-3.5">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <JourneyFlow steps={d.path} />
-                    <span className="text-sm font-bold text-red-400 tabular-nums shrink-0">{d.dropOffRate}%</span>
+                    <span className="text-[14px] font-bold text-[#B91C1C] tabular-nums shrink-0">{d.dropOffRate}%</span>
                   </div>
-                  <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">Possible causes</p>
+                  <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-muted-foreground mb-1.5">Possible causes</p>
                   <ul className="space-y-1 mb-3">
                     {d.causes.map((c) => (
-                      <li key={c} className="text-xs text-muted-foreground pl-2 border-l-2 border-red-500/30">{c}</li>
+                      <li key={c} className="text-[12px] text-muted-foreground pl-2 border-l-2 border-red-500/30">{c}</li>
                     ))}
                   </ul>
-                  <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">Suggested improvements</p>
+                  <p className="text-[12px] uppercase tracking-[0.04em] font-semibold text-muted-foreground mb-1.5">Suggested improvements</p>
                   <ul className="space-y-1">
                     {d.suggestions.map((s) => (
-                      <li key={s} className="text-xs text-foreground/85 flex gap-1.5">
+                      <li key={s} className="text-[12px] text-foreground/85 flex gap-1.5">
                         <Lightbulb className="w-3 h-3 text-primary shrink-0 mt-0.5" />
                         {s}
                       </li>
@@ -428,8 +420,8 @@ export default function AdminProductIntelligencePage() {
                 {data.realtorBehaviors.map((r) => (
                   <div key={r.email || r.realtor} className="rounded-lg border border-border/40 bg-secondary/15 px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold">{r.realtor}</p>
-                      <span className="text-xs font-bold text-emerald-400 tabular-nums">+{r.buyerEngagementLift}% engagement</span>
+                      <p className="text-[14px] font-semibold">{r.realtor}</p>
+                      <span className="text-[12px] font-bold text-[#15803D] tabular-nums">+{r.buyerEngagementLift}% engagement</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {[
@@ -442,7 +434,7 @@ export default function AdminProductIntelligencePage() {
                         .map((label) => (
                           <span
                             key={String(label)}
-                            className="text-[10px] font-medium px-2 py-0.5 rounded-md border border-border/50 bg-card text-muted-foreground"
+                            className="text-[12px] font-medium px-2 py-0.5 rounded-md border border-border/50 bg-card text-muted-foreground"
                           >
                             {label}
                           </span>
@@ -472,7 +464,7 @@ export default function AdminProductIntelligencePage() {
               { label: 'Comparisons', value: data.collaboration?.propertyComparisons },
             ].map((m) => (
               <div key={m.label} className="rounded-lg border border-border/40 bg-secondary/20 px-3 py-2.5">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{m.label}</p>
+                <p className="text-[12px] uppercase tracking-wider text-muted-foreground font-semibold">{m.label}</p>
                 <p className="text-xl font-bold tabular-nums mt-0.5">{m.value ?? 0}</p>
               </div>
             ))}
@@ -486,7 +478,7 @@ export default function AdminProductIntelligencePage() {
       </div>
 
       {data.meta?.primaryRealtor || (isProduction && data.meta) ? (
-        <p className="text-[11px] text-muted-foreground text-center pb-2">
+        <p className="text-[12px] text-muted-foreground text-center pb-2">
           {isProduction
             ? `Live platform · ${data.meta.listings || 0} listings · ${data.meta.buyers || 0} buyers · ${data.meta.realtors || 0} realtors`
             : `Connected demo ecosystem · ${data.meta.listings} listings · ${data.meta.buyers} buyers · ${data.meta.realtors} realtors · led by ${data.meta.primaryRealtor}`}

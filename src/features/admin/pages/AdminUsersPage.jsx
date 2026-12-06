@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/ui/use-toast';
@@ -18,8 +18,10 @@ import { useAuth } from '@/lib/AuthContext';
 import {
   AdminConfirmButton,
   AdminEmptyState,
+  AdminErrorState,
   AdminKpiCard,
   AdminPageHeader,
+  AdminSkeletonCards,
   AdminSortHeader,
   AdminStatusBadge,
   AdminTablePagination,
@@ -44,7 +46,7 @@ export default function AdminUsersPage() {
   const { user: me } = useAuth();
   const qc = useQueryClient();
   const [showAnonymousVisitors, setShowAnonymousVisitors] = useState(false);
-  const { data: users = [], isLoading } = useAdminUsers({ includeVisitors: showAnonymousVisitors });
+  const { data: users = [], isLoading, isError: usersError, refetch: refetchUsers } = useAdminUsers({ includeVisitors: showAnonymousVisitors });
   const { data: kpis, isLoading: kpisLoading, isError: kpisError, refetch: refetchKpis, isFetching: kpisFetching } = useAdminKpis();
   const visitorCount = useVisitorCount();
   const { data: internalRules = [] } = useQuery({
@@ -128,20 +130,20 @@ export default function AdminUsersPage() {
         title="Users"
         description={
           isProduction
-            ? 'Signups are real accounts. Anonymous visitors are counted separately; turn on “Show anonymous visitors” to see them here.'
+            ? 'Everyone who signed up. Anonymous visitors are hidden — switch on “Show anonymous visitors” to include them.'
             : 'Demo personas for walkthroughs. Click Go live in the header to hide mockups.'
         }
         actions={(
           <div className="flex items-center gap-3">
             {table.selectedCount > 0 ? (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">{table.selectedCount} selected</span>
+                <span className="text-[12px] font-semibold text-ds-text-2">{table.selectedCount} selected</span>
                 <AdminConfirmButton
                   label="Suspend selected"
                   title="Suspend selected users?"
                   description="Selected accounts will lose access until reactivated."
                   confirmLabel="Suspend"
-                  className="h-9 px-3 rounded-lg border border-amber-500/30 text-amber-400 text-xs font-semibold"
+                  className="adm-btn adm-btn-sm adm-btn-danger"
                   onConfirm={() => {
                     action(`Suspended ${table.selectedCount} users`);
                     table.clearSelection();
@@ -154,54 +156,56 @@ export default function AdminUsersPage() {
       />
 
       {kpisLoading && visitorCount == null ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 mb-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-20 rounded-xl bg-secondary/40 animate-pulse" />
-          ))}
+        <div className="mb-4">
+          <AdminSkeletonCards count={5} />
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 mb-4">
-          <AdminKpiCard
-            label="Visitors · all time"
-            value={Number(visitors || 0).toLocaleString()}
-            sub="Since launch, as on the landing page. Dashboard shows the chosen range."
-
-          />
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-4">
+          {/* Daisy: signups first (this page is about accounts); dev-speak "table · N rows" removed. */}
           <AdminKpiCard
             label="Signups"
             value={Number(signedUp || 0).toLocaleString()}
-            sub={`table · ${table.total.toLocaleString()} rows${role === 'all' && !showInternalOnly ? '' : ' (filtered)'}`}
+            sub={role === 'all' && !showInternalOnly ? 'All time' : `${table.total.toLocaleString()} shown with filters`}
           />
           <AdminKpiCard label="Buyers" value={Number(buyers || 0).toLocaleString()} />
           <AdminKpiCard label="Realtors" value={Number(realtors || 0).toLocaleString()} />
-          <AdminKpiCard label="New Signups Today" value={kpis?.newSignupsToday || 0} />
+          <AdminKpiCard label="New today" value={kpis?.newSignupsToday || 0} />
+          <AdminKpiCard
+            label="Visitors · all time"
+            value={Number(visitors || 0).toLocaleString()}
+            sub="Since launch"
+          />
         </div>
       )}
-      <p className="mb-4 -mt-1 text-xs text-slate-500">
+      <p className="mb-6 text-[12px] leading-5 text-ds-text-2">
         {excludedNote ? `${excludedNote} from these counts. ` : 'No internal accounts are excluded from these counts. '}
-        <Link to="/admin/settings/internal" className="tap44 inline-flex items-center font-semibold text-primary hover:underline">
+        <Link to="/admin/settings/internal" className="adm-link">
           Manage internal accounts
         </Link>
       </p>
       {kpisError ? (
-        <p className="mb-3 text-xs text-amber-600 flex items-center gap-2">
-          Couldn&apos;t refresh some metrics.
-          <button type="button" className="font-semibold text-primary" onClick={() => refetchKpis()}>
+        <p role="status" className="mb-4 rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[14px] text-[#92400E] flex items-center justify-between gap-3">
+          Couldn&apos;t refresh some numbers — showing the last ones we had.
+          <button type="button" className="adm-btn adm-btn-sm adm-press" onClick={() => refetchKpis()}>
             {kpisFetching ? 'Retrying…' : 'Retry'}
           </button>
         </p>
       ) : null}
 
+      {usersError ? (
+        <AdminErrorState title="Couldn't load users" onRetry={() => refetchUsers()} />
+      ) : (
       <AdminTableShell
         toolbar={(
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ds-text-3" aria-hidden />
               <input
                 value={table.search}
                 onChange={(e) => table.setSearch(e.target.value)}
                 placeholder="Search name, email, account ID…"
-                className="w-full h-9 pl-9 pr-3 rounded-lg bg-secondary border border-border text-sm"
+                aria-label="Search users"
+                className="adm-input pl-9"
               />
             </div>
             <select
@@ -211,7 +215,8 @@ export default function AdminUsersPage() {
                 setRole(next);
                 if (next === 'visitor') setShowAnonymousVisitors(true);
               }}
-              className="h-9 rounded-lg bg-secondary border border-border px-2 text-sm"
+              aria-label="Filter by role"
+              className="adm-input sm:w-auto pr-8"
             >
               <option value="all">All roles</option>
               <option value="buyer">Buyer</option>
@@ -219,7 +224,7 @@ export default function AdminUsersPage() {
               <option value="admin">Admin</option>
               <option value="visitor">Visitor</option>
             </select>
-            <label className="flex items-center gap-2 h-9 px-3 rounded-lg bg-secondary border border-border text-xs cursor-pointer whitespace-nowrap">
+            <label className="adm-btn adm-press cursor-pointer font-medium">
               <input
                 type="checkbox"
                 checked={showAnonymousVisitors}
@@ -228,11 +233,11 @@ export default function AdminUsersPage() {
                   setShowAnonymousVisitors(on);
                   if (!on && role === 'visitor') setRole('all');
                 }}
-                className="accent-slate-600"
+                className="h-4 w-4 accent-[#0F172A]"
               />
               Show anonymous visitors
             </label>
-            <label className="flex items-center gap-2 h-9 px-3 rounded-lg bg-secondary border border-border text-xs cursor-pointer whitespace-nowrap">
+            <label className="adm-btn adm-press cursor-pointer font-medium">
               <input
                 type="checkbox"
                 checked={showInternalOnly || !hideInternal}
@@ -241,7 +246,7 @@ export default function AdminUsersPage() {
                   setHideInternal(!on);
                   if (!on) setShowInternalOnly(false);
                 }}
-                className="accent-violet-500"
+                className="h-4 w-4 accent-[#6D28D9]"
               />
               Show internal{internalCount ? ` (${internalCount})` : ''}
             </label>
@@ -250,11 +255,11 @@ export default function AdminUsersPage() {
       >
         <div className="md:hidden divide-y divide-slate-100" data-testid="admin-users-cards">
           {isLoading && Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="p-4"><div className="h-4 bg-secondary rounded animate-pulse w-2/3" /></div>
+            <div key={i} className="p-4"><div className="ds-skel h-4 w-2/3" /><div className="ds-skel mt-2 h-3 w-1/3" /></div>
           ))}
           {!isLoading && table.pageRows.length === 0 && (
             <div className="p-4">
-              <AdminEmptyState title={isProduction ? 'No live users yet' : 'No users match your filters'} compact />
+              <AdminEmptyState icon={Users} title={table.search ? 'No users match that search' : (isProduction ? 'No users yet' : 'No users match your filters')} description={table.search ? 'Try a name, email or account ID.' : undefined} compact />
             </div>
           )}
           {table.pageRows.map((user) => {
@@ -262,7 +267,7 @@ export default function AdminUsersPage() {
             const anonymous = isAnonymousVisitorRow(user);
             const internal = isInternal(user);
             return (
-              <div key={user.id} className={`p-4 ${internal ? 'opacity-60' : ''}`}>
+              <div key={user.id} className={`p-4 ${internal ? 'bg-[#F8FAFC]' : ''}`}>
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
@@ -271,28 +276,28 @@ export default function AdminUsersPage() {
                     onChange={() => table.toggleSelect(user.id)}
                     aria-label={`Select ${label}`}
                   />
-                  <div className="w-9 h-9 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-ds-surface-2 text-ds-text-1 text-[14px] font-bold flex items-center justify-center shrink-0" aria-hidden>
                     {anonymous ? 'A' : (label || '?').slice(0, 1)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <Link to={`/admin/users/${user.id}`} className="font-medium text-foreground break-words">{label}</Link>
+                      <Link to={`/admin/users/${user.id}`} className="text-[16px] font-semibold text-ds-text-1 break-words">{label}</Link>
                       {internal && (
-                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-400 border border-violet-500/30">Internal</span>
+                        <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[12px] font-semibold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]">Internal</span>
                       )}
                     </div>
-                    <p className="text-[12px] text-muted-foreground break-all">{user.email || accountIdForAdminUser(user)}</p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+                    <p className="text-[12px] text-ds-text-3 break-all">{user.email || accountIdForAdminUser(user)}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ds-text-2">
                       <span className="capitalize">{user.role}</span>
                       <AdminStatusBadge status={user.status} />
                       <span>{user.signupDate ? format(new Date(user.signupDate), 'MMM d, yyyy') : '—'}</span>
                     </div>
                   </div>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 pl-[3.25rem]">
-                  <Link to={`/admin/users/${user.id}`} className="tap44 inline-flex min-h-[44px] items-center text-[13px] font-semibold text-primary">View</Link>
+                <div className="mt-3 flex flex-wrap items-center gap-2 pl-[4.25rem]">
+                  <Link to={`/admin/users/${user.id}`} className="adm-btn adm-btn-sm adm-press">View</Link>
                   {!internal && (
-                    <button type="button" onClick={() => markInternal(user)} className="tap44 min-h-[44px] text-[13px] font-semibold text-violet-400">
+                    <button type="button" onClick={() => markInternal(user)} className="adm-btn adm-btn-sm adm-press border-transparent">
                       Mark as internal
                     </button>
                   )}
@@ -301,7 +306,7 @@ export default function AdminUsersPage() {
                     title={`Suspend ${label}?`}
                     description="This user will be blocked from signing in until reactivated."
                     confirmLabel="Suspend"
-                    className="tap44 min-h-[44px] text-[13px] font-semibold text-amber-400"
+                    className="adm-btn adm-btn-sm adm-btn-danger border-transparent"
                     onConfirm={() => action('Suspend user')}
                   />
                 </div>
@@ -309,8 +314,8 @@ export default function AdminUsersPage() {
             );
           })}
         </div>
-        <table className="hidden md:table w-full text-sm">
-          <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+        <table className="hidden md:table w-full">
+          <thead>
             <tr>
               <th className="px-4 py-3 w-10">
                 <input
@@ -344,18 +349,15 @@ export default function AdminUsersPage() {
           </thead>
           <tbody className="divide-y divide-border/40">
             {isLoading && Array.from({ length: 6 }).map((_, i) => (
-              <tr key={i}><td colSpan={11} className="px-4 py-3"><div className="h-4 bg-secondary rounded animate-pulse w-2/3" /></td></tr>
+              <tr key={i}><td colSpan={11} className="px-4 py-4"><div className="ds-skel h-4" style={{ width: `${60 + (i % 3) * 12}%` }} /></td></tr>
             ))}
             {!isLoading && table.pageRows.length === 0 && (
               <tr>
                 <td colSpan={11} className="p-6">
                   <AdminEmptyState
-                    title={isProduction ? 'No live users yet' : 'No users match your filters'}
-                    description={
-                      isProduction
-                        ? 'As people sign up or visit, they will appear here. Demo names like Carlos Mendez are hidden in production.'
-                        : undefined
-                    }
+                    icon={Users}
+                    title={table.search ? 'No users match that search' : (isProduction ? 'No users yet' : 'No users match your filters')}
+                    description={table.search ? 'Try a name, email or account ID.' : 'People appear here as soon as they sign up.'}
                   />
                 </td>
               </tr>
@@ -366,7 +368,7 @@ export default function AdminUsersPage() {
               const anonymous = isAnonymousVisitorRow(user);
               const internal = isInternal(user);
               return (
-              <tr key={user.id} className={internal ? 'hover:bg-secondary/20 opacity-60' : 'hover:bg-secondary/20'}>
+              <tr key={user.id} className={internal ? 'bg-[#F8FAFC]' : ''}>
                 <td className="px-4 py-3">
                   <input
                     type="checkbox"
@@ -375,17 +377,17 @@ export default function AdminUsersPage() {
                     aria-label={`Select ${label}`}
                   />
                 </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                <td className="px-4 py-3 text-[12px] text-ds-text-2 whitespace-nowrap">
                   {user.signupDate ? format(new Date(user.signupDate), 'MMM d, yyyy') : '—'}
                 </td>
                 <td className="px-4 py-3">
                   {user.isRegistered ? (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Registered
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#15803D] whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" aria-hidden /> Registered
                     </span>
                   ) : (
                     <span
-                      className="inline-flex max-w-[180px] items-center gap-1.5 font-mono text-[10px] font-semibold text-slate-300 whitespace-nowrap"
+                      className="inline-flex max-w-[180px] items-center gap-1.5 font-mono text-[12px] text-ds-text-3 whitespace-nowrap"
                       title={`Guest account ID · ${accountId}`}
                     >
                       <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-muted-foreground" />
@@ -395,21 +397,21 @@ export default function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-ds-surface-2 text-ds-text-1 text-[12px] font-bold flex items-center justify-center shrink-0" aria-hidden>
                       {anonymous ? 'A' : (label || '?').slice(0, 1)}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <Link to={`/admin/users/${user.id}`} className="font-medium text-foreground hover:text-primary truncate">
+                        <Link to={`/admin/users/${user.id}`} className="font-semibold text-ds-text-1 hover:underline underline-offset-2 truncate">
                           {label}
                         </Link>
                         {internal && (
-                          <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-400 border border-violet-500/30">
+                          <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[12px] font-semibold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]">
                             Internal
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[12px] text-ds-text-3">
                         {user.email || (anonymous ? accountId : accountId)}
                       </p>
                     </div>
@@ -426,10 +428,10 @@ export default function AdminUsersPage() {
                           ? user.signupCountry
                           : '';
                     if (!user.city && !user.signupState && !country) {
-                      return <span className="text-xs text-muted-foreground">—</span>;
+                      return <span className="text-[12px] text-ds-text-3">—</span>;
                     }
                     return (
-                      <div className="flex flex-col text-xs leading-tight">
+                      <div className="flex flex-col text-[12px] leading-4">
                         {user.city && <span>{user.city}</span>}
                         {user.signupState && <span className="text-muted-foreground">{user.signupState}</span>}
                         {country && <span className="font-medium">{country}</span>}
@@ -437,7 +439,7 @@ export default function AdminUsersPage() {
                     );
                   })()}
                 </td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">
+                <td className="px-4 py-3 text-[12px] text-ds-text-2">
                   {user.signupTrafficSource && user.signupTrafficSource !== '—'
                     ? user.signupTrafficSource
                     : '—'}
@@ -445,13 +447,13 @@ export default function AdminUsersPage() {
                 <td className="px-4 py-3 tabular-nums">{user.workspaceCount || 0}</td>
                 <td className="px-4 py-3 tabular-nums">{user.aiUsage || 0}</td>
                 <td className="px-4 py-3">
-                  <div className="flex flex-wrap gap-1">
-                    <Link to={`/admin/users/${user.id}`} className="text-[11px] font-semibold text-primary hover:underline">View</Link>
+                  <div className="flex items-center gap-1 whitespace-nowrap">
+                    <Link to={`/admin/users/${user.id}`} className="adm-btn adm-btn-sm adm-press">View</Link>
                     {!internal && (
                       <button
                         type="button"
                         onClick={() => markInternal(user)}
-                        className="text-[11px] font-semibold text-violet-400 hover:underline"
+                        className="adm-btn adm-btn-sm adm-press border-transparent"
                       >
                         Mark as internal
                       </button>
@@ -461,7 +463,7 @@ export default function AdminUsersPage() {
                       title={`Suspend ${label}?`}
                       description="This user will be blocked from signing in until reactivated."
                       confirmLabel="Suspend"
-                      className="text-[11px] font-semibold text-amber-400 hover:underline"
+                      className="adm-btn adm-btn-sm adm-btn-danger border-transparent"
                       onConfirm={() => action('Suspend user')}
                     />
                   </div>
@@ -479,6 +481,7 @@ export default function AdminUsersPage() {
           onPageChange={table.setPage}
         />
       </AdminTableShell>
+      )}
     </div>
   );
 }

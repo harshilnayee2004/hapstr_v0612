@@ -116,8 +116,8 @@ export default function DonutCard({
     body = (
       <div className="flex min-h-[144px] flex-col items-center justify-center gap-2 text-center" role="status">
         <AlertTriangle className="h-5 w-5 text-ds-error" aria-hidden />
-        <p className="text-[13px] text-ds-text-1">Couldn’t load {title.toLowerCase()}.</p>
-        {onRetry ? <button type="button" onClick={onRetry} className="text-[13px] font-semibold text-ds-text-1 underline underline-offset-2">Retry</button> : null}
+        <p className="text-[14px] text-ds-text-1">Couldn’t load {title.toLowerCase()}.</p>
+        {onRetry ? <button type="button" onClick={onRetry} className="text-[14px] font-semibold text-ds-text-1 underline underline-offset-2">Retry</button> : null}
       </div>
     );
   } else if (!total) {
@@ -126,9 +126,9 @@ export default function DonutCard({
     const only = slices[0];
     body = (
       <div className="flex min-h-[144px] flex-col justify-center gap-3" role="img" aria-label={summary}>
-        <p className="num text-[24px] font-semibold leading-8 text-ds-text-1">{totalLabel} <span className="text-[13px] font-normal text-ds-text-3">{total === 1 ? unit.replace(/s$/, '') : unit}</span></p>
+        <p className="num text-[28px] font-semibold leading-8 text-ds-text-1">{totalLabel} <span className="text-[14px] font-normal text-ds-text-3">{total === 1 ? unit.replace(/s$/, '') : unit}</span></p>
         <span className="block h-2 w-full rounded-full" style={swatchStyle(only)} aria-hidden />
-        <p className="text-[13px] leading-5 text-ds-text-2">
+        <p className="text-[14px] leading-5 text-ds-text-2">
           {total === 1
             ? <>The only {unit.replace(/s$/, '')} is {/^[aeiou]/i.test(only.label) ? 'an' : 'a'} <span className="font-semibold text-ds-text-1">{only.label.toLowerCase().replace(/s$/, '')}</span>.</>
             : <>All {totalLabel} {unit} are <span className="font-semibold text-ds-text-1">{only.label.toLowerCase()}</span>.</>}
@@ -183,7 +183,7 @@ export default function DonutCard({
           </PieChart>
           {/* Centre: total, or the highlighted slice. Instant swap (no motion). */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden>
-            <span className="num text-[24px] font-semibold leading-8 text-ds-text-1">
+            <span className="num text-[28px] font-semibold leading-8 text-ds-text-1">
               {active ? fmtCount(active.count) : totalLabel}
             </span>
             <span className="max-w-[96px] truncate text-[12px] leading-4 text-ds-text-3">
@@ -207,9 +207,9 @@ export default function DonutCard({
                   className={`grid h-10 w-full ${showPct ? 'grid-cols-[10px_minmax(0,1fr)_auto_44px]' : 'grid-cols-[10px_minmax(0,1fr)_auto]'} items-center gap-2 rounded-[6px] px-1.5 text-left transition-colors duration-150 sm:h-7 ${isActive ? 'bg-ds-surface-2' : 'hover:bg-ds-surface-2'}`}
                 >
                   <span className="h-2.5 w-2.5 rounded-[2px]" style={swatchStyle(s)} aria-hidden />
-                  <span className="truncate text-[13px] leading-5 text-ds-text-2" title={s.label}>{s.label}</span>
-                  <span className="num text-[13px] font-semibold leading-5 text-ds-text-1">{fmtCount(s.count)}</span>
-                  {showPct ? <span className="num text-right text-[13px] leading-5 text-ds-text-3">{shares[i]}</span> : null}
+                  <span className="truncate text-[14px] leading-5 text-ds-text-2" title={s.label}>{s.label}</span>
+                  <span className="num text-[14px] font-semibold leading-5 text-ds-text-1">{fmtCount(s.count)}</span>
+                  {showPct ? <span className="num text-right text-[14px] leading-5 text-ds-text-3">{shares[i]}</span> : null}
                 </button>
               </li>
             );
@@ -226,7 +226,7 @@ export default function DonutCard({
       aria-label={title}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-semibold leading-[22px] text-ds-text-1">{title}</h2>
+        <h2 className="text-[16px] font-semibold leading-[22px] text-ds-text-1">{title}</h2>
         {period ? <span className="shrink-0 text-[12px] leading-4 text-ds-text-3">{period}</span> : null}
       </div>
       <div className="mt-4 flex-1">{body}</div>

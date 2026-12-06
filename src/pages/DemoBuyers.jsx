@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { BarChart3, Box, Camera, LayoutDashboard, MessageSquare, Users } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import { BuyerIntelligenceView } from '@/pages/BuyerIntelligence';
 import { DEMO_INVITES, DEMO_LEADS, DEMO_SHOWCASES } from '@/data/demoBuyerIntelligence';
 import { expandBuyerLeadsForDisplay } from '@/lib/buyerLeads';
@@ -26,7 +26,7 @@ export default function DemoBuyers() {
     <div className="min-h-screen bg-[#F4F6FA]">
       <div className="border-b border-[#D7DEE7] bg-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-          <HapstrLogo height={22} variant="ink" />
+          <HapstrLogo height={22} variant="ink" to={HAPSTR_HOME_PATH} />
           <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
             Sample workspace
           </span>

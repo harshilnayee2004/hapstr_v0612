@@ -13,7 +13,7 @@ import {
   LayoutDashboard,
   IdCard,
 } from 'lucide-react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import BuyerProfileMenu from '@/components/showcase/BuyerProfileMenu';
 import LanguageToggle from '@/components/LanguageToggle';
 import AreaSwitch from '@/components/AreaSwitch';
@@ -121,18 +121,16 @@ export default function BuyerSidebarNav({ collapsed, onToggle }) {
           </button>
         )}
         {!collapsed && (
-          <Link to="/my-properties/dashboard" className="flex min-w-0 flex-1 items-center gap-2.5" title="Buyer home">
-            <HapstrLogo height={30} variant="ink" />
-            <div className="min-w-0 leading-tight">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <HapstrLogo height={30} variant="ink" to={HAPSTR_HOME_PATH} />
+            <Link to="/my-properties/dashboard" className="min-w-0 flex-1 rounded-lg py-1 leading-tight outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2" title="Buyer home">
               <p className="truncate text-[13px] font-bold text-slate-900">Buyer</p>
               <p className="truncate text-[11px] text-slate-400">Find your home</p>
-            </div>
-          </Link>
+            </Link>
+          </div>
         )}
         {collapsed && (
-          <Link to="/my-properties/dashboard" title="Buyer home" aria-label="Buyer home" className="flex items-center justify-center">
-            <HapstrLogo height={24} variant="ink" />
-          </Link>
+          <HapstrLogo height={24} variant="ink" to={HAPSTR_HOME_PATH} linkClassName="justify-center" />
         )}
       </div>
 

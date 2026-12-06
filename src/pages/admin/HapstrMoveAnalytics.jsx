@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { AdminPageHeader, AdminSkeletonCards } from '@/features/admin/components/AdminPrimitives';
 import LoadError from '@/components/ds/LoadError';
 import { STRATEGY_LABELS, MOCK_LISTINGS } from '@/lib/hapstrMoveListings';
 
@@ -30,30 +31,37 @@ export default function HapstrMoveAnalytics() {
   }, [attempt]);
 
   // Daisy fix: was a raw red "Network Error" line; now the shared honest error card with Retry.
+  const header = (sub) => (
+    <AdminPageHeader title="HapSTR Move" description={sub || 'Validation analytics: funnel, what unlocks a move, intent and listing interactions.'} />
+  );
   if (error) {
     return (
-      <div className="mx-auto max-w-5xl p-6 md:p-8">
+      <div>
+        {header()}
         <LoadError title="Couldn't load HapSTR Move analytics" onRetry={() => setAttempt((n) => n + 1)} />
       </div>
     );
   }
-  if (!data) return <div className="p-8 text-slate-500">Loading analytics…</div>;
+  if (!data) {
+    return (
+      <div aria-busy="true">
+        {header()}
+        <AdminSkeletonCards count={3} />
+        <div className="ds-skel mt-6 h-48 rounded-[12px]" />
+      </div>
+    );
+  }
 
   const total = data.totalSessions || 0;
   const maxStrat = Math.max(1, ...Object.values(data.strategyCounts || {}));
 
   return (
-    <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-10">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: "'Lora', serif" }}>
-          HapSTR Move — Validation Analytics
-        </h1>
-        <p className="text-sm text-slate-500 mt-1">{total} sessions captured.</p>
-      </div>
+    <div className="space-y-6">
+      {header(`Validation analytics · ${total} sessions captured.`)}
 
       {/* Funnel */}
-      <section>
-        <h2 className="text-lg font-bold text-slate-900 mb-4">Funnel</h2>
+      <section className="adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6">
+        <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1 mb-4">Funnel</h2>
         <div className="space-y-2">
           {FUNNEL_LABELS.map((stage, i) => {
             const count = data.funnel?.[stage.key] || 0;
@@ -62,17 +70,17 @@ export default function HapstrMoveAnalytics() {
             const width = total > 0 ? Math.round((count / total) * 100) : 0;
             return (
               <div key={stage.key} className="flex items-center gap-3">
-                <div className="w-48 text-sm text-slate-600 shrink-0">{stage.label}</div>
+                <div className="w-28 sm:w-48 text-[14px] text-ds-text-2 shrink-0">{stage.label}</div>
                 <div className="flex-1 h-7 bg-slate-100 rounded-lg overflow-hidden relative">
                   <div
                     className="h-full rounded-lg transition-all"
                     style={{ width: `${width}%`, background: 'linear-gradient(90deg, #ff5a5f, #ff0a54)' }}
                   />
-                  <span className="absolute inset-y-0 left-2 flex items-center text-xs font-bold text-white mix-blend-difference">
+                  <span className="absolute inset-y-0 left-2 flex items-center text-[12px] font-bold text-white mix-blend-difference">
                     {count}
                   </span>
                 </div>
-                <div className="w-16 text-right text-xs text-slate-500">{rate}%</div>
+                <div className="w-16 text-right text-[12px] text-ds-text-2">{rate}%</div>
               </div>
             );
           })}
@@ -80,9 +88,9 @@ export default function HapstrMoveAnalytics() {
       </section>
 
       {/* What actually unlocks a move? */}
-      <section>
-        <h2 className="text-lg font-bold text-slate-900 mb-1">What actually unlocks a move?</h2>
-        <p className="text-sm text-slate-500 mb-4">
+      <section className="adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6">
+        <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1 mb-1">What actually unlocks a move?</h2>
+        <p className="text-[14px] text-ds-text-2 mb-4">
           Strategy selection, and how each strategy correlates with expressed move intent.
         </p>
 
@@ -97,18 +105,18 @@ export default function HapstrMoveAnalytics() {
               return (
                 <div key={id} className="rounded-xl border border-slate-200 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-900">{STRATEGY_LABELS[id]}</span>
-                    <span className="text-sm text-slate-500">
+                    <span className="text-[14px] font-bold text-slate-900">{STRATEGY_LABELS[id]}</span>
+                    <span className="text-[14px] text-ds-text-2">
                       {count} · <strong>{pct}%</strong>
                     </span>
                   </div>
                   <div className="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${width}%`, background: '#ff0a54' }} />
                   </div>
-                  <div className="mt-2 flex gap-4 text-xs text-slate-500">
+                  <div className="mt-2 flex gap-4 text-[12px] text-ds-text-2">
                     <span>No: {intent.no}</span>
                     <span>Maybe: {intent.maybe}</span>
-                    <span className="font-semibold text-green-600">Yes: {intent.yes}</span>
+                    <span className="font-semibold text-[#15803D]">Yes: {intent.yes}</span>
                   </div>
                 </div>
               );
@@ -117,25 +125,25 @@ export default function HapstrMoveAnalytics() {
       </section>
 
       {/* Move intent totals */}
-      <section>
-        <h2 className="text-lg font-bold text-slate-900 mb-4">Move intent</h2>
+      <section className="adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6">
+        <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1 mb-4">Move intent</h2>
         <div className="grid grid-cols-3 gap-3">
           {['no', 'maybe', 'yes'].map((k) => (
             <div key={k} className="rounded-xl border border-slate-200 p-4 text-center">
-              <p className="text-xs text-slate-500 uppercase tracking-wide">{k}</p>
-              <p className="text-2xl font-extrabold text-slate-900">{data.intentTotals?.[k] || 0}</p>
+              <p className="text-[12px] font-medium text-ds-text-2">{k}</p>
+              <p className="num mt-1 text-[28px] font-bold text-ds-text-1">{data.intentTotals?.[k] || 0}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Listing interactions */}
-      <section>
-        <h2 className="text-lg font-bold text-slate-900 mb-4">Listing interactions</h2>
+      <section className="adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6">
+        <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1 mb-4">Listing interactions</h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-[14px]">
             <thead>
-              <tr className="text-left text-slate-500 border-b border-slate-200">
+              <tr className="text-left text-ds-text-2 border-b border-slate-200">
                 <th className="py-2 pr-4">Listing</th>
                 <th className="py-2 px-2">Impressions</th>
                 <th className="py-2 px-2">Clicks</th>
@@ -150,7 +158,7 @@ export default function HapstrMoveAnalytics() {
                   <tr key={l.id} className="border-b border-slate-100">
                     <td className="py-2 pr-4">
                       <span className="font-semibold text-slate-900">{l.id}</span>
-                      <span className="text-slate-500 ml-2">{l.location}</span>
+                      <span className="text-ds-text-2 ml-2">{l.location}</span>
                     </td>
                     <td className="py-2 px-2">{s.impressions}</td>
                     <td className="py-2 px-2">{s.clicks}</td>

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { track } from '@/lib/analytics';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import GoogleIcon from '@/components/GoogleIcon';
 import { clearExplicitLogout } from '@/lib/authSession';
 
@@ -25,7 +25,7 @@ export default function BuyerOpenHouseGate({ openHouse, showcase }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F1EA] text-[#1A1A2E]">
       <header className="px-5 py-4">
-        <HapstrLogo to="/" height={30} variant="ink" />
+        <HapstrLogo to={HAPSTR_HOME_PATH} height={30} variant="ink" />
       </header>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 text-center">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A847C]">Open House</p>

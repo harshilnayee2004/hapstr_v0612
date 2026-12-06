@@ -133,3 +133,141 @@
   .map-poster { transition-duration: 150ms !important; }
   .map-poster-indeterminate { animation: none; width: 100%; opacity: .35; }
 }
+
+/* ───────────────────────── Admin redesign (Daisy, 6 Dec 2026) — additive only ─────────────────────────
+ * Type scale 12/14/16/20/28/40 · spacing 8px grid · one family (Manrope via .ds).
+ * Palette (hex): ink #0F172A · text-2 #475569 · text-3 #64748B (4.76:1 on #FFF) · border #E2E8F0
+ * bg #F8FAFC · success #15803D · warn #B45309 · error #B91C1C · emphasis #E11D48 (counts only).
+ */
+:root {
+  --ds-fs-12: 12px;
+  --ds-fs-14: 14px;
+  --ds-fs-16: 16px;
+  --ds-fs-20: 20px;
+  --ds-fs-28: 28px;
+  --ds-fs-40: 40px;
+  --ds-s-4: 4px;
+  --ds-s-8: 8px;
+  --ds-s-12: 12px;
+  --ds-s-16: 16px;
+  --ds-s-24: 24px;
+  --ds-s-32: 32px;
+  --ds-s-48: 48px;
+  --ds-success-tint: #F0FDF4;
+  --ds-warn-tint: #FFFBEB;
+  --ds-error-tint: #FEF2F2;
+  --ds-info: #1D4ED8;
+  --ds-info-tint: #EFF6FF;
+  --ds-d-150: 150ms;
+  --ds-d-200: 200ms;
+}
+
+/* Page enter: fade + 8px rise, 240ms ease-out (keyed by route). */
+.adm-page { animation: ds-enter var(--ds-d-240) var(--ds-ease-out) both; }
+
+/* Scroll reveal for long admin pages (CSS scroll-driven where supported; static elsewhere). */
+@supports (animation-timeline: view()) {
+  .adm-reveal {
+    animation: ds-enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 24%;
+  }
+}
+
+/* Press + hover: 150–200ms ease-out. */
+.adm-press { transition: transform var(--ds-d-150) var(--ds-ease-out), background-color var(--ds-d-150) var(--ds-ease-out), border-color var(--ds-d-150) var(--ds-ease-out), color var(--ds-d-150) var(--ds-ease-out), box-shadow var(--ds-d-200) var(--ds-ease-out); }
+.adm-press:active:not(:disabled) { transform: scale(0.98); }
+
+/* Admin buttons — one primary per screen. 40px tall (44px tap on phones). */
+.adm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px; border-radius: var(--ds-r-8);
+  font-size: var(--ds-fs-14); font-weight: 600; line-height: 1; white-space: nowrap;
+  border: 1px solid var(--ds-border); background: var(--ds-surface); color: var(--ds-text-1);
+}
+.adm-btn:hover:not(:disabled) { background: var(--ds-surface-2); }
+.adm-btn:disabled { opacity: .5; cursor: not-allowed; }
+.adm-btn-primary { background: var(--ds-text-1); border-color: var(--ds-text-1); color: #FFFFFF; }
+.adm-btn-primary:hover:not(:disabled) { background: #1E293B; }
+.adm-btn-danger { color: var(--ds-error); }
+.adm-btn-danger:hover:not(:disabled) { background: var(--ds-error-tint); border-color: #FECACA; }
+.adm-btn-sm { height: 32px; padding: 0 12px; font-size: var(--ds-fs-12); }
+@media (max-width: 639px) { .adm-btn { min-height: 44px; } .adm-btn-sm { min-height: 36px; } }
+
+.adm-link { color: var(--ds-text-1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ds-border); text-underline-offset: 3px; transition: text-decoration-color var(--ds-d-150) var(--ds-ease-out); }
+.adm-link:hover { text-decoration-color: var(--ds-text-1); }
+
+/* Inputs */
+.adm-input {
+  height: 40px; width: 100%; border-radius: var(--ds-r-8); border: 1px solid var(--ds-border);
+  background: var(--ds-surface); padding: 0 12px; font-size: var(--ds-fs-14); color: var(--ds-text-1);
+  transition: border-color var(--ds-d-150) var(--ds-ease-out), box-shadow var(--ds-d-150) var(--ds-ease-out);
+}
+.adm-input::placeholder { color: var(--ds-text-3); }
+.adm-input:focus { outline: none; border-color: var(--ds-text-2); box-shadow: 0 0 0 3px rgba(15, 23, 42, .08); }
+
+/* Tables: 12px caps header, 14px body, 56px rows. */
+.adm-table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-14); }
+.adm-table thead th {
+  text-align: left; padding: 12px 16px; font-size: var(--ds-fs-12); font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--ds-text-2);
+  background: var(--ds-surface-2); border-bottom: 1px solid var(--ds-border); white-space: nowrap;
+}
+.adm-table tbody td { padding: 12px 16px; border-bottom: 1px solid var(--ds-divider); vertical-align: middle; }
+.adm-table tbody tr { transition: background-color var(--ds-d-150) var(--ds-ease-out); }
+.adm-table tbody tr:hover { background: #F8FAFC; }
+.adm-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Phones: every admin table becomes stacked cards (labels injected from <th> by AdminTableShell). */
+@media (max-width: 639px) {
+  .adm-table-shell .adm-scroll { overflow-x: visible; }
+  .adm-table-shell table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .adm-table-shell table, .adm-table-shell table tbody { display: block; width: 100%; }
+  .adm-table-shell table tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px;
+    border-bottom: 1px solid var(--ds-divider);
+  }
+  .adm-table-shell table tbody tr:last-child { border-bottom: 0; }
+  .adm-table-shell table tbody td {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 0 !important; border: 0 !important; min-width: 0; text-align: right; font-size: var(--ds-fs-14);
+    word-break: break-word;
+  }
+  .adm-table-shell table tbody td[data-label]::before {
+    content: attr(data-label); flex: 0 0 auto; max-width: 45%; text-align: left;
+    font-size: var(--ds-fs-12); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ds-text-3);
+  }
+  .adm-table-shell table tbody td[data-label=""]::before { content: none; }
+  .adm-table-shell table tbody td:first-child { text-align: left; font-weight: 600; }
+  .adm-table-shell table tbody td[colspan] { display: block; text-align: center; }
+  .adm-table-shell table tbody td[colspan]::before { content: none; }
+}
+
+/* Mobile nav drawer: slide + backdrop fade. */
+@keyframes adm-drawer-in { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.adm-drawer { animation: adm-drawer-in var(--ds-d-240) var(--ds-ease-out) both; }
+.adm-backdrop { animation: ds-fade var(--ds-d-200) var(--ds-ease-std) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-page, .adm-drawer { animation: ds-fade 120ms linear both; }
+  .adm-reveal { animation: none; }
+  .adm-press, .adm-press:active { transform: none !important; transition-duration: 1ms; }
+  .adm-table tbody tr { transition: none; }
+}
+
+/* Normalise every table inside AdminTableShell (desktop) to the same rhythm without touching data code. */
+.adm-table-shell table { font-size: var(--ds-fs-14); }
+.adm-table-shell thead { background: var(--ds-surface-2); }
+.adm-table-shell thead th {
+  font-size: var(--ds-fs-12) !important; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ds-text-2) !important; padding-top: 12px; padding-bottom: 12px; white-space: nowrap; vertical-align: middle;
+}
+.adm-table-shell thead th button { font-size: var(--ds-fs-12) !important; }
+.adm-table-shell tbody tr { transition: background-color var(--ds-d-150) var(--ds-ease-out); }
+.adm-table-shell tbody tr:hover { background: #F8FAFC; }
+.adm-table-shell tbody td { vertical-align: middle; }
+
+/* Daisy 1206: phone skeleton rows stay short (3 bars, no column labels) */
+@media (max-width: 639px) {
+  .adm-table-shell table tbody tr[data-skel] td:nth-child(n+4) { display: none; }
+}

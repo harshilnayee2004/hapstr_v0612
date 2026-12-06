@@ -1,5 +1,6 @@
 import { Camera, ArrowRight, ArrowLeft, Loader2, DoorOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import PreviousOpenHousesSelector from './PreviousOpenHousesSelector';
 
 const ENTRY_STORAGE_KEY = 'oh-entry-completed';
@@ -68,15 +69,18 @@ export default function OpenHouseEntryChooser({
       <div className="h-full overflow-y-auto">
         <div className="mx-auto w-full max-w-xl px-5 pb-10 pt-10">
           <Link
-            to="/buyer-open-house"
-            className="mb-8 inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#6F6A63] transition-colors hover:text-[#1A1A2E]"
+            to={HAPSTR_HOME_PATH}
+            aria-label="Back to HapSTR home"
+            className="mb-6 -ml-2 inline-flex min-h-[44px] items-center gap-2 self-start rounded-lg px-2 text-sm font-medium text-[#6F6A63] outline-none transition-colors hover:text-[#1A1A2E] focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F1EA]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            <HapstrLogo height={18} variant="ink" />
+            <span className="h-4 w-px bg-[#D9D1C6]" aria-hidden />
             Back to home
           </Link>
 
           <div className="mb-8">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A847C]">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#6F6A63]">
               Your home folder
             </p>
             <h1 className="text-3xl font-semibold tracking-tight leading-tight sm:text-4xl">
@@ -137,7 +141,7 @@ export default function OpenHouseEntryChooser({
                   <DoorOpen className="h-4 w-4 text-[#8A847C]" />
                   Homes you’ve toured
                 </h2>
-                <p className="mt-1 mb-3 text-xs text-[#8A847C]">
+                <p className="mt-1 mb-3 text-xs text-[#6F6A63]">
                   Open a folder from an earlier visit.
                 </p>
                 {previousLoading ? (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 import DisclosurePackageView from '@/components/disclosures/DisclosurePackageView';
 import DisclosureShell from '@/components/disclosures/DisclosureShell';
 import { toast } from '@/components/ui/use-toast';
@@ -33,7 +33,7 @@ export default function DemoDisclosures() {
     <div className="min-h-screen bg-[#F4F6FA]">
       <div className="border-b border-[#D7DEE7] bg-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-          <HapstrLogo height={22} variant="ink" />
+          <HapstrLogo height={22} variant="ink" to={HAPSTR_HOME_PATH} />
           <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
             Sample workspace
           </span>

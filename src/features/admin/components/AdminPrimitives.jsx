@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import LoadError from '@/components/ds/LoadError';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,110 +14,216 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
-export function AdminPageHeader({ title, description, actions = null }) {
+/*
+ * Admin primitives — Daisy redesign, 6 Dec 2026.
+ * Type: 12/14/16/20/28 only · spacing on the 8px grid · tokens from src/styles/design-tokens.css.
+ * Ink #0F172A, text-2 #475569, text-3 #64748B, border #E2E8F0, surface #FFFFFF, bg #F8FAFC.
+ */
+
+/** Page title block: 20px (phone) / 28px (desktop) title, 14px line, 24px gap before content. */
+export function AdminPageHeader({ title, description, actions = null, eyebrow = null, back = null }) {
   return (
-    <div className="mb-1 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between shrink-0">
+    <header className="mb-6 flex shrink-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
+        {back ? (
+          <Link
+            to={back.to}
+            className="adm-press mb-2 inline-flex items-center gap-1 text-[12px] font-semibold text-ds-text-2 hover:text-ds-text-1"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            {back.label}
+          </Link>
+        ) : null}
+        {eyebrow ? (
+          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-ds-text-3">{eyebrow}</p>
+        ) : null}
+        <h1 className="text-[20px] font-bold leading-7 tracking-[-0.01em] text-ds-text-1 sm:text-[28px] sm:leading-9">
+          {title}
+        </h1>
         {description ? (
-          <p className="mt-0.5 text-sm text-slate-500 leading-snug">{description}</p>
+          <p className="mt-1 max-w-[72ch] text-[14px] leading-5 text-ds-text-2">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div> : null}
-    </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </header>
   );
 }
 
-export function AdminKpiCard({ label, value, sub, tone = 'default', compact = false }) {
-  const toneClass = {
-    default: 'text-slate-900',
-    primary: 'text-rose-600',
-    success: 'text-emerald-600',
-    warning: 'text-amber-600',
-    danger: 'text-red-600',
-  }[tone] || 'text-slate-900';
+/** Plain section card: 16px (phone) / 24px (desktop) padding, 16px title. */
+export function AdminSection({ title, description, actions = null, children, className = '', padded = true, as: Tag = 'section' }) {
+  return (
+    <Tag className={`adm-reveal rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-1 ${padded ? 'p-4 sm:p-6' : ''} ${className}`}>
+      {title || actions ? (
+        <div className={`flex flex-wrap items-start justify-between gap-3 ${padded ? 'mb-4' : 'px-4 pt-4 sm:px-6 sm:pt-6 mb-4'}`}>
+          <div className="min-w-0">
+            {title ? <h2 className="text-[16px] font-semibold leading-6 text-ds-text-1">{title}</h2> : null}
+            {description ? <p className="mt-1 max-w-[64ch] text-[14px] leading-5 text-ds-text-2">{description}</p> : null}
+          </div>
+          {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+        </div>
+      ) : null}
+      {children}
+    </Tag>
+  );
+}
 
+const KPI_TONE = {
+  default: 'text-ds-text-1',
+  primary: 'text-ds-text-1',
+  success: 'text-ds-success',
+  warning: 'text-ds-warn',
+  danger: 'text-ds-error',
+};
+
+/** KPI: 12px label, 28px value (20px compact), 12px sub. */
+export function AdminKpiCard({ label, value, sub, tone = 'default', compact = false }) {
   return (
     <div
-      className={`rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.02] ${
-        compact ? 'px-3 py-2.5' : 'px-4 py-3.5'
+      className={`rounded-[12px] border border-ds-border bg-ds-surface shadow-ds-1 ${
+        compact ? 'p-4' : 'p-4 sm:p-6'
       }`}
     >
-      <p className="text-[10px] text-slate-500 font-medium truncate">{label}</p>
-      <p className={`font-bold mt-1 tabular-nums tracking-tight ${compact ? 'text-xl' : 'text-2xl'} ${toneClass}`}>
+      <p className="truncate text-[12px] font-medium leading-4 text-ds-text-2">{label}</p>
+      <p className={`num mt-2 font-bold tracking-tight ${compact ? 'text-[20px] leading-7' : 'text-[28px] leading-9'} ${KPI_TONE[tone] || KPI_TONE.default}`}>
         {value}
       </p>
-      {sub && <p className="text-[11px] text-slate-400 mt-1 leading-snug">{sub}</p>}
+      {sub ? <p className="mt-1 text-[12px] leading-4 text-ds-text-3">{sub}</p> : null}
     </div>
   );
 }
 
-export function AdminStatusBadge({ status }) {
+const GREEN = 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]';
+const AMBER = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+const RED = 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
+const BLUE = 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]';
+const GREY = 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]';
+
+/** Status pill: 12px/600, dot + label, AA colours (all ≥ 4.5:1 on their tint). */
+export function AdminStatusBadge({ status, label }) {
+  if (!status) return <span className="text-[12px] text-ds-text-3">—</span>; // Daisy: no empty grey pill
   const styles = {
-    active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    healthy: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    resolved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    invited: 'bg-sky-50 text-sky-700 border-sky-200',
-    pending: 'bg-amber-50 text-amber-700 border-amber-200',
-    assigned: 'bg-violet-50 text-violet-700 border-violet-200',
-    degraded: 'bg-amber-50 text-amber-700 border-amber-200',
-    suspended: 'bg-red-50 text-red-700 border-red-200',
-    failed: 'bg-red-50 text-red-700 border-red-200',
-    down: 'bg-red-50 text-red-700 border-red-200',
-    hidden: 'bg-slate-50 text-slate-500 border-slate-200',
-    open: 'bg-rose-50 text-rose-700 border-rose-200',
-    closed: 'bg-slate-50 text-slate-500 border-slate-200',
-    deleted: 'bg-slate-50 text-slate-500 border-slate-200',
-    draft: 'bg-slate-50 text-slate-600 border-slate-200',
-    archived: 'bg-slate-50 text-slate-500 border-slate-200',
-    unspecified: 'bg-white text-slate-500 border-dashed border-slate-300',
+    active: GREEN, healthy: GREEN, paid: GREEN, resolved: GREEN,
+    invited: BLUE, assigned: BLUE,
+    pending: AMBER, degraded: AMBER,
+    suspended: RED, failed: RED, down: RED,
+    open: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]',
+    hidden: GREY, closed: GREY, deleted: GREY, draft: GREY, archived: GREY,
+    unspecified: 'bg-white text-[#475569] border-dashed border-[#CBD5E1]',
   };
-  const cls = styles[status] || 'bg-slate-50 text-slate-500 border-slate-200';
+  const cls = styles[status] || GREY;
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border capitalize ${cls}`}>
-      {status}
+    <span className={`inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 text-[12px] font-semibold capitalize leading-none ${cls}`}>
+      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" aria-hidden />
+      {label || status}
     </span>
   );
 }
 
-export function AdminEmptyState({ title, description, compact = false }) {
+/** Empty: 32px muted line icon, 16px title, 14px line, optional action. Never used for errors. */
+export function AdminEmptyState({ title, description, compact = false, icon: Icon = Inbox, action = null }) {
   return (
     <div
-      className={`rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-center ${
-        compact ? 'px-4 py-5' : 'px-6 py-10'
+      className={`ds-fade flex flex-col items-center rounded-[12px] border border-dashed border-[#CBD5E1] bg-ds-surface text-center ${
+        compact ? 'px-4 py-6' : 'px-6 py-12'
       }`}
     >
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
-      {description && (
-        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-snug">{description}</p>
-      )}
+      {Icon ? <Icon className={compact ? 'h-6 w-6' : 'h-8 w-8'} strokeWidth={1.5} style={{ color: '#94A3B8' }} aria-hidden /> : null}
+      <p className={`mt-3 font-semibold text-ds-text-1 ${compact ? 'text-[14px]' : 'text-[16px]'}`}>{title}</p>
+      {description ? (
+        <p className="mx-auto mt-1 max-w-[44ch] text-[14px] leading-5 text-ds-text-2">{description}</p>
+      ) : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }
 
+/** Error: honest failure card with Retry (wraps ds/LoadError). */
+export function AdminErrorState({ title = "Couldn't load this page", body, onRetry, className = '' }) {
+  return <LoadError title={title} body={body} onRetry={onRetry} className={className} />;
+}
+
+/** Inline banner for partial failures/notes above content. tone: warn | error | info */
+export function AdminBanner({ tone = 'warn', children, action = null }) {
+  const cls = {
+    warn: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+    error: 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]',
+    info: 'border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A]',
+  }[tone];
+  return (
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`ds-fade flex flex-wrap items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-[14px] leading-5 ${cls}`}>
+      <div className="min-w-0">{children}</div>
+      {action}
+    </div>
+  );
+}
+
+/** KPI skeletons: same footprint as AdminKpiCard so nothing jumps on load. */
 export function AdminSkeletonCards({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="h-16 rounded-xl bg-white border border-slate-200 animate-pulse" />
+        <div key={i} className="rounded-[12px] border border-ds-border bg-ds-surface p-4 sm:p-6">
+          <div className="ds-skel h-3 w-20" />
+          <div className="ds-skel mt-3 h-7 w-16" />
+          <div className="ds-skel mt-2 h-3 w-28" />
+        </div>
       ))}
     </div>
   );
 }
 
-export function AdminTableShell({ children, toolbar = null }) {
+/** Table skeleton rows (use inside a tbody). */
+export function AdminSkeletonRows({ rows = 5, cols = 5 }) {
+  return Array.from({ length: rows }).map((_, r) => (
+    <tr key={r} aria-hidden data-skel="">
+      {Array.from({ length: cols }).map((__, c) => (
+        <td key={c} className="px-4 py-4" data-label="" data-label-fixed="">
+          <div className="ds-skel h-3" style={{ width: `${c === 0 ? 70 : 40 + ((r + c) % 3) * 15}%` }} />
+        </td>
+      ))}
+    </tr>
+  ));
+}
+
+/**
+ * Card wrapper for tables. Desktop: normal table. Phone (<640px): rows become stacked cards —
+ * each <td> gets a data-label copied from its column <th> (presentation only, DOM attribute).
+ */
+export function AdminTableShell({ children, toolbar = null, flush = false }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return undefined;
+    const label = () => {
+      root.querySelectorAll('table').forEach((table) => {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent.replace(/[↑↓↕]/g, '').trim());
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          let col = 0;
+          [...tr.children].forEach((td) => {
+            const want = td.hasAttribute('colspan') ? '' : (heads[col] || '');
+            if (td.getAttribute('data-label') !== want && !td.hasAttribute('data-label-fixed')) td.setAttribute('data-label', want);
+            col += Number(td.getAttribute('colspan') || 1);
+          });
+        });
+      });
+    };
+    label();
+    if (typeof MutationObserver === 'undefined') return undefined;
+    const mo = new MutationObserver(label);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-sm shadow-slate-900/[0.02]">
-      {toolbar && <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/50">{toolbar}</div>}
-      <div className="overflow-x-auto">{children}</div>
+    <div ref={ref} className={`adm-table-shell overflow-hidden bg-ds-surface ${flush ? '' : 'adm-reveal rounded-[12px] border border-ds-border shadow-ds-1'}`}>
+      {toolbar ? <div className="border-b border-ds-divider px-4 py-3 sm:px-6">{toolbar}</div> : null}
+      <div className="adm-scroll overflow-x-auto">{children}</div>
     </div>
   );
 }
 
 export function AdminBreadcrumbLink({ to, children }) {
   return (
-    <Link to={to} className="text-sm text-rose-600 hover:underline">
+    <Link to={to} className="adm-press inline-flex items-center gap-1 text-[14px] font-semibold text-ds-text-2 hover:text-ds-text-1">
       {children}
     </Link>
   );
@@ -132,7 +241,7 @@ export function AdminConfirmButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className={className}>{label}</button>
+        <button type="button" className={`adm-press ${className}`}>{label}</button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -152,8 +261,8 @@ export function AdminTablePagination({ page, pageCount, total, pageSize, onPageC
   const from = total === 0 ? 0 : page * pageSize + 1;
   const to = Math.min(total, (page + 1) * pageSize);
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 text-xs text-slate-500">
-      <span>
+    <div className="flex items-center justify-between gap-3 border-t border-ds-divider px-4 py-3 text-[12px] text-ds-text-2 sm:px-6">
+      <span className="num">
         {from}–{to} of {total}
       </span>
       <div className="flex items-center gap-2">
@@ -161,20 +270,24 @@ export function AdminTablePagination({ page, pageCount, total, pageSize, onPageC
           type="button"
           disabled={page <= 0}
           onClick={() => onPageChange(page - 1)}
-          className="h-8 px-2.5 rounded-md border border-slate-200 bg-white disabled:opacity-40"
+          className="adm-btn adm-btn-sm adm-press"
+          aria-label="Previous page"
         >
+          <ChevronLeft className="h-4 w-4" aria-hidden />
           Prev
         </button>
-        <span className="tabular-nums">
+        <span className="num px-1">
           {page + 1} / {pageCount}
         </span>
         <button
           type="button"
           disabled={page >= pageCount - 1}
           onClick={() => onPageChange(page + 1)}
-          className="h-8 px-2.5 rounded-md border border-slate-200 bg-white disabled:opacity-40"
+          className="adm-btn adm-btn-sm adm-press"
+          aria-label="Next page"
         >
           Next
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
     </div>
@@ -183,14 +296,16 @@ export function AdminTablePagination({ page, pageCount, total, pageSize, onPageC
 
 export function AdminSortHeader({ label, sortKey, activeKey, sortDir, onSort }) {
   const active = activeKey === sortKey;
+  const Icon = active ? (sortDir === 'asc' ? ArrowUp : ArrowDown) : ArrowUpDown;
   return (
     <button
       type="button"
       onClick={() => onSort(sortKey)}
-      className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[10px] text-slate-500 hover:text-slate-800"
+      aria-label={`Sort by ${label}${active ? (sortDir === 'asc' ? ', ascending' : ', descending') : ''}`}
+      className={`adm-press inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.04em] ${active ? 'text-ds-text-1' : 'text-ds-text-2'} hover:text-ds-text-1`}
     >
       {label}
-      <span className="opacity-70">{active ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}</span>
+      <Icon className={`h-3 w-3 ${active ? '' : 'opacity-50'}`} aria-hidden />
     </button>
   );
 }

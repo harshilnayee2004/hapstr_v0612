@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ShieldOff, Sparkles } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -66,18 +67,16 @@ function formatMonthDay(mmdd) {
 function SectionHeading({ id, eyebrow, title, description }) {
   return (
     <div id={id} className="mb-3 scroll-mt-24">
-      {eyebrow ? (
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{eyebrow}</p>
-      ) : null}
-      <h2 className="text-[17px] font-bold tracking-tight text-slate-900">{title}</h2>
-      {description ? <p className="mt-0.5 text-[13px] leading-snug text-slate-500">{description}</p> : null}
+      {/* Daisy: eyebrow hidden — the active tab already names the section (was shown twice). */}
+      <h2 className="text-[20px] font-bold leading-7 tracking-tight text-ds-text-1" data-eyebrow={eyebrow || undefined}>{title}</h2>
+      {description ? <p className="mt-1 text-[14px] leading-5 text-ds-text-2">{description}</p> : null}
     </div>
   );
 }
 
 function Panel({ children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 ${className}`}>
+    <section className={`adm-reveal rounded-[12px] border border-ds-border bg-ds-surface p-4 shadow-ds-1 sm:p-6 ${className}`}>
       {children}
     </section>
   );
@@ -92,8 +91,8 @@ function isTestReferrer(name) {
 function PanelTitle({ title, hint }) {
   return (
     <div className="mb-3">
-      <h3 className="text-sm font-bold text-slate-900">{title}</h3>
-      {hint ? <p className="mt-0.5 text-[12px] leading-snug text-slate-500">{hint}</p> : null}
+      <h3 className="text-[16px] font-semibold leading-6 text-ds-text-1">{title}</h3>
+      {hint ? <p className="mt-1 text-[12px] leading-4 text-ds-text-2">{hint}</p> : null}
     </div>
   );
 }
@@ -170,7 +169,7 @@ function ShareList({ rows, emptyTitle, emptyDescription, unitLabel = 'visits', c
                   {count != null ? count.toLocaleString() : pct != null ? `${pct}%` : '—'}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="mt-0.5 text-[12px] text-slate-500">
                 {count != null && pct != null
                   ? `${pct}% of ${unitLabel}`
                   : pct != null
@@ -283,7 +282,7 @@ function EngagementFunnel({ stages }) {
                     <span className="mr-1.5 text-slate-400">{index + 1}.</span>
                     {stage.stage}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[12px] text-slate-500">
                     {STAGE_HINTS[stage.stage] || stage.stage}
                     {stage.stage !== 'Viewed' ? ` · ${pct}% of views` : ''}
                   </p>
@@ -308,7 +307,7 @@ function CompareColumns({ leftTitle, leftHint, leftRows, rightTitle, rightHint, 
     <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
         <p className="text-sm font-bold text-slate-900">{leftTitle}</p>
-        <p className="mb-3 text-[11px] text-slate-500">{leftHint}</p>
+        <p className="mb-3 text-[12px] text-slate-500">{leftHint}</p>
         <ShareList
           rows={leftRows}
           emptyTitle="Nothing here yet"
@@ -318,7 +317,7 @@ function CompareColumns({ leftTitle, leftHint, leftRows, rightTitle, rightHint, 
       </div>
       <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
         <p className="text-sm font-bold text-slate-900">{rightTitle}</p>
-        <p className="mb-3 text-[11px] text-slate-500">{rightHint}</p>
+        <p className="mb-3 text-[12px] text-slate-500">{rightHint}</p>
         <ShareList
           rows={rightRows}
           emptyTitle="Nothing here yet"
@@ -334,7 +333,7 @@ function JumpNav({ activeId, onSelect }) {
   return (
     <nav
       aria-label="Analytics sections"
-      className="mb-5 flex gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="mb-6 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {SECTIONS.map((section) => {
         const active = section.id === activeId;
@@ -343,10 +342,11 @@ function JumpNav({ activeId, onSelect }) {
             key={section.id}
             type="button"
             onClick={() => onSelect(section.id)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+            aria-pressed={active}
+            className={`adm-press shrink-0 inline-flex h-9 items-center rounded-full px-4 text-[14px] font-semibold ${
               active
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#0F172A] text-white'
+                : 'bg-ds-surface border border-ds-border text-ds-text-2 hover:bg-ds-surface-2 hover:text-ds-text-1'
             }`}
           >
             {section.label}
@@ -383,7 +383,7 @@ export default function AdminAnalyticsPage() {
   }, [pageLoaded]);
 
   const analyticsDescription = isProduction
-    ? 'Live buyer activity. Internal accounts are excluded from metrics.'
+    ? 'Live buyer activity from shared listings.'
     : 'Demo sample data so you can explore the layout.';
 
   const countries = data?.countries || [];
@@ -414,8 +414,7 @@ export default function AdminAnalyticsPage() {
     if (viewed > 0) bits.push(`${viewed.toLocaleString()} listing views`);
     if (saved > 0) bits.push(`${saved.toLocaleString()} saves`);
     if (ready > 0) bits.push(`${ready.toLocaleString()} ready to buy`);
-    if (knownCountry) bits.push(`top country ${knownCountry.name}`);
-    else if (posthogGeo?.countries?.[0]?.name) bits.push(`top country ${posthogGeo.countries[0].name}`);
+    // Daisy: top country already has its own KPI card below — not repeated in the story line.
     if (topSource) bits.push(`most arrive via ${readableName(topSource.name)}`);
     if (!bits.length) return 'No buyer activity recorded yet.';
     return bits.join(' · ');
@@ -442,8 +441,8 @@ export default function AdminAnalyticsPage() {
           title="Analytics"
           description={analyticsDescription}
           actions={(
-            <Link to="/admin/settings/internal" className="text-xs font-semibold text-primary hover:underline">
-              Internal accounts excluded
+            <Link to="/admin/settings/internal" className="adm-btn adm-btn-sm adm-press" title="Manage internal accounts">
+              <ShieldOff className="h-3.5 w-3.5" aria-hidden /> Internal accounts excluded
             </Link>
           )}
         />
@@ -458,17 +457,20 @@ export default function AdminAnalyticsPage() {
         title="Analytics"
         description={analyticsDescription}
         actions={(
-          <Link to="/admin/settings/internal" className="text-xs font-semibold text-primary hover:underline">
-            Internal accounts excluded
+          <Link to="/admin/settings/internal" className="adm-btn adm-btn-sm adm-press" title="Manage internal accounts">
+            <ShieldOff className="h-3.5 w-3.5" aria-hidden /> Internal accounts excluded
           </Link>
         )}
       />
 
-      <p className="mb-4 rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-sm leading-snug text-slate-700">
-        {storyLine}
-      </p>
-
       <JumpNav activeId={activeSection} onSelect={goToSection} />
+
+      {activeSection === 'overview' ? (
+        <p className="mb-6 flex items-start gap-2 text-[14px] leading-5 text-ds-text-2">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ds-text-3" aria-hidden />
+          <span>{storyLine}</span>
+        </p>
+      ) : null}
 
       <div className="min-h-[720px]">
       {/* Overview */}
@@ -479,7 +481,7 @@ export default function AdminAnalyticsPage() {
           title="What matters right now"
           description="Four numbers from listing visits. Open a section above for the rest."
         />
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <AdminKpiCard label="Listing views" value={viewed.toLocaleString()} sub="Opened a shared listing" />
           <AdminKpiCard
             label="Saved a home"
@@ -739,14 +741,14 @@ export default function AdminAnalyticsPage() {
                       <span className="capitalize">{ch.platform}</span>
                       {ch.slug ? <span className="font-mono"> · {ch.slug}</span> : null}
                     </p>
-                    <p className="mt-1 text-[13px] tabular-nums text-foreground">
+                    <p className="mt-1 text-[14px] tabular-nums text-foreground">
                       {ch.clicks} clicks · {ch.conversions} signups
                     </p>
                   </div>
                 ))}
               </div>
               <table className="hidden md:table w-full text-sm">
-                <thead className="bg-secondary/40 text-[10px] uppercase tracking-wider text-muted-foreground">
+                <thead className="bg-ds-surface-2 text-[12px] uppercase tracking-[0.04em] text-ds-text-2">
                   <tr>
                     <th className="px-4 py-3 text-left">Link</th>
                     <th className="px-4 py-3 text-left">Platform</th>
@@ -836,7 +838,7 @@ export default function AdminAnalyticsPage() {
               </p>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">
                     Country at signup
                   </p>
                   <ShareList
@@ -847,7 +849,7 @@ export default function AdminAnalyticsPage() {
                   />
                 </div>
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-500">
                     Source at signup
                   </p>
                   <ShareList

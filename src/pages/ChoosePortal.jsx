@@ -7,7 +7,7 @@ import { track } from '@/lib/analytics';
 import { PORTALS, portalDestination, savePortalPreference } from '@/lib/portalPreference';
 import { realtorNeedsFirstListing } from '@/lib/realtorPortalData';
 import { ADMIN_HOME_PATH, isPlatformAdmin } from '@/lib/adminAuth';
-import HapstrLogo from '@/components/brand/HapstrLogo';
+import HapstrLogo, { HAPSTR_HOME_PATH } from '@/components/brand/HapstrLogo';
 
 const OPTIONS = [
   {
@@ -86,7 +86,7 @@ export default function ChoosePortal() {
       <div className="w-full max-w-2xl">
         <div className="text-center mb-10">
           <div className="flex justify-center mb-5">
-            <HapstrLogo height={40} variant="pink" />
+            <HapstrLogo height={40} variant="pink" to={HAPSTR_HOME_PATH} />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Welcome</h1>
           <p className="text-muted-foreground mt-2 max-w-md mx-auto">

@@ -10,37 +10,37 @@ export default function SellerCalcPublishedStep({ listing, contact, onNewListing
         <Check className="h-7 w-7 text-emerald-600" />
       </div>
       <h2
-        className="text-3xl font-bold tracking-tight sm:text-4xl"
-        style={{ fontFamily: "'Lora', serif", color: INK }}
+        className="text-[28px]/[1.2] font-semibold tracking-tight sm:text-[40px]/[1.2]"
+        style={{ color: INK }}
       >
         Your listing is live
       </h2>
-      <p className="text-base text-slate-500">
+      <p className="text-base/[1.5] text-[#5B6577]">
         Buyers can reach you at the contact details below. You’ve started a month of owner-led
         selling — commission savings can go toward concessions instead of a seller-agent fee.
       </p>
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 text-left shadow-sm">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Posted</p>
-        <p className="mt-1 text-lg font-bold text-slate-900">{listing.address}</p>
-        <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color: PINK }}>
+      <div className="rounded-2xl border border-[#E4DCD2] bg-white p-6 text-left shadow-sm">
+        <p className="text-xs/[1.5] font-semibold uppercase tracking-wider text-[#5B6577]">Posted</p>
+        <p className="mt-1 text-xl/[1.2] font-semibold text-slate-900">{listing.address}</p>
+        <p className="mt-1 text-xl/[1.2] font-semibold tabular-nums" style={{ color: PINK }}>
           {formatCurrency(listing.askingPrice)}
         </p>
-        <div className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
+        <div className="mt-4 space-y-2 border-t border-[#EEE8DF] pt-4 text-sm/[1.5] text-slate-600">
           {contact?.name ? (
             <p className="font-semibold text-slate-800">{contact.name}</p>
           ) : null}
           <p className="inline-flex items-center gap-2">
-            <Mail className="h-4 w-4 text-slate-400" />
+            <Mail className="h-4 w-4 text-[#5B6577]" />
             {contact?.email}
           </p>
           <p className="inline-flex items-center gap-2">
-            <Phone className="h-4 w-4 text-slate-400" />
+            <Phone className="h-4 w-4 text-[#5B6577]" />
             {contact?.phone}
           </p>
         </div>
         {listing.concessionNote ? (
-          <p className="mt-4 rounded-xl bg-rose-50/80 px-3 py-2 text-xs leading-relaxed text-rose-900/80">
+          <p className="mt-4 rounded-xl bg-rose-50/80 px-3 py-2 text-xs/[1.5] text-rose-900/80">
             {listing.concessionNote}
           </p>
         ) : null}
@@ -49,8 +49,8 @@ export default function SellerCalcPublishedStep({ listing, contact, onNewListing
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link
           to="/buyer-open-house"
-          className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white"
-          style={{ background: `linear-gradient(95deg, #ff5a7a, ${PINK})` }}
+          className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm/[1.5] font-semibold text-white transition duration-200 ease-out hover:brightness-125 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+          style={{ background: INK }}
         >
           <Home className="h-4 w-4" />
           Back to HapSTR
@@ -58,7 +58,7 @@ export default function SellerCalcPublishedStep({ listing, contact, onNewListing
         <button
           type="button"
           onClick={onNewListing}
-          className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center justify-center rounded-full border border-[#E4DCD2] bg-white px-6 py-3 text-sm/[1.5] font-semibold text-slate-700 hover:bg-[#FAF7F2]"
         >
           Post another address
         </button>

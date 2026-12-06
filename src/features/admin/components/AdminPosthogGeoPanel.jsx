@@ -194,7 +194,7 @@ function GeoLocationsTable({ rows = [], days = 30 }) {
         <button
           type="button"
           onClick={() => toggleSort(column)}
-          className={`inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-slate-500 hover:text-slate-800 ${
+          className={`inline-flex items-center gap-1.5 text-[12px] uppercase tracking-wide text-slate-500 hover:text-slate-800 ${
             align === 'right' ? 'flex-row-reverse' : ''
           }`}
         >
@@ -212,7 +212,7 @@ function GeoLocationsTable({ rows = [], days = 30 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
       <div className="border-b border-slate-100 px-4 py-3">
-        <h4 className="text-[15px] font-semibold tracking-tight text-slate-900">
+        <h4 className="text-[16px] font-semibold tracking-tight text-slate-900">
           Country / region / city ({days}d)
         </h4>
         <p className="mt-0.5 text-[12px] text-slate-500">
@@ -240,7 +240,7 @@ function GeoLocationsTable({ rows = [], days = 30 }) {
         </div>
       </div>
       <div className="max-h-[420px] overflow-auto">
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[14px]">
           <thead>
             <tr className="border-b border-slate-200 text-slate-500">
               <Th column="country" label="Country" />
@@ -253,7 +253,7 @@ function GeoLocationsTable({ rows = [], days = 30 }) {
           <tbody>
             {sorted.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-[13px] text-slate-500">
+                <td colSpan={5} className="px-3 py-8 text-center text-[14px] text-slate-500">
                   No rows match these filters.
                 </td>
               </tr>
@@ -289,7 +289,7 @@ function GeoLocationsTable({ rows = [], days = 30 }) {
           </tbody>
         </table>
       </div>
-      <div className="border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400">
+      <div className="border-t border-slate-100 px-4 py-2 text-[12px] text-slate-400">
         {sorted.length.toLocaleString()} rows
         {filteredRows.length !== rows.length ? ` · filtered from ${rows.length}` : ''} · sort by
         clicking a column
@@ -424,7 +424,7 @@ function LatestVisitsTable({ rows = [] }) {
       <div className="border-b border-slate-100 px-4 py-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <h4 className="text-[12px] font-bold uppercase tracking-wider text-slate-500">
               Latest visits
             </h4>
             <p className="mt-0.5 text-[12px] text-slate-500">
@@ -447,7 +447,7 @@ function LatestVisitsTable({ rows = [] }) {
 
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               Date range
             </span>
             <select
@@ -463,7 +463,7 @@ function LatestVisitsTable({ rows = [] }) {
             </select>
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               From
             </span>
             <input
@@ -479,7 +479,7 @@ function LatestVisitsTable({ rows = [] }) {
             />
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               To
             </span>
             <input
@@ -495,7 +495,7 @@ function LatestVisitsTable({ rows = [] }) {
             />
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               Country
             </span>
             <select
@@ -515,7 +515,7 @@ function LatestVisitsTable({ rows = [] }) {
             </select>
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               Device
             </span>
             <select
@@ -535,7 +535,7 @@ function LatestVisitsTable({ rows = [] }) {
             </select>
           </label>
           <label className="block min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               Page contains
             </span>
             <input
@@ -549,7 +549,7 @@ function LatestVisitsTable({ rows = [] }) {
             />
           </label>
           <label className="block min-w-0 sm:col-span-2 xl:col-span-6">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+            <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide text-slate-400">
               Search
             </span>
             <input
@@ -567,7 +567,7 @@ function LatestVisitsTable({ rows = [] }) {
 
       <div className="max-h-[480px] overflow-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-[1] bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+          <thead className="sticky top-0 z-[1] bg-slate-50 text-[12px] uppercase tracking-wider text-slate-400">
             <tr>
               <th className="px-3 py-2 text-left">When</th>
               <th className="px-3 py-2 text-left">Where</th>
@@ -578,7 +578,7 @@ function LatestVisitsTable({ rows = [] }) {
           <tbody className="divide-y divide-slate-100">
             {visible.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-3 py-8 text-center text-[13px] text-slate-500">
+                <td colSpan={4} className="px-3 py-8 text-center text-[14px] text-slate-500">
                   No visits match these filters.
                 </td>
               </tr>
@@ -811,12 +811,12 @@ function GeoMap({
               <Popup>
                 <div className="pr-3">
                   <p className="text-[12px] font-semibold leading-snug text-slate-900">{p.label}</p>
-                  <p className="mt-1 text-[11px] tabular-nums text-slate-600">
+                  <p className="mt-1 text-[12px] tabular-nums text-slate-600">
                     <span className="font-semibold text-slate-800">{Number(p.users || 0).toLocaleString()}</span> people
                     <span className="text-slate-300"> · </span>
                     {Number(p.events || 0).toLocaleString()} views
                   </p>
-                  <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                  <p className="mt-0.5 text-[12px] font-medium uppercase tracking-wide text-slate-400">
                     {p.precision}
                     {p.share != null ? ` · ${p.share}% of traffic` : ''}
                   </p>
@@ -826,7 +826,7 @@ function GeoMap({
           );
         })}
       </MapContainer>
-      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white/90 px-2.5 py-1.5 text-[10px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-white/90 px-2.5 py-1.5 text-[12px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200/80 backdrop-blur-sm">
         {mode === 'country' ? 'Bubble size = country volume · click to drill in' : 'City / region pins · click a country in the list to filter'}
       </div>
     </div>
@@ -899,7 +899,7 @@ function GeoRankList({
           <button
             type="button"
             onClick={() => onSelectCountry(null)}
-            className="shrink-0 text-[11px] font-semibold text-slate-700 hover:underline"
+            className="shrink-0 text-[12px] font-semibold text-slate-700 hover:underline"
           >
             Clear
           </button>
@@ -934,17 +934,17 @@ function GeoRankList({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-5 shrink-0 text-center text-[11px] tabular-nums text-slate-400">
+                      <span className="w-5 shrink-0 text-center text-[12px] tabular-nums text-slate-400">
                         {index + 1}
                       </span>
                       {flag ? <span className="text-[14px] leading-none">{flag}</span> : null}
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-slate-900">
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-slate-900">
                         {name}
                       </span>
                       <span className="shrink-0 text-[12px] font-semibold tabular-nums text-slate-900">
                         {value.toLocaleString()}
                       </span>
-                      <span className="w-9 shrink-0 text-right text-[11px] tabular-nums text-slate-400">
+                      <span className="w-9 shrink-0 text-right text-[12px] tabular-nums text-slate-400">
                         {share}%
                       </span>
                     </div>
@@ -954,7 +954,7 @@ function GeoRankList({
                         style={{ width: `${barPct}%` }}
                       />
                     </div>
-                    <div className="ml-7 flex gap-3 text-[10px] tabular-nums text-slate-400">
+                    <div className="ml-7 flex gap-3 text-[12px] tabular-nums text-slate-400">
                       <span>{users.toLocaleString()} people</span>
                       <span>{events.toLocaleString()} views</span>
                     </div>
@@ -1096,7 +1096,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
             <Globe2 className="h-4 w-4 text-slate-700" aria-hidden />
             <h3 className="text-sm font-bold text-slate-900">Geography</h3>
             {data?.liveStatus === 'live' ? (
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[12px] font-semibold text-emerald-700">
                 Live PostHog
               </span>
             ) : null}
@@ -1114,7 +1114,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
                 key={opt.value}
                 type="button"
                 onClick={() => onDaysChange?.(opt.value)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
                   activeDays === opt.value
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-500 hover:text-slate-800'
@@ -1128,7 +1128,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
             <button
               type="button"
               onClick={() => setMetric('users')}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
                 metric === 'users' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1137,7 +1137,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
             <button
               type="button"
               onClick={() => setMetric('events')}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition ${
                 metric === 'events' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1149,7 +1149,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
               href={links.webGeo || links.dashboard}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-slate-700 hover:bg-slate-50"
             >
               Open in PostHog <ExternalLink className="h-3 w-3" />
             </a>
@@ -1170,25 +1170,25 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
         <>
           <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-              <p className="text-[11px] text-slate-500">People</p>
+              <p className="text-[12px] text-slate-500">People</p>
               <p className="text-xl font-bold tabular-nums text-slate-900">
                 {Number(totals.users || 0).toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-              <p className="text-[11px] text-slate-500">Pageviews</p>
+              <p className="text-[12px] text-slate-500">Pageviews</p>
               <p className="text-xl font-bold tabular-nums text-slate-900">
                 {Number(totals.events || 0).toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-              <p className="text-[11px] text-slate-500">Countries</p>
+              <p className="text-[12px] text-slate-500">Countries</p>
               <p className="text-xl font-bold tabular-nums text-slate-900">
                 {uniqueCountries.toLocaleString()}
               </p>
             </div>
             <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-              <p className="text-[11px] text-slate-500">Cities</p>
+              <p className="text-[12px] text-slate-500">Cities</p>
               <p className="text-xl font-bold tabular-nums text-slate-900">
                 {uniqueCities.toLocaleString()}
               </p>
@@ -1225,7 +1225,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
-              <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wider text-slate-500">
                 Share of people
               </h4>
               <p className="mb-2 text-[12px] text-slate-500">Traffic mix by country.</p>
@@ -1257,7 +1257,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
                       <button
                         type="button"
                         onClick={() => setSelectedCountry(row.name === 'Other' ? null : row.name)}
-                        className="flex w-full items-center gap-2 text-left text-[11px] text-slate-700 hover:text-slate-900"
+                        className="flex w-full items-center gap-2 text-left text-[12px] text-slate-700 hover:text-slate-900"
                       >
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -1274,7 +1274,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
-                <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wider text-slate-500">
                   People by country
                 </h4>
                 <div className="h-52">
@@ -1290,7 +1290,7 @@ export default function AdminPosthogGeoPanel({ data, isLoading, days = 30, onDay
                 </div>
               </div>
               <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
-                <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wider text-slate-500">
                   {selectedCountry ? `Top cities · ${selectedCountry}` : 'Top cities'}
                 </h4>
                 <div className="h-52">

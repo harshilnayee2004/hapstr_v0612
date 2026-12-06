@@ -5,12 +5,12 @@ import {
   formatCurrency,
   formatPct,
 } from '@/lib/sellerAffordabilityCalc';
-import { PINK, INK } from './SellerCalcShell';
+import { PINK, INK, STICKY_BAR } from './SellerCalcShell';
 
 function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+      <span className="text-xs/[1.5] font-semibold uppercase tracking-wider text-[#5B6577]">{label}</span>
       <div className="mt-1.5">{children}</div>
     </label>
   );
@@ -18,17 +18,17 @@ function Field({ label, children }) {
 
 function MoneyInput({ value, onChange, prefix = '$', suffix }) {
   return (
-    <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:ring-2 focus-within:ring-pink-200">
-      {prefix ? <span className="text-sm font-semibold text-slate-400">{prefix}</span> : null}
+    <div className="flex items-center rounded-xl border border-[#E4DCD2] bg-white px-3 focus-within:ring-2 focus-within:ring-[#1A1A2E]/10">
+      {prefix ? <span className="text-sm/[1.5] font-semibold text-[#5B6577]">{prefix}</span> : null}
       <input
         type="number"
         inputMode="decimal"
         value={Number.isFinite(value) ? value : ''}
         onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))}
         onFocus={(e) => e.target.select()}
-        className="w-full bg-transparent py-2.5 text-sm font-semibold text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-full bg-transparent py-2.5 text-sm/[1.5] font-semibold text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      {suffix ? <span className="text-sm font-semibold text-slate-400">{suffix}</span> : null}
+      {suffix ? <span className="text-sm/[1.5] font-semibold text-[#5B6577]">{suffix}</span> : null}
     </div>
   );
 }
@@ -50,12 +50,12 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
     <div className="space-y-6">
       <header>
         <h2
-          className="text-2xl font-bold tracking-tight sm:text-3xl"
-          style={{ fontFamily: "'Lora', serif", color: INK }}
+          className="text-xl/[1.2] font-semibold tracking-tight sm:text-[28px]/[1.2]"
+          style={{ color: INK }}
         >
           Calculate buyer affordability
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-500 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm/[1.5] text-[#5B6577] sm:text-base/[1.5]">
           Adjust asking price and ownership costs. Required income uses a{' '}
           <span className="font-semibold text-slate-700">
             {formatPct(inputs.housingIncomeRatio, 0)} housing-cost-to-income
@@ -65,13 +65,13 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
+        <div className="space-y-4 rounded-2xl border border-[#E4DCD2] bg-white p-5 sm:p-6">
           <Field label="Asking price">
             <MoneyInput value={inputs.askingPrice} onChange={setAsking} />
           </Field>
 
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-xs/[1.5] font-semibold uppercase tracking-wider text-[#5B6577]">
               Down payment · {formatPct(inputs.downPaymentPct, 0)}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -80,10 +80,10 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
                   key={pct}
                   type="button"
                   onClick={() => update({ downPaymentPct: pct })}
-                  className="rounded-full border px-3 py-1.5 text-xs font-semibold"
+                  className="rounded-full border px-3 py-1.5 text-xs/[1.5] font-semibold"
                   style={{
                     borderColor: inputs.downPaymentPct === pct ? PINK : '#e2e8f0',
-                    background: inputs.downPaymentPct === pct ? 'rgba(255,61,139,0.08)' : '#fff',
+                    background: inputs.downPaymentPct === pct ? 'rgba(26,26,46,0.06)' : '#fff',
                     color: inputs.downPaymentPct === pct ? PINK : '#475569',
                   }}
                 >
@@ -98,7 +98,7 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
               step={1}
               value={inputs.downPaymentPct}
               onChange={(e) => update({ downPaymentPct: Number(e.target.value) })}
-              className="mt-3 w-full accent-pink-500"
+              className="mt-3 w-full accent-[#1A1A2E]"
             />
           </div>
 
@@ -115,7 +115,7 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
               <select
                 value={inputs.loanTermMonths}
                 onChange={(e) => update({ loanTermMonths: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-200"
+                className="w-full rounded-xl border border-[#E4DCD2] bg-white px-3 py-2.5 text-sm/[1.5] font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A1A2E]/10"
               >
                 {LOAN_TERMS.map((t) => (
                   <option key={t.id} value={t.months}>
@@ -154,18 +154,18 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
               step={1}
               value={inputs.housingIncomeRatio}
               onChange={(e) => update({ housingIncomeRatio: Number(e.target.value) })}
-              className="w-full accent-pink-500"
+              className="w-full accent-[#1A1A2E]"
             />
           </Field>
         </div>
 
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="rounded-2xl border border-[#E4DCD2] bg-white p-5 sm:p-6">
+          <p className="text-xs/[1.5] font-semibold uppercase tracking-wider text-[#5B6577]">
             Estimated monthly housing
           </p>
           <p
-            className="mt-2 text-4xl font-bold tabular-nums"
-            style={{ fontFamily: "'Lora', serif", color: PINK }}
+            className="mt-2 text-[40px]/[1.2] font-semibold tabular-nums"
+            style={{ color: PINK }}
           >
             {formatCurrency(result.monthlyHousing)}
           </p>
@@ -180,20 +180,20 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
                 ? [{ label: 'PMI (est.)', value: formatCurrency(result.monthlyPMI) }]
                 : []),
             ].map((row) => (
-              <div key={row.label} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="text-slate-500">{row.label}</span>
+              <div key={row.label} className="flex items-center justify-between py-2.5 text-sm/[1.5]">
+                <span className="text-[#5B6577]">{row.label}</span>
                 <span className="font-semibold tabular-nums text-slate-900">{row.value}</span>
               </div>
             ))}
           </div>
-          <div className="mt-4 rounded-2xl bg-slate-50 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="mt-4 rounded-2xl bg-[#FAF7F2] p-4">
+            <p className="text-xs/[1.5] font-semibold uppercase tracking-wider text-[#5B6577]">
               Est. annual household income required
             </p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+            <p className="mt-1 text-xl/[1.2] font-semibold tabular-nums text-slate-900">
               {formatCurrency(result.requiredAnnualIncome)}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs/[1.5] text-[#5B6577]">
               Income-based affordability estimate only. Actual lender qualification depends on
               credit, reserves, debt-to-income rules, and underwriting.
             </p>
@@ -201,14 +201,16 @@ export default function SellerCalcPaymentStep({ inputs, update, onContinue }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onContinue}
-        className="w-full rounded-full px-5 py-3.5 text-sm font-bold text-white sm:w-auto sm:px-10"
-        style={{ background: `linear-gradient(95deg, #ff5a7a, ${PINK})` }}
-      >
-        See who can afford this
-      </button>
+      <div className={STICKY_BAR}>
+        <button
+          type="button"
+          onClick={onContinue}
+          className="w-full rounded-full px-5 py-3.5 text-sm/[1.5] font-semibold text-white transition duration-200 ease-out hover:brightness-125 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 sm:w-auto sm:px-10"
+          style={{ background: INK }}
+        >
+          See who can afford this
+        </button>
+      </div>
     </div>
   );
 }

@@ -14,7 +14,7 @@ export default function TourFolderCard({ number, title, selected, onClick, child
               <FolderOpen className="h-4 w-4" />
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">Home {number}</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-folder-status px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-folder-paper shadow">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#047857] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow">
               <Check className="h-3 w-3" />{selected ? 'Selected' : 'Saved'}
             </span>
           </div>
