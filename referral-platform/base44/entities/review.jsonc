@@ -1,0 +1,12 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "agent_id": { "type": "string" },
+    "author_id": { "type": "string" },
+    "rating": { "type": "number" },
+    "comment": { "type": "string" },
+    "referral_id": { "type": "string" }
+  },
+  "required": ["agent_id", "author_id", "rating"]
+}

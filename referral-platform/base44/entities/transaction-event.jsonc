@@ -1,0 +1,14 @@
+{
+  "name": "TransactionEvent",
+  "type": "object",
+  "properties": {
+    "transaction_id": { "type": "string" },
+    "referral_id": { "type": "string" },
+    "event_type": { "type": "string" },
+    "from_status": { "type": "string" },
+    "to_status": { "type": "string" },
+    "note": { "type": "string" },
+    "created_by": { "type": "string" }
+  },
+  "required": ["referral_id", "event_type"]
+}

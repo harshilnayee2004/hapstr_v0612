@@ -1,0 +1,13 @@
+{
+  "name": "ReferralPath",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "target_agent_id": { "type": "string" },
+    "network_level": { "type": "number", "enum": [1, 2, 3, 4] },
+    "path_json": { "type": "string", "description": "JSON array of {agent_id,name,role,degree}" },
+    "is_in_network": { "type": "boolean", "default": true },
+    "credits_cost": { "type": "number", "default": 0 }
+  },
+  "required": ["referral_id", "target_agent_id"]
+}

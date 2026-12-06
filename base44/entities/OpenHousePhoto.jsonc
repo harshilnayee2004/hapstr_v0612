@@ -1,0 +1,145 @@
+{
+  "type": "object",
+  "name": "OpenHousePhoto",
+  "properties": {
+    "open_house_id": {
+      "type": "string",
+      "title": "Open House ID"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Public Media URL"
+    },
+    "file_uri": {
+      "type": "string",
+      "title": "Private File URI"
+    },
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "image",
+        "video"
+      ],
+      "default": "image",
+      "description": "Whether the uploaded file is an image or a video clip."
+    },
+    "visibility": {
+      "type": "string",
+      "title": "Visibility",
+      "enum": [
+        "public",
+        "private"
+      ],
+      "default": "public"
+    },
+    "album_id": {
+      "type": "string",
+      "title": "Album ID"
+    },
+    "owner_claim": {
+      "type": "string",
+      "title": "Owner Claim Hash",
+      "description": "SHA-256 of the guest claim token. Primary ownership key for anonymous contributors."
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Owner User ID",
+      "description": "Authenticated user id when the uploader is signed in."
+    },
+    "contributor_claim": {
+      "type": "string",
+      "title": "Contributor Claim Hash (legacy)",
+      "description": "Legacy alias of owner_claim. Kept for older rows; new writes set both."
+    },
+    "buyer_name": {
+      "type": "string",
+      "title": "Buyer Name",
+      "description": "Display name of the buyer who captured this photo/video/note, captured at open-house check-in."
+    },
+    "caption": {
+      "type": "string",
+      "title": "Caption"
+    },
+    "source": {
+      "type": "string",
+      "title": "Photo Source",
+      "enum": [
+        "visitor",
+        "listing"
+      ],
+      "default": "visitor",
+      "description": "visitor = guest upload; listing = realtor/agent published listing photo (commentable by anyone)."
+    },
+    "design_idea_id": {
+      "type": "string",
+      "title": "Design Idea ID",
+      "description": "When source=listing, links this open-house photo row to the Showcase DesignIdea."
+    },
+    "parent_note_id": {
+      "type": "string",
+      "title": "Parent Note ID",
+      "description": "When set, this photo/video is attached to the note (OpenHousePhoto row) with this id."
+    },
+    "parent_photo_id": {
+      "type": "string",
+      "title": "Parent Photo ID",
+      "description": "When set, this text-only note is attached to the photo/video (OpenHousePhoto row) with this id."
+    },
+    "comments": {
+      "type": "array",
+      "title": "Pinned Comments",
+      "description": "Pin comments on this photo. Inherit the photo's public/private visibility. x/y are relative 0\u20131.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Comment ID"
+          },
+          "text": {
+            "type": "string",
+            "title": "Comment Text"
+          },
+          "x": {
+            "type": "number",
+            "title": "Relative X (0\u20131)"
+          },
+          "y": {
+            "type": "number",
+            "title": "Relative Y (0\u20131)"
+          },
+          "author_claim": {
+            "type": "string",
+            "title": "Author Claim Hash"
+          },
+          "author_user_id": {
+            "type": "string",
+            "title": "Author User ID"
+          },
+          "author_name": {
+            "type": "string",
+            "title": "Author Display Name"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "open_house_id",
+    "visibility"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "data.visibility": "public"
+    },
+    "update": false,
+    "delete": false
+  }
+}

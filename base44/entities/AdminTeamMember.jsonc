@@ -1,0 +1,76 @@
+{
+  "name": "AdminTeamMember",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "name": {
+      "type": "string",
+      "title": "Display Name"
+    },
+    "access_role": {
+      "type": "string",
+      "title": "Access Role",
+      "enum": [
+        "owner",
+        "editor",
+        "view"
+      ],
+      "default": "view"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "invited",
+        "active",
+        "suspended",
+        "deleted"
+      ],
+      "default": "invited"
+    },
+    "invite_token": {
+      "type": "string",
+      "title": "Invite Token"
+    },
+    "invited_by_id": {
+      "type": "string",
+      "title": "Invited By User ID"
+    },
+    "invited_by_email": {
+      "type": "string",
+      "title": "Invited By Email"
+    },
+    "invited_at": {
+      "type": "string",
+      "title": "Invited At",
+      "format": "date-time"
+    },
+    "accepted_at": {
+      "type": "string",
+      "title": "Accepted At",
+      "format": "date-time"
+    },
+    "last_active_at": {
+      "type": "string",
+      "title": "Last Active At",
+      "format": "date-time"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "Linked User ID"
+    }
+  },
+  "required": [
+    "email",
+    "access_role"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

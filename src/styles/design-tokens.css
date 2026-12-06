@@ -1,0 +1,135 @@
+/*
+ * HapSTR shared design tokens (Realtor + Admin dashboards).
+ * Prefixed --ds-* so they never collide with the shadcn HSL vars (--border, --background…).
+ * ONE emphasis colour (--ds-emphasis) for attention counts only; status colours for status only.
+ */
+:root {
+  --ds-bg: #F8FAFC;
+  --ds-surface: #FFFFFF;
+  --ds-surface-2: #F1F5F9;
+  --ds-border: #E2E8F0;
+  --ds-divider: #EEF2F6;
+  --ds-text-1: #0F172A;
+  --ds-text-2: #475569;
+  --ds-text-3: #64748B;
+  --ds-icon-muted: #CBD5E1;
+  --ds-emphasis: #E11D48;
+  --ds-emphasis-tint: #FFF1F2;
+  --ds-emphasis-on-tint: #BE123C;
+  --ds-success: #15803D;
+  --ds-warn: #B45309;
+  --ds-error: #B91C1C;
+  --ds-hero: #0F172A;
+
+  --ds-r-6: 6px;
+  --ds-r-8: 8px;
+  --ds-r-12: 12px;
+  --ds-r-16: 16px;
+  --ds-r-pill: 999px;
+
+  --ds-shadow-1: 0 1px 2px rgba(15, 23, 42, .06);
+  --ds-shadow-2: 0 8px 24px rgba(15, 23, 42, .10);
+
+  --ds-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ds-ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+  --ds-d-120: 120ms;
+  --ds-d-180: 180ms;
+  --ds-d-240: 240ms;
+  --ds-d-320: 320ms;
+
+  /* Shell aliases (workspace-shell, nav): --ds-* is the single source of truth.
+     Defined on :root so realtor, buyer AND admin all resolve them. */
+  --hs-bg: var(--ds-bg);
+  --hs-surface: var(--ds-surface);
+  --hs-surface-2: var(--ds-surface-2);
+  --hs-border: var(--ds-border);
+  --hs-divider: var(--ds-divider);
+  --hs-text-1: var(--ds-text-1);
+  --hs-text-2: var(--ds-text-2);
+  --hs-text-3: var(--ds-text-3);
+  --hs-icon-muted: var(--ds-icon-muted);
+  --hs-emphasis: var(--ds-emphasis);
+  --hs-ease-out: var(--ds-ease-out);
+}
+
+/* Scope class for pages on the new system (keeps the app's geometric sans). */
+.ds {
+  font-family: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  color: var(--ds-text-1);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Calm enter: fade + 8px rise, 240ms ease-out. Stagger via --ds-i (index). */
+@keyframes ds-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.ds-enter {
+  animation: ds-enter var(--ds-d-240) var(--ds-ease-out) both;
+  animation-delay: calc(var(--ds-i, 0) * var(--ds-stagger, 40ms));
+}
+
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+.ds-fade { animation: ds-fade 160ms var(--ds-ease-std) both; }
+
+/* Card hover lift */
+.ds-lift {
+  transition: transform var(--ds-d-180) var(--ds-ease-out), box-shadow var(--ds-d-180) var(--ds-ease-out), border-color var(--ds-d-180) var(--ds-ease-out);
+}
+.ds-lift:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-2); }
+
+/* Skeleton */
+@keyframes ds-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.ds-skel {
+  border-radius: var(--ds-r-6);
+  background: linear-gradient(90deg, var(--ds-divider) 0%, #F5F7FA 50%, var(--ds-divider) 100%);
+  background-size: 200% 100%;
+  animation: ds-shimmer 1.4s linear infinite;
+}
+
+/* Hero line-art: slow 8px drift over 24s */
+@keyframes ds-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-8px); }
+}
+.ds-drift { animation: ds-drift 24s ease-in-out infinite alternate; }
+
+/* Chart draw-in once */
+@keyframes ds-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ds-draw { animation: ds-draw 800ms var(--ds-ease-out) both; }
+
+/* Focus ring for the system */
+.ds :focus-visible {
+  outline: 2px solid var(--ds-text-1);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-enter { animation: ds-fade 120ms linear both; animation-delay: 0ms; }
+  .ds-lift, .ds-lift:hover { transform: none; transition: box-shadow 120ms linear; }
+  .ds-skel { animation: none; }
+  .ds-drift { animation: none; }
+  .ds-draw { animation: ds-fade 120ms linear both; }
+}
+
+/* 3D map poster: indeterminate thin progress line */
+@keyframes map-poster-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.map-poster-indeterminate { animation: map-poster-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .map-poster { transition-duration: 150ms !important; }
+  .map-poster-indeterminate { animation: none; width: 100%; opacity: .35; }
+}

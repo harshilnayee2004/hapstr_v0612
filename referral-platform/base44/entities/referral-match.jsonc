@@ -1,0 +1,16 @@
+{
+  "name": "ReferralMatch",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "agent_id": { "type": "string" },
+    "match_score": { "type": "number" },
+    "rank": { "type": "number" },
+    "status": {
+      "type": "string",
+      "enum": ["recommended", "sent", "accepted", "declined"],
+      "default": "recommended"
+    }
+  },
+  "required": ["referral_id", "agent_id", "match_score"]
+}

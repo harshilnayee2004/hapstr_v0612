@@ -1,0 +1,481 @@
+{
+  "name": "BuyerLead",
+  "type": "object",
+  "properties": {
+    "qr_visitor_key": {
+      "type": "string",
+      "title": "QR visitor identity (hashed)"
+    },
+    "last_qr_album_id": {
+      "type": "string",
+      "title": "Last recorded QR tour folder"
+    },
+    "lead_name": {
+      "type": "string",
+      "title": "Lead Name"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone Number"
+    },
+    "preferred_language": {
+      "type": "string",
+      "title": "Preferred Language"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country"
+    },
+    "state": {
+      "type": "string",
+      "title": "State / Region"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "auth_method": {
+      "type": "string",
+      "title": "Authentication Method",
+      "enum": [
+        "Google",
+        "Email OTP",
+        "Phone OTP",
+        "Unknown"
+      ]
+    },
+    "consent_accepted": {
+      "type": "boolean",
+      "title": "Accepted Privacy & Terms",
+      "default": false
+    },
+    "consent_accepted_at": {
+      "type": "string",
+      "title": "Consent Accepted At",
+      "format": "date-time"
+    },
+    "first_touch_source": {
+      "type": "string",
+      "title": "First Touch Source",
+      "enum": [
+        "Email",
+        "Agent Invitation",
+        "Direct Link",
+        "QR Code",
+        "Facebook",
+        "Instagram",
+        "Threads",
+        "TikTok",
+        "Reddit",
+        "LinkedIn",
+        "X (Twitter)",
+        "WhatsApp",
+        "LINE",
+        "WeChat",
+        "Telegram",
+        "iMessage",
+        "SMS",
+        "Google",
+        "Other"
+      ]
+    },
+    "last_touch_source": {
+      "type": "string",
+      "title": "Last Touch Source",
+      "enum": [
+        "Email",
+        "Agent Invitation",
+        "Direct Link",
+        "QR Code",
+        "Facebook",
+        "Instagram",
+        "Threads",
+        "TikTok",
+        "Reddit",
+        "LinkedIn",
+        "X (Twitter)",
+        "WhatsApp",
+        "LINE",
+        "WeChat",
+        "Telegram",
+        "iMessage",
+        "SMS",
+        "Google",
+        "Other"
+      ]
+    },
+    "conversion_source": {
+      "type": "string",
+      "title": "Conversion Source"
+    },
+    "traffic_source": {
+      "type": "string",
+      "title": "Traffic Source (raw)"
+    },
+    "source": {
+      "type": "string",
+      "title": "Lead Source",
+      "enum": [
+        "Facebook \u2014 Organic Post",
+        "Facebook \u2014 Direct Message",
+        "Facebook \u2014 Group/Community",
+        "Instagram",
+        "Threads",
+        "TikTok",
+        "Reddit",
+        "X (Twitter)",
+        "YouTube",
+        "LinkedIn \u2014 Organic Post",
+        "LinkedIn \u2014 Direct Message",
+        "LinkedIn \u2014 Group/Community",
+        "WhatsApp",
+        "LINE",
+        "Telegram",
+        "iMessage / SMS",
+        "Phone Call",
+        "Email",
+        "Facebook Messenger",
+        "Blog / Forum / Community",
+        "QR Code",
+        "AirDrop",
+        "Nearby Share / Bluetooth",
+        "Direct Link",
+        "Agent Invitation",
+        "Other"
+      ]
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type",
+      "enum": [
+        "Mobile",
+        "Tablet",
+        "Desktop",
+        "Unknown"
+      ]
+    },
+    "browser_type": {
+      "type": "string",
+      "title": "Browser Type"
+    },
+    "first_visit_at": {
+      "type": "string",
+      "title": "First Visit At",
+      "format": "date-time"
+    },
+    "last_activity": {
+      "type": "string",
+      "title": "Last Seen",
+      "format": "date-time"
+    },
+    "number_of_visits": {
+      "type": "number",
+      "title": "Number of Visits"
+    },
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "classicworkspace_id": {
+      "type": "string",
+      "title": "Classic Workspace ID",
+      "description": "Root buyer BuyerLead.id for this buyer workspace on this showcase. Root buyer: equals own id."
+    },
+    "property_viewed": {
+      "type": "string",
+      "title": "Property Viewed"
+    },
+    "saved_properties": {
+      "type": "array",
+      "title": "Saved Properties",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shared_properties": {
+      "type": "array",
+      "title": "Shared Properties",
+      "items": {
+        "type": "string"
+      }
+    },
+    "buyer_intent_score": {
+      "type": "number",
+      "title": "Buyer Intent Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "New",
+        "Engaged",
+        "Hot",
+        "Converted",
+        "Lost"
+      ],
+      "default": "New"
+    },
+    "purchase_readiness": {
+      "type": "string",
+      "title": "Purchase Readiness",
+      "enum": [
+        "Browsing",
+        "Evaluating",
+        "Serious",
+        "Ready to Buy"
+      ],
+      "default": "Browsing"
+    },
+    "buyer_profile_type": {
+      "type": "string",
+      "title": "Buyer Profile Type",
+      "enum": [
+        "Family-Oriented",
+        "Investment-Focused",
+        "Young Professional",
+        "Retiree",
+        "Unknown"
+      ],
+      "default": "Unknown"
+    },
+    "session_duration": {
+      "type": "number",
+      "title": "Total Session Duration (sec)"
+    },
+    "model_time_spent": {
+      "type": "number",
+      "title": "Time in 3D Model (sec)"
+    },
+    "listing_shares": {
+      "type": "number",
+      "title": "Listing Shares",
+      "default": 0
+    },
+    "collaborators_count": {
+      "type": "number",
+      "title": "Family/Collaborators",
+      "default": 0
+    },
+    "ai_chat_messages": {
+      "type": "number",
+      "title": "AI Chat Messages",
+      "default": 0
+    },
+    "voice_messages_count": {
+      "type": "number",
+      "title": "Voice Messages Sent",
+      "default": 0
+    },
+    "voice_intent_signals": {
+      "type": "array",
+      "title": "Voice Samples for AI Intent Summarization",
+      "items": {
+        "type": "object"
+      }
+    },
+    "property_rotations": {
+      "type": "number",
+      "title": "3D Rotations",
+      "default": 0
+    },
+    "zoom_interactions": {
+      "type": "number",
+      "title": "Zoom Interactions",
+      "default": 0
+    },
+    "exterior_to_interior_transitions": {
+      "type": "number",
+      "title": "Exterior\u2192Interior Transitions",
+      "default": 0
+    },
+    "room_engagement": {
+      "type": "object",
+      "title": "Room Engagement (seconds)",
+      "properties": {
+        "kitchen": {
+          "type": "number"
+        },
+        "living_room": {
+          "type": "number"
+        },
+        "master_bedroom": {
+          "type": "number"
+        },
+        "bedrooms": {
+          "type": "number"
+        },
+        "bathrooms": {
+          "type": "number"
+        },
+        "garage": {
+          "type": "number"
+        },
+        "garden": {
+          "type": "number"
+        },
+        "home_office": {
+          "type": "number"
+        },
+        "balcony": {
+          "type": "number"
+        }
+      }
+    },
+    "lighting_interactions": {
+      "type": "number",
+      "title": "Lighting Adjustments",
+      "default": 0
+    },
+    "preferred_time_of_day": {
+      "type": "string",
+      "title": "Preferred Time of Day",
+      "enum": [
+        "Morning",
+        "Afternoon",
+        "Evening",
+        "Night"
+      ]
+    },
+    "preferred_season": {
+      "type": "string",
+      "title": "Preferred Season",
+      "enum": [
+        "Spring",
+        "Summer",
+        "Autumn",
+        "Winter"
+      ]
+    },
+    "temperature_simulations": {
+      "type": "number",
+      "title": "Temperature Simulations",
+      "default": 0
+    },
+    "amenities_viewed": {
+      "type": "object",
+      "title": "Amenities Viewed",
+      "properties": {
+        "schools": {
+          "type": "number"
+        },
+        "parks": {
+          "type": "number"
+        },
+        "transport": {
+          "type": "number"
+        },
+        "hospitals": {
+          "type": "number"
+        },
+        "grocery": {
+          "type": "number"
+        },
+        "restaurants": {
+          "type": "number"
+        },
+        "commercial": {
+          "type": "number"
+        }
+      }
+    },
+    "route_plans": {
+      "type": "object",
+      "title": "Route Plans Simulated",
+      "properties": {
+        "to_work": {
+          "type": "number"
+        },
+        "to_school": {
+          "type": "number"
+        },
+        "to_hospital": {
+          "type": "number"
+        },
+        "to_grocery": {
+          "type": "number"
+        },
+        "to_transport": {
+          "type": "number"
+        }
+      }
+    },
+    "everyday_destinations": {
+      "type": "object",
+      "title": "Everyday Go-To Places by Listing"
+    },
+    "neighborhood_exploration_duration": {
+      "type": "number",
+      "title": "Neighborhood Exploration (sec)",
+      "default": 0
+    },
+    "ai_budget_signal": {
+      "type": "string",
+      "title": "Budget Signal (from AI)"
+    },
+    "ai_key_priorities": {
+      "type": "string",
+      "title": "Key Priorities (from AI)"
+    },
+    "ai_concerns": {
+      "type": "string",
+      "title": "Concerns (from AI)"
+    },
+    "ai_tour_summary": {
+      "type": "string",
+      "title": "AI Tour Interpretation",
+      "description": "AI-generated word-only interpretation of the buyer's private open-house tour photos & notes (time per room, subjects photographed, impressions). Realtor-visible; the underlying media stays private to the buyer."
+    },
+    "ai_tour_interpreted_at": {
+      "type": "string",
+      "title": "AI Tour Interpreted At",
+      "format": "date-time"
+    },
+    "interior_design_sessions": {
+      "type": "number",
+      "title": "Interior Design Sessions",
+      "default": 0
+    },
+    "furniture_placements": {
+      "type": "number",
+      "title": "Virtual Furniture Placements",
+      "default": 0
+    },
+    "social_instagram": {
+      "type": "string",
+      "title": "Instagram Username"
+    },
+    "social_linkedin": {
+      "type": "string",
+      "title": "LinkedIn Profile URL"
+    },
+    "social_whatsapp": {
+      "type": "string",
+      "title": "WhatsApp Number"
+    },
+    "social_telegram": {
+      "type": "string",
+      "title": "Telegram Username"
+    },
+    "social_line": {
+      "type": "string",
+      "title": "LINE ID"
+    },
+    "social_wechat": {
+      "type": "string",
+      "title": "WeChat ID"
+    },
+    "social_facebook": {
+      "type": "string",
+      "title": "Facebook Profile URL"
+    }
+  },
+  "required": [
+    "lead_name"
+  ]
+}

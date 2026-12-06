@@ -1,0 +1,42 @@
+{
+  "name": "OpenHouseItemInvite",
+  "type": "object",
+  "properties": {
+    "item_id": {
+      "type": "string"
+    },
+    "token_hash": {
+      "type": "string"
+    },
+    "invitee_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_id",
+    "token_hash",
+    "invitee_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

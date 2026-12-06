@@ -1,0 +1,15 @@
+{
+  "name": "marketing/processDrips",
+  "entry": "entry.ts",
+  "automations": [
+    {
+      "type": "scheduled",
+      "name": "process_email_drips_hourly",
+      "description": "Send due Day 2 / Day 7 buyer retention drip emails.",
+      "is_active": true,
+      "schedule_mode": "recurring",
+      "schedule_type": "cron",
+      "cron_expression": "15 * * * *"
+    }
+  ]
+}

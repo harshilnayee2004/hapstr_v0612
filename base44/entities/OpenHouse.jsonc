@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "name": "OpenHouse",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "share_token": {
+      "type": "string",
+      "title": "Share Token"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "active",
+        "ended"
+      ],
+      "default": "active"
+    },
+    "starts_at": {
+      "type": "string",
+      "title": "Starts At",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "title": "Ends At",
+      "format": "date-time"
+    },
+    "flyers": {
+      "type": "array",
+      "title": "Open House Flyers",
+      "description": "Image URLs of marketing flyers shown to buyers right after they check in.",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "showcase_id",
+    "share_token"
+  ],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

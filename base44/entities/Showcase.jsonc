@@ -1,0 +1,216 @@
+{
+  "name": "Showcase",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Property Title"
+    },
+    "address": {
+      "type": "string",
+      "title": "Address"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "price": {
+      "type": "string",
+      "title": "Price"
+    },
+    "beds": {
+      "type": "number",
+      "title": "Bedrooms"
+    },
+    "baths": {
+      "type": "number",
+      "title": "Bathrooms"
+    },
+    "sqft": {
+      "type": "number",
+      "title": "Square Feet"
+    },
+    "lat": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "lng": {
+      "type": "number",
+      "title": "Longitude"
+    },
+    "rotation": {
+      "type": "number",
+      "title": "Rotation (degrees)",
+      "default": 0
+    },
+    "elevation_offset": {
+      "type": "number",
+      "title": "Elevation Offset (meters)",
+      "default": 0
+    },
+    "scale": {
+      "type": "number",
+      "title": "Model Scale",
+      "default": 1
+    },
+    "last_position_update": {
+      "type": "string",
+      "title": "Last Position Update",
+      "format": "date-time"
+    },
+    "model_url": {
+      "type": "string",
+      "title": "3D Model URL"
+    },
+    "model_type": {
+      "type": "string",
+      "title": "Model Type",
+      "enum": [
+        "glb",
+        "gltf",
+        "obj",
+        "fbx",
+        "spz",
+        "dwg",
+        "dxf",
+        "rvt",
+        "skp",
+        "3ds",
+        "max",
+        "zip"
+      ]
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "title": "Thumbnail URL"
+    },
+    "share_token": {
+      "type": "string",
+      "title": "Share Token"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "active",
+        "draft",
+        "archived"
+      ],
+      "default": "active"
+    },
+    "view_count": {
+      "type": "number",
+      "title": "View Count",
+      "default": 0
+    },
+    "realtor_share_count": {
+      "type": "number",
+      "title": "Realtor Share Count",
+      "default": 0
+    },
+    "buyer_share_count": {
+      "type": "number",
+      "title": "Buyer Share Count",
+      "default": 0
+    },
+    "auto_share": {
+      "type": "boolean",
+      "title": "Auto Share to Social",
+      "default": false
+    },
+    "social_channels": {
+      "type": "array",
+      "title": "Social Channels",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mls_link": {
+      "type": "string",
+      "title": "MLS / Listing Link (Zillow, Realtor.com, etc.)"
+    },
+    "listed_date": {
+      "type": "string",
+      "title": "Date Listed",
+      "format": "date"
+    },
+    "property_type": {
+      "type": "string",
+      "title": "Property Type"
+    },
+    "year_built": {
+      "type": "number",
+      "title": "Year Built"
+    },
+    "hoa_fee": {
+      "type": "string",
+      "title": "HOA Fee"
+    },
+    "estimated_monthly_payment": {
+      "type": "string",
+      "title": "Estimated Monthly Payment"
+    },
+    "business_card_url": {
+      "type": "string",
+      "title": "Realtor Business Card URL"
+    },
+    "flyers": {
+      "type": "array",
+      "title": "Open House Flyers",
+      "description": "Image URLs of marketing flyers uploaded by the realtor for this listing.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "realtor_name": {
+      "type": "string",
+      "title": "Listing Agent Name"
+    },
+    "realtor_photo_url": {
+      "type": "string",
+      "title": "Listing Agent Photo URL"
+    },
+    "realtor_email": {
+      "type": "string",
+      "title": "Listing Agent Email",
+      "format": "email"
+    },
+    "realtor_phone": {
+      "type": "string",
+      "title": "Listing Agent Contact Number"
+    },
+    "realtor_license_info": {
+      "type": "string",
+      "title": "Listing Agent License Info"
+    },
+    "is_sample": {
+      "type": "boolean",
+      "title": "Sample / Mockup Listing",
+      "default": false
+    },
+    "guest_claim_id": {
+      "type": "string",
+      "title": "Guest Claim ID",
+      "description": "SHA-256 of the browser guest claim token. Set while unauthenticated; cleared when claimed by a real user."
+    },
+    "guest_claimed_at": {
+      "type": "string",
+      "title": "Guest Claimed At",
+      "format": "date-time",
+      "description": "When this guest listing was transferred to a registered user."
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "RewardRecord",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "agent_id": { "type": "string" },
+    "amount": { "type": "number" },
+    "role": { "type": "string", "enum": ["originator", "connector", "recipient"] },
+    "status": { "type": "string", "enum": ["pending", "claimable", "claimed", "expired"], "default": "pending" },
+    "claim_token": { "type": "string" },
+    "is_registered": { "type": "boolean", "default": false }
+  },
+  "required": ["referral_id", "agent_id", "amount", "role"]
+}

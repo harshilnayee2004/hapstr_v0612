@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "name": "InternalAccount",
+  "title": "Internal Account",
+  "description": "Emails, domains, or Account IDs excluded from admin metrics (team/QA noise).",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["email", "domain", "account_id"],
+      "default": "email",
+      "title": "Kind"
+    },
+    "value": {
+      "type": "string",
+      "title": "Value"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    },
+    "added_by": {
+      "type": "string",
+      "title": "Added by"
+    },
+    "added_by_email": {
+      "type": "string",
+      "title": "Added by email"
+    }
+  },
+  "required": ["kind", "value"],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": true,
+    "delete": true
+  }
+}

@@ -1,0 +1,277 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import './styles/design-tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* FreeStart landing sections — cream / ink (scoped). */
+.home-editorial,
+.dark .home-editorial {
+  --background: 36 33% 94%; /* #F6F1EA */
+  --foreground: 240 28% 14%; /* #1A1A2E */
+  --card: 0 0% 100%;
+  --card-foreground: 240 28% 14%;
+  --muted: 36 20% 90%;
+  --muted-foreground: 30 8% 40%;
+  --primary: 240 28% 14%;
+  --primary-foreground: 36 33% 94%;
+  --secondary: 36 25% 92%;
+  --secondary-foreground: 240 28% 14%;
+  --border: 33 20% 86%; /* #E4DCD2-ish */
+  --ring: 240 28% 14%;
+}
+
+@layer base {
+  :root {
+    --folder-tab: 45 93% 47%;
+    --folder-back: 38 92% 50%;
+    --folder-front: 48 97% 77%;
+    --folder-paper: 0 0% 100%;
+    --folder-ink: 22 78% 26%;
+    --folder-label: 240 6% 10%;
+    --folder-status: 161 94% 30%;
+    /* Landing page palette — deep navy/purple + cream + hot pink */
+    --background: 228 38% 7%;
+    --foreground: 210 40% 95%;
+    --card: 230 35% 11%;
+    --card-foreground: 210 40% 95%;
+    --popover: 230 35% 11%;
+    --popover-foreground: 210 40% 95%;
+    --primary: 240 28% 14%;        /* #1A1A2E ink */
+    --primary-foreground: 36 33% 94%; /* #F6F1EA cream */
+    --secondary: 230 30% 16%;
+    --secondary-foreground: 210 30% 80%;
+    --muted: 230 25% 14%;
+    --muted-foreground: 220 15% 50%;
+    --accent: 230 30% 18%;
+    --accent-foreground: 210 40% 95%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 225 25% 20%;
+    --input: 225 25% 20%;
+    --ring: 240 28% 14%;
+    --chart-1: 240 28% 14%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 259 84% 65%;
+    --chart-5: 217 91% 60%;
+    --radius: 0.75rem;
+    --font-heading: 'Lora', Georgia, serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Lora', Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 228 40% 8%;
+    --sidebar-foreground: 220 15% 55%;
+    --sidebar-primary: 240 28% 14%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 30% 14%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 225 25% 15%;
+    --sidebar-ring: 240 28% 14%;
+  }
+
+  /* Light surfaces (buyer workspace / New UI) — dark ink on white panels */
+  .workspace-light {
+    color-scheme: light;
+    --background: 220 20% 97%;
+    --foreground: 230 35% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 35% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 35% 14%;
+    --primary: 240 28% 14%;
+    --primary-foreground: 36 33% 94%;
+    --secondary: 220 16% 94%;
+    --secondary-foreground: 230 25% 22%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 220 16% 92%;
+    --accent-foreground: 230 35% 14%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 86%;
+    --input: 220 13% 86%;
+    --ring: 240 28% 14%;
+  }
+
+  /* Realtor + buyer portals — Apple-like light shell: clear, calm, premium */
+  .realtor-shell,
+  .buyer-shell {
+    color-scheme: light;
+    --background: 210 40% 98%; /* #F8FAFC — Daisy --bg */
+    --foreground: 240 6% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 240 28% 14%;
+    --primary-foreground: 36 33% 94%;
+    --secondary: 240 10% 94%;
+    --secondary-foreground: 240 6% 20%;
+    --muted: 240 10% 94%;
+    --muted-foreground: 240 4% 40%;
+    --accent: 240 10% 92%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 8% 88%;
+    --input: 240 8% 88%;
+    --ring: 240 28% 14%;
+    --font-heading: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 4% 40%;
+    --sidebar-primary: 240 28% 14%;
+    --sidebar-primary-foreground: 36 33% 94%;
+    --sidebar-accent: 240 11% 96%;
+    --sidebar-accent-foreground: 240 6% 10%;
+    --sidebar-border: 240 8% 90%;
+    --sidebar-ring: 240 28% 14%;
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .dark {
+    --folder-tab: 45 93% 47%;
+    --folder-back: 38 92% 50%;
+    --folder-front: 48 97% 77%;
+    --folder-paper: 0 0% 100%;
+    --folder-ink: 22 78% 26%;
+    --folder-label: 240 6% 10%;
+    --folder-status: 161 94% 30%;
+    --background: 228 38% 7%;
+    --foreground: 210 40% 95%;
+    --card: 230 35% 11%;
+    --card-foreground: 210 40% 95%;
+    --popover: 230 35% 11%;
+    --popover-foreground: 210 40% 95%;
+    --primary: 240 28% 14%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 30% 16%;
+    --secondary-foreground: 210 30% 80%;
+    --muted: 230 25% 14%;
+    --muted-foreground: 220 15% 50%;
+    --accent: 230 30% 18%;
+    --accent-foreground: 210 40% 95%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 225 25% 20%;
+    --input: 225 25% 20%;
+    --ring: 240 28% 14%;
+    --chart-1: 240 28% 14%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 259 84% 65%;
+    --chart-5: 217 91% 60%;
+    --sidebar-background: 228 40% 8%;
+    --sidebar-foreground: 220 15% 55%;
+    --sidebar-primary: 240 28% 14%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 30% 14%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 225 25% 15%;
+    --sidebar-ring: 240 28% 14%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+}
+/* ── Installed-app shell (realtor + buyer workspaces) ─────────────────────── */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* No double-tap zoom delay on controls (pinch zoom stays available). */
+  a, button, input, select, textarea, label, summary, [role='button'], [role='tab'], [role='link'] {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* Notch / home-indicator safe areas in standalone mode (viewport-fit=cover). */
+  .hs-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .hs-column {
+    padding-top: env(safe-area-inset-top);
+    background: linear-gradient(#fff, #fff) top / 100% env(safe-area-inset-top) no-repeat;
+  }
+  .hs-tabbar {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  /* Daisy: matches the shell switch to the desktop rail at 1024px (lg). */
+  @media (min-width: 1024px) {
+    .hs-column { padding-top: 0; background: none; }
+  }
+  /* iOS zooms into inputs under 16px on focus; keep phone inputs at 16px inside the shells. */
+  @media (max-width: 767px) {
+    .realtor-shell :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea),
+    .buyer-shell :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  /* Route change: a short fade (opacity only, so fixed overlays never shift). */
+  .hs-route-enter {
+    animation: hs-fade-in 180ms var(--hs-ease-out, ease-out) both;
+  }
+  /* Skeleton blocks: same shimmer as .ds-skel (design-tokens.css), shown only after 300 ms. */
+  .hs-skeleton {
+    background: linear-gradient(90deg, var(--ds-divider) 0%, #F5F7FA 50%, var(--ds-divider) 100%);
+    background-size: 200% 100%;
+    animation: ds-shimmer 1.4s linear infinite;
+  }
+  .hs-skeleton-delay {
+    opacity: 0;
+    animation: hs-fade-in 200ms ease-out 300ms forwards;
+  }
+  /* Phone menu sheet */
+  .hs-sheet[data-state='open'] { animation: hs-sheet-in 240ms var(--hs-ease-out, ease-out); }
+  .hs-sheet[data-state='closed'] { animation: hs-sheet-out 180ms cubic-bezier(0.4, 0, 1, 1); }
+  .hs-sheet-overlay[data-state='open'] { animation: hs-fade-in 180ms ease-out; }
+  .hs-sheet-overlay[data-state='closed'] { animation: hs-fade-out 180ms ease-in; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs-route-enter { animation: none; }
+    .hs-skeleton { animation: none; }
+    .hs-skeleton-delay { animation-duration: 1ms; }
+    .hs-sheet[data-state='open'], .hs-sheet[data-state='closed'],
+    .hs-sheet-overlay[data-state='open'], .hs-sheet-overlay[data-state='closed'] {
+      animation: hs-fade-in 120ms linear;
+    }
+    .hs-sheet[data-state='closed'], .hs-sheet-overlay[data-state='closed'] { animation-name: hs-fade-out; }
+  }
+}
+
+@keyframes hs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hs-sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes hs-sheet-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+
+/* Phone tap targets: grow the hit area to 44px without changing the visual size (padding-free pseudo-element). */
+@media (max-width: 767px) {
+  .tap44 { position: relative; }
+  .tap44::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

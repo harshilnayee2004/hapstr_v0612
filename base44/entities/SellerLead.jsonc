@@ -1,0 +1,66 @@
+{
+  "name": "SellerLead",
+  "type": "object",
+  "properties": {
+    "property_address": {
+      "type": "string",
+      "title": "Property Address"
+    },
+    "owner_name": {
+      "type": "string",
+      "title": "Owner Name"
+    },
+    "owner_phone": {
+      "type": "string",
+      "title": "Owner Phone"
+    },
+    "owner_email": {
+      "type": "string",
+      "title": "Owner Email"
+    },
+    "seller_intent_score": {
+      "type": "number",
+      "title": "Seller Intent Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ai_explanation": {
+      "type": "string",
+      "title": "AI Signal Explanation"
+    },
+    "property_condition": {
+      "type": "string",
+      "title": "Property Condition",
+      "enum": [
+        "Excellent",
+        "Good",
+        "Fair",
+        "Needs Work"
+      ]
+    },
+    "lead_status": {
+      "type": "string",
+      "title": "Lead Status",
+      "enum": [
+        "New",
+        "Contacted",
+        "Nurturing",
+        "Hot",
+        "Dead"
+      ],
+      "default": "New"
+    },
+    "assigned_agent": {
+      "type": "string",
+      "title": "Assigned Agent"
+    },
+    "last_activity": {
+      "type": "string",
+      "title": "Last Activity",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "property_address"
+  ]
+}

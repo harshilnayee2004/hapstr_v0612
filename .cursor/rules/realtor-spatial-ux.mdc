@@ -1,0 +1,15 @@
+---
+description: UX rules for realtor listing upload and map placement
+globs: src/components/showcase/**/*,src/components/listings/**/*,src/components/landing/LandingFreeStartStepper.jsx,src/pages/LandingPage.jsx,src/pages/FreeStart.jsx,src/pages/Listings.jsx,src/pages/ShowcaseStudio.jsx,src/lib/realtorUploadNav.js
+alwaysApply: false
+---
+
+# Realtor spatial UX
+
+- **One map:** Pin + model alignment on a single Cesium view — never Leaflet then Cesium.
+- **Details → split:** Property info first; then left scroll (location → optional model → align) + map on the right.
+- **Exit to host:** Publish/Save returns to Listings/Studio — do not auto-open Buyer View.
+- **One Cesium:** Unmount any host Cesium while upload/placement UI is open.
+- **Reuse UI:** Create, edit, and “Open 3D Map” share the same split layout / map component.
+- **Landing embed:** Frontpage Create Workspace keeps the details popup; spatial phase portals into the hero left form + Cesium map slots (`spatialMode="embedded"`).
+- **Globe stays visible:** Never `hideGlobe: true` / `globe.show = false` on listing maps — translucent building fade exposes tile seams. See `cesium-globe-tile-seams.mdc`.

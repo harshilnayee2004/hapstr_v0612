@@ -1,0 +1,97 @@
+{
+  "name": "ListingURLHistory",
+  "type": "object",
+  "properties": {
+    "realtor_id": {
+      "type": "string",
+      "title": "Realtor User ID",
+      "description": "The realtor who submitted this URL. Primary owner of the history record \u2014 persists independent of any Showcase lifecycle."
+    },
+    "property_id": {
+      "type": "string",
+      "title": "Property ID",
+      "description": "Future persistent property/listing identity. Nullable for now."
+    },
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID",
+      "description": "Nullable reference to a Showcase workspace. NOT the owner \u2014 clearing/deleting a Showcase must not delete this record."
+    },
+    "showcase_token": {
+      "type": "string",
+      "title": "Showcase Share Token",
+      "description": "Denormalized share token so share-link history can be reconstructed even after a Showcase is deleted."
+    },
+    "url": {
+      "type": "string",
+      "title": "URL",
+      "description": "The submitted URL \u2014 a listing URL (Zillow/Realtor/MLS) or a Hapstr share link."
+    },
+    "normalized_url": {
+      "type": "string",
+      "title": "Normalized URL",
+      "description": "Dedup key per realtor (host + path, tracking params stripped; share links normalized to token+slug)."
+    },
+    "url_type": {
+      "type": "string",
+      "title": "URL Type",
+      "enum": [
+        "Zillow",
+        "Realtor.com",
+        "Realtor.ca",
+        "Zolo",
+        "Redfin",
+        "MLS",
+        "Hapstr",
+        "Other"
+      ],
+      "default": "Other"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source",
+      "enum": [
+        "pasted_url",
+        "share_modal",
+        "social",
+        "qr",
+        "email",
+        "invite",
+        "migration",
+        "other"
+      ],
+      "default": "other"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "active",
+        "archived",
+        "orphaned"
+      ],
+      "default": "active",
+      "description": "active = listing still tracked; archived = showcase removed/archived but record kept; orphaned = ownership could not be recovered during migration."
+    },
+    "last_seen_at": {
+      "type": "string",
+      "title": "Last Seen At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "realtor_id",
+    "url",
+    "normalized_url"
+  ],
+  "rls": {
+    "create": true,
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": false
+  }
+}

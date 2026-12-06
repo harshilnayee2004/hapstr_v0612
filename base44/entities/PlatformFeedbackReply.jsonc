@@ -1,0 +1,47 @@
+{
+  "name": "PlatformFeedbackReply",
+  "type": "object",
+  "properties": {
+    "feedback_id": {
+      "type": "string",
+      "title": "Feedback ID"
+    },
+    "sender_role": {
+      "type": "string",
+      "title": "Sender Role",
+      "enum": [
+        "user",
+        "admin",
+        "ai"
+      ]
+    },
+    "content": {
+      "type": "string",
+      "title": "Content"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "pending_approval",
+        "sent"
+      ],
+      "default": "sent"
+    },
+    "created_by_id": {
+      "type": "string",
+      "title": "Created By User ID"
+    },
+    "sent_at": {
+      "type": "string",
+      "title": "Sent At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "feedback_id",
+    "sender_role",
+    "content"
+  ]
+}

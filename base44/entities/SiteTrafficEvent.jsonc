@@ -1,0 +1,128 @@
+{
+  "name": "SiteTrafficEvent",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "title": "Browser Session ID"
+    },
+    "visitor_id": {
+      "type": "string",
+      "title": "Persistent Visitor ID",
+      "description": "Stable cross-session id (localStorage) \u2014 powers returning/retention analytics."
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email",
+      "format": "email"
+    },
+    "phase": {
+      "type": "string",
+      "title": "Registration Phase",
+      "enum": [
+        "pre_registration",
+        "post_registration"
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Event Type",
+      "enum": [
+        "page_view",
+        "interaction",
+        "session_end",
+        "registration_complete",
+        "login"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "title": "Page Path"
+    },
+    "action_label": {
+      "type": "string",
+      "title": "Notable Action Label",
+      "description": "Human label for a tracked interaction (e.g. 'Watch Demo', 'Share my listings')."
+    },
+    "duration_sec": {
+      "type": "number",
+      "title": "Duration (seconds)",
+      "description": "Session duration as measured on page hide."
+    },
+    "traffic_source": {
+      "type": "string",
+      "title": "Normalized Traffic Source"
+    },
+    "referrer": {
+      "type": "string",
+      "title": "Referrer URL"
+    },
+    "utm_source": {
+      "type": "string",
+      "title": "UTM Source"
+    },
+    "utm_medium": {
+      "type": "string",
+      "title": "UTM Medium"
+    },
+    "utm_campaign": {
+      "type": "string",
+      "title": "UTM Campaign"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country"
+    },
+    "state": {
+      "type": "string",
+      "title": "State / Region"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "timezone": {
+      "type": "string",
+      "title": "Timezone"
+    },
+    "locale": {
+      "type": "string",
+      "title": "Browser Locale"
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type"
+    },
+    "browser_type": {
+      "type": "string",
+      "title": "Browser Type"
+    },
+    "visited_at": {
+      "type": "string",
+      "title": "Visited At",
+      "format": "date-time"
+    },
+    "archived": {
+      "type": "boolean",
+      "title": "Archived",
+      "description": "Soft-archive flag. Archived events stay for visitor-count history but are hidden from admin Users visitor merge.",
+      "default": false
+    }
+  },
+  "required": [
+    "session_id",
+    "phase",
+    "event_type",
+    "visited_at"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

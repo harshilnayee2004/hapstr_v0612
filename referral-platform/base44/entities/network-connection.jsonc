@@ -1,0 +1,14 @@
+{
+  "name": "NetworkConnection",
+  "type": "object",
+  "properties": {
+    "from_agent_id": { "type": "string" },
+    "to_agent_id": { "type": "string" },
+    "degree": { "type": "number", "enum": [1, 2, 3], "default": 1 },
+    "strength": { "type": "number" },
+    "industry": { "type": "string" },
+    "location": { "type": "string" },
+    "status": { "type": "string", "enum": ["active", "pending"], "default": "active" }
+  },
+  "required": ["from_agent_id", "to_agent_id"]
+}

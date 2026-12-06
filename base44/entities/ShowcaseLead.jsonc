@@ -1,0 +1,82 @@
+{
+  "name": "ShowcaseLead",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "showcase_title": {
+      "type": "string",
+      "title": "Property Title"
+    },
+    "visitor_name": {
+      "type": "string",
+      "title": "Visitor Name"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "platform_source": {
+      "type": "string",
+      "title": "Platform Source"
+    },
+    "utm_source": {
+      "type": "string",
+      "title": "UTM Source"
+    },
+    "utm_medium": {
+      "type": "string",
+      "title": "UTM Medium"
+    },
+    "utm_campaign": {
+      "type": "string",
+      "title": "UTM Campaign"
+    },
+    "referrer": {
+      "type": "string",
+      "title": "Referrer URL"
+    },
+    "visitor_country": {
+      "type": "string",
+      "title": "Visitor Country"
+    },
+    "visitor_region": {
+      "type": "string",
+      "title": "Visitor Region"
+    },
+    "visitor_timezone": {
+      "type": "string",
+      "title": "Visitor Timezone"
+    },
+    "device_type": {
+      "type": "string",
+      "title": "Device Type"
+    },
+    "browser_type": {
+      "type": "string",
+      "title": "Browser Type"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "viewed_at": {
+      "type": "string",
+      "title": "Viewed At"
+    },
+    "converted": {
+      "type": "boolean",
+      "title": "Converted to Lead",
+      "default": false
+    }
+  },
+  "required": [
+    "showcase_id"
+  ]
+}

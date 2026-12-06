@@ -1,0 +1,13 @@
+{
+  "name": "CreditLedger",
+  "type": "object",
+  "properties": {
+    "agent_id": { "type": "string" },
+    "delta": { "type": "number" },
+    "balance_after": { "type": "number" },
+    "reason": { "type": "string" },
+    "referral_id": { "type": "string" },
+    "created_note": { "type": "string" }
+  },
+  "required": ["agent_id", "delta"]
+}

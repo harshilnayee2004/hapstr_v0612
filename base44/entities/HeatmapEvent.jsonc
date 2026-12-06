@@ -1,0 +1,116 @@
+{
+  "name": "HeatmapEvent",
+  "type": "object",
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "title": "Event Type"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "User Email"
+    },
+    "session_id": {
+      "type": "string",
+      "title": "Session ID"
+    },
+    "listing_id": {
+      "type": "string",
+      "title": "Listing ID (Showcase)"
+    },
+    "realtor_id": {
+      "type": "string",
+      "title": "Realtor User ID"
+    },
+    "brokerage_id": {
+      "type": "string",
+      "title": "Brokerage ID"
+    },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "country": {
+      "type": "string",
+      "title": "Country"
+    },
+    "state": {
+      "type": "string",
+      "title": "State"
+    },
+    "neighborhood": {
+      "type": "string",
+      "title": "Neighborhood"
+    },
+    "postal_code": {
+      "type": "string",
+      "title": "Postal Code"
+    },
+    "property_type": {
+      "type": "string",
+      "title": "Property Type"
+    },
+    "price": {
+      "type": "number",
+      "title": "Price"
+    },
+    "bedrooms": {
+      "type": "number",
+      "title": "Bedrooms"
+    },
+    "weight": {
+      "type": "number",
+      "title": "Weight",
+      "default": 1
+    },
+    "duration_sec": {
+      "type": "number",
+      "title": "Duration (seconds)"
+    },
+    "intent_score": {
+      "type": "number",
+      "title": "Intent Score"
+    },
+    "room": {
+      "type": "string",
+      "title": "Room"
+    },
+    "search_query": {
+      "type": "string",
+      "title": "Search Query"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform"
+    },
+    "device": {
+      "type": "string",
+      "title": "Device"
+    }
+  },
+  "required": [
+    "event_type"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "__service_role_only__"
+    },
+    "read": false,
+    "update": {
+      "created_by_id": "__service_role_only__"
+    },
+    "delete": false
+  }
+}

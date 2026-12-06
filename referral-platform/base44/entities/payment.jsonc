@@ -1,0 +1,17 @@
+{
+  "name": "Payment",
+  "type": "object",
+  "properties": {
+    "referral_fee_id": { "type": "string" },
+    "amount": { "type": "number" },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "succeeded", "failed"],
+      "default": "pending"
+    },
+    "stripe_payment_intent_id": { "type": "string" },
+    "paid_at": { "type": "string", "format": "date-time" },
+    "failure_reason": { "type": "string" }
+  },
+  "required": ["referral_fee_id", "amount"]
+}

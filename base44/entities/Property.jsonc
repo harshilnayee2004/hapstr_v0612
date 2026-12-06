@@ -1,0 +1,135 @@
+{
+  "name": "Property",
+  "type": "object",
+  "properties": {
+    "address": {
+      "type": "string",
+      "title": "Address"
+    },
+    "city": {
+      "type": "string",
+      "title": "City"
+    },
+    "state": {
+      "type": "string",
+      "title": "State"
+    },
+    "zip_code": {
+      "type": "string",
+      "title": "ZIP Code"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Property Image"
+    },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude"
+    },
+    "seller_probability": {
+      "type": "number",
+      "title": "Seller Probability",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "likely_listing_timeframe": {
+      "type": "string",
+      "title": "Likely Listing Timeframe"
+    },
+    "occupancy_score": {
+      "type": "number",
+      "title": "Occupancy Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maintenance_score": {
+      "type": "number",
+      "title": "Maintenance Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "distress_score": {
+      "type": "number",
+      "title": "Distress Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "transition_score": {
+      "type": "number",
+      "title": "Transition Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "seller_preparation_score": {
+      "type": "number",
+      "title": "Seller Preparation Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "neighborhood_score": {
+      "type": "number",
+      "title": "Neighborhood Score",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "signal_history": {
+      "type": "array",
+      "title": "Signal History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "occupancy": {
+            "type": "number"
+          },
+          "maintenance": {
+            "type": "number"
+          },
+          "distress": {
+            "type": "number"
+          },
+          "transition": {
+            "type": "number"
+          },
+          "seller_preparation": {
+            "type": "number"
+          },
+          "neighborhood": {
+            "type": "number"
+          },
+          "probability": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "last_observation_date": {
+      "type": "string",
+      "title": "Last Observation Date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "tracking",
+        "archived"
+      ],
+      "default": "tracking"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "address",
+    "city",
+    "state"
+  ]
+}

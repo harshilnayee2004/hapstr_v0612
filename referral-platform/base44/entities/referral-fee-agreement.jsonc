@@ -1,0 +1,35 @@
+{
+  "name": "ReferralFeeAgreement",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "referring_agent_id": { "type": "string" },
+    "receiving_agent_id": { "type": "string" },
+    "agreed_percent": {
+      "type": "number",
+      "description": "Legacy — always 0. Economics use fixed dollar fields."
+    },
+    "referrer_amount": {
+      "type": "number",
+      "description": "Fixed dollars to the referrer on close"
+    },
+    "connector_amount": {
+      "type": "number",
+      "description": "Fixed dollars to network connectors on close"
+    },
+    "success_fee_amount": {
+      "type": "number",
+      "description": "Total fixed dollars the receiver authorizes on close"
+    },
+    "payment_terms": { "type": "string" },
+    "payment_method_id": { "type": "string" },
+    "agreement_version": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["authorized", "pending_closing", "fee_calculated", "payment_pending", "paid", "failed", "disputed"],
+      "default": "authorized"
+    },
+    "accepted_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["referral_id", "referring_agent_id", "receiving_agent_id", "success_fee_amount"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_id": { "type": "string" },
+    "type": { "type": "string" },
+    "title": { "type": "string" },
+    "body": { "type": "string" },
+    "referral_id": { "type": "string" },
+    "read": { "type": "boolean", "default": false }
+  },
+  "required": ["user_id", "type", "title"]
+}

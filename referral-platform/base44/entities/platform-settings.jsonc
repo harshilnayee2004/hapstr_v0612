@@ -1,0 +1,11 @@
+{
+  "name": "PlatformSettings",
+  "type": "object",
+  "properties": {
+    "default_referral_percent": { "type": "number", "default": 25 },
+    "minimum_referral_fee": { "type": "number", "default": 500 },
+    "payment_terms_days": { "type": "number", "default": 30 },
+    "payment_terms_version": { "type": "string", "default": "1.0" }
+  },
+  "required": []
+}

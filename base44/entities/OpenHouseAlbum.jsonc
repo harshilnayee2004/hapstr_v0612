@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "name": "OpenHouseAlbum",
+  "properties": {
+    "open_house_id": {
+      "type": "string",
+      "title": "Open House ID"
+    },
+    "access_token": {
+      "type": "string",
+      "title": "Access Token"
+    },
+    "owner_claim": {
+      "type": "string",
+      "title": "Owner Claim Hash"
+    },
+    "owner_user_id": {
+      "type": "string",
+      "title": "Owner User ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "tour_started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "QR tour started at"
+    },
+    "tour_stopped_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "QR tour stopped at"
+    }
+  },
+  "required": [
+    "open_house_id",
+    "access_token"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "HapstrMoveListingEvent",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "title": "Session ID"
+    },
+    "listing_id": {
+      "type": "string",
+      "title": "Listing ID"
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Event Type",
+      "enum": [
+        "listing_impression",
+        "listing_viewed",
+        "listing_clicked",
+        "listing_saved",
+        "listing_maybe",
+        "listing_interested"
+      ]
+    },
+    "position": {
+      "type": "number",
+      "title": "Position Seen"
+    },
+    "timestamp": {
+      "type": "string",
+      "title": "Timestamp",
+      "format": "date-time"
+    },
+    "selected_strategies": {
+      "type": "array",
+      "title": "Selected Strategies At Time",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "session_id",
+    "listing_id",
+    "event_type"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

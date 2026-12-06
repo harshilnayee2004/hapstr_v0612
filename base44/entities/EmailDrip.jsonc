@@ -1,0 +1,84 @@
+{
+  "name": "EmailDrip",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "title": "Email",
+      "format": "email"
+    },
+    "sequence": {
+      "type": "string",
+      "title": "Sequence",
+      "enum": ["soft_no", "guest_tour"],
+      "description": "soft_no = soft-decline capture; guest_tour = email-to-self after first open-house action."
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": ["active", "completed", "cancelled"],
+      "default": "active"
+    },
+    "step": {
+      "type": "number",
+      "title": "Next Step Index",
+      "description": "0 = day 0 pending/sending, 1 = day 2 pending, 2 = day 7 pending, 3 = done.",
+      "default": 0
+    },
+    "next_send_at": {
+      "type": "string",
+      "title": "Next Send At",
+      "format": "date-time"
+    },
+    "day0_sent_at": {
+      "type": "string",
+      "title": "Day 0 Sent At",
+      "format": "date-time"
+    },
+    "day2_sent_at": {
+      "type": "string",
+      "title": "Day 2 Sent At",
+      "format": "date-time"
+    },
+    "day7_sent_at": {
+      "type": "string",
+      "title": "Day 7 Sent At",
+      "format": "date-time"
+    },
+    "reopen_url": {
+      "type": "string",
+      "title": "Reopen URL"
+    },
+    "open_house_token": {
+      "type": "string",
+      "title": "Open House Share Token"
+    },
+    "album_access_token": {
+      "type": "string",
+      "title": "Album Access Token"
+    },
+    "guest_claim_id": {
+      "type": "string",
+      "title": "Guest Claim Hash"
+    },
+    "buyer_lead_id": {
+      "type": "string",
+      "title": "BuyerLead ID"
+    },
+    "source_path": {
+      "type": "string",
+      "title": "Source Path"
+    },
+    "last_error": {
+      "type": "string",
+      "title": "Last Error"
+    }
+  },
+  "required": ["email", "sequence", "status", "step", "next_send_at"],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

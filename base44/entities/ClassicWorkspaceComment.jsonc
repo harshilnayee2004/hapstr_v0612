@@ -1,0 +1,154 @@
+{
+  "name": "ClassicWorkspaceComment",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "classicworkspace_id": {
+      "type": "string",
+      "title": "Classic Workspace ID",
+      "description": "Root buyer BuyerLead.id; scopes comment to one buyer workspace thread."
+    },
+    "author_id": {
+      "type": "string",
+      "title": "Author User ID"
+    },
+    "author_name": {
+      "type": "string",
+      "title": "Author Name"
+    },
+    "author_role": {
+      "type": "string",
+      "title": "Author Role"
+    },
+    "content": {
+      "type": "string",
+      "title": "Comment Content"
+    },
+    "type": {
+      "type": "string",
+      "title": "Type",
+      "enum": [
+        "comment",
+        "note"
+      ],
+      "default": "comment"
+    },
+    "channel": {
+      "type": "string",
+      "title": "Discussion Channel",
+      "description": "Which conversation layer this message belongs to. private = buyer's own notes; family = invited network (hidden from realtor); realtor = direct dialogue with listing agent.",
+      "enum": [
+        "private",
+        "family",
+        "realtor"
+      ],
+      "default": "family"
+    },
+    "attachment": {
+      "type": "string",
+      "title": "Attached To",
+      "enum": [
+        "general",
+        "kitchen",
+        "living_room",
+        "master_bedroom",
+        "bedroom",
+        "bathroom",
+        "garage",
+        "garden",
+        "outdoor",
+        "home_office",
+        "balcony",
+        "other"
+      ]
+    },
+    "parent_id": {
+      "type": "string",
+      "title": "Parent Comment ID"
+    },
+    "mentions": {
+      "type": "array",
+      "title": "Mentions",
+      "items": {
+        "type": "string"
+      }
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Attached Image"
+    },
+    "media_url": {
+      "type": "string",
+      "title": "Media URL"
+    },
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "file"
+      ]
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "media_duration_sec": {
+      "type": "number",
+      "title": "Media Duration (seconds)"
+    },
+    "pin_x": {
+      "type": "number",
+      "title": "Pin model-local X"
+    },
+    "pin_y": {
+      "type": "number",
+      "title": "Pin model-local Y"
+    },
+    "pin_z": {
+      "type": "number",
+      "title": "Pin model-local Z (3D surface anchor)"
+    },
+    "pin_context": {
+      "type": "string",
+      "title": "Pin Context (model or map)"
+    },
+    "pin_lat": {
+      "type": "number",
+      "title": "Pin Latitude"
+    },
+    "pin_lng": {
+      "type": "number",
+      "title": "Pin Longitude"
+    },
+    "photo_id": {
+      "type": "string",
+      "title": "Pinned Photo ID"
+    },
+    "pin_photo_x": {
+      "type": "number",
+      "title": "Pin X on photo (0\u20131)"
+    },
+    "pin_photo_y": {
+      "type": "number",
+      "title": "Pin Y on photo (0\u20131)"
+    }
+  },
+  "required": [
+    "showcase_id",
+    "content"
+  ],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": {
+      "data.author_id": "{{user.id}}"
+    },
+    "delete": false
+  }
+}

@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+
+# Environment — never commit secrets; .env.example is safe
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Base44 private link file (use app.id.example.jsonc as template)
+base44/.app.jsonc
+base44/.types/
+.app.json*
+.types/

@@ -1,0 +1,84 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "showcase_title": {
+      "type": "string",
+      "title": "Property Title"
+    },
+    "realtor_id": {
+      "type": "string",
+      "title": "Realtor User ID"
+    },
+    "buyer_email": {
+      "type": "string",
+      "title": "Buyer Email"
+    },
+    "buyer_name": {
+      "type": "string",
+      "title": "Buyer Name"
+    },
+    "sender_role": {
+      "type": "string",
+      "title": "Sender Role",
+      "enum": [
+        "buyer",
+        "realtor"
+      ]
+    },
+    "sender_name": {
+      "type": "string",
+      "title": "Sender Name"
+    },
+    "content": {
+      "type": "string",
+      "title": "Message Content"
+    },
+    "media_url": {
+      "type": "string",
+      "title": "Media URL"
+    },
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "file"
+      ]
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "media_duration_sec": {
+      "type": "number",
+      "title": "Media Duration (seconds)"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Attached Image"
+    },
+    "read_by_realtor": {
+      "type": "boolean",
+      "title": "Read by Realtor",
+      "default": false
+    },
+    "read_by_buyer": {
+      "type": "boolean",
+      "title": "Read by Buyer",
+      "default": true
+    }
+  },
+  "required": [
+    "showcase_id",
+    "buyer_email",
+    "sender_role",
+    "content"
+  ]
+}

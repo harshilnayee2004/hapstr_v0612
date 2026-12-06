@@ -1,0 +1,65 @@
+{
+  "name": "TourChatInvite",
+  "type": "object",
+  "properties": {
+    "album_id": {
+      "type": "string"
+    },
+    "inviter_id": {
+      "type": "string"
+    },
+    "invitee_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "token_hash": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "accepted_user_id": {
+      "type": "string"
+    },
+    "accepted_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "album_id",
+    "inviter_id",
+    "invitee_name",
+    "phone",
+    "token_hash",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

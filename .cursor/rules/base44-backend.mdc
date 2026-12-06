@@ -1,0 +1,160 @@
+---
+description: Base44 backend patterns for entities, functions, RLS, and deployment in this project
+globs: base44/**/*
+alwaysApply: false
+---
+
+# Base44 Backend (hapstr)
+
+This is a **Base44** app — not raw Supabase. Backend lives in `base44/`; frontend uses `@base44/sdk` via `src/api/base44Client.js`.
+
+**Before implementing Base44 work, read the installed skills:**
+- `.agents/skills/base44-cli/SKILL.md` — CLI, entities push, functions deploy, RLS
+- `.agents/skills/base44-sdk/SKILL.md` — SDK modules, frontend + function code
+- `.agents/skills/base44-troubleshooter/SKILL.md` — production log debugging
+
+Install/update skills: `npx skills add base44/skills` ([docs](https://docs.base44.com/developers/backend/overview/skills))
+
+## Project layout
+
+```
+base44/
+  .app.jsonc          # app id
+  config.jsonc        # site build config
+  entities/*.jsonc    # entity schemas (+ optional rls)
+  functions/<name>/entry.ts   # Deno backend functions (+ local helpers in same folder)
+  functions/_shared/  # reference copies only — not bundled on deploy
+  agents/*.jsonc      # AI agent configs
+```
+
+CLI: always `npx base44 <command>` (never bare `base44`).
+
+## Entity schemas (`base44/entities/`)
+
+- JSONC files define fields, enums, `required`, and optional top-level `rls`
+- System fields are implicit: `id`, `created_date`, `updated_date`, `created_by`, `created_by_id`
+- **Listing ownership** = `Showcase.created_by_id` (agent who created the listing)
+- Deploy: `npx base44 entities push` or `npx base44 deploy`
+
+### RLS (row-level security)
+
+RLS compares record fields to the current user — **no cross-entity joins**. Use `false` to block direct SDK access; enforce complex rules in backend functions + `asServiceRole`. See `.agents/skills/base44-cli/references/rls-examples.md`.
+
+## Backend functions (`base44/functions/`)
+
+Each function = subdirectory with `entry.ts`. Optional `function.jsonc` for name + [automations](https://docs.base44.com/developers/backend/resources/backend-functions/automations.md).
+
+### Standard function template
+
+```typescript
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await req.json();
+    const svc = base44.asServiceRole;
+    // validate input, resolve access, business logic …
+    return Response.json({ … });
+  } catch (error) {
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+});
+```
+
+**Local helpers:** each function folder is bundled in isolation. Copy shared logic into the same directory as `entry.ts` (e.g. `classicWorkspaceAccess.ts`). Do not import from `../_shared/` — use `_shared/` as a reference copy only.
+
+**Auth modes:**
+- SDK invoke from frontend → user auth passed through; use `base44.auth.me()`
+- Direct HTTP / webhooks → no user; use `asServiceRole` for all DB ops
+
+**Existing examples:** `fetchListingMeta`, `rehostListingImages`
+
+Deploy: `npx base44 functions deploy <name>` or `npx base44 deploy` · Local dev: `npx base44 dev`
+
+## Frontend → function calls
+
+```javascript
+import { base44 } from '@/api/base44Client';
+const res = await base44.functions.invoke('fetchListingMeta', { url });
+const data = res.data; // invoke returns axios response — JSON is on .data
+```
+
+Prefer `functions.invoke` over direct entity access when enforcing authorization server-side.
+
+---
+
+## Classic workspace isolation (Phases 1–3 deployed)
+
+Buyer classic workspaces on a listing are isolated per household. **Do not add a separate `ClassicWorkspaceMembership` entity** — use existing entities only.
+
+### Terminology
+
+| Term | Meaning |
+|---|---|
+| **Showcase** | The listing (property). URL `/workspace/:token` and `/view/:token` use `Showcase.share_token`. |
+| **Classic workspace** | One buyer household's collaborative thread on a showcase. Key = `classicworkspace_id`. |
+| **classicworkspace_id** | Root buyer's `BuyerLead.id` on that showcase. |
+
+One showcase can have **multiple classic workspaces** (unrelated buyer groups). A classic workspace is **not** the same as the showcase URL — the URL identifies the listing; `classicworkspace_id` identifies which household thread you belong to.
+
+| Entity | Field | Rule |
+|---|---|---|
+| `BuyerLead` | `classicworkspace_id` | Root buyer: own `id`. Invited visitor: inviter's classic workspace id. |
+| `ClassicWorkspaceInvite` | `classicworkspace_id` | Stamped from inviter on create (automation) |
+| `ClassicWorkspaceComment` | `classicworkspace_id` | Stamped by backend on create; scopes the thread |
+
+Membership is derived from `BuyerLead` + accepted `ClassicWorkspaceInvite` — no separate membership table.
+
+### Access modes (resolve in per-function `classicWorkspaceAccess.ts`)
+
+| User | Participate (read/write thread) | Analytics read |
+|---|---|---|
+| Root buyer | ✅ own `classicworkspace_id` | ❌ |
+| Invited member (accepted invite) | ✅ invite's `classicworkspace_id` | ❌ |
+| **Listing owner (agent)** | ❌ **unless invited like anyone else** | ✅ read-only |
+| Other | ❌ | ❌ |
+
+**Listing owner UX:** classic workspace discussions appear in **agent analytics panels only** (`BuyerProfilePanel`, `BuyerIntelligence`, `ListingAnalyticsModal`) via `classicworkspace/listComments` in analytics mode. Hide discussion UI on `/view/:token` and `/workspace/:token` for the owner unless they have an accepted invite.
+
+**Do not** auto-include the listing owner in pin/recipient menus (`workspaceRecipients.js`, `PinRecipientMenu.jsx`) unless they appear as an accepted invitee.
+
+### Backend API
+
+All comment access goes through functions using `asServiceRole`. `ClassicWorkspaceComment` RLS should be all `false` (no direct SDK reads/writes).
+
+1. **`classicworkspace/listComments`** — `{ showcase_id, classicworkspace_id?, attachment?, limit?, sort? }`
+   - Participant → comments for user's `classicworkspace_id` only
+   - Listing owner → read-only; filter by `classicworkspace_id` or all classic workspaces on showcase
+2. **`classicworkspace/createComment`** — requires `canParticipate`; stamps `classicworkspace_id` server-side (client cannot override)
+3. **`classicworkspace/acceptInvite`** — `{ invite_token }`; marks accepted, binds invitee to inviter's `classicworkspace_id`
+
+### Entity automations (not separate public APIs)
+
+- `BuyerLead` create → if `classicworkspace_id` empty, set to own `id` (root buyer)
+- `ClassicWorkspaceInvite` create → stamp `classicworkspace_id` from inviter's classic workspace
+
+### Invitee first visit
+
+`PublicShowcase` and `BuyerWorkspacePage` should handle `?invite=<token>` → `acceptInvite`. Invited users must **not** become a new root classic workspace.
+
+### Security layering
+
+| Layer | Role |
+|---|---|
+| `ClassicWorkspaceComment` RLS all `false` | Block SDK bypass |
+| `classicworkspace/listComments` / `createComment` | Enforce participate vs analytics access |
+| Entity automations | Stamp `classicworkspace_id` on lead/invite create |
+| Frontend | Call `classicWorkspaceApi` only; never filter comments by classic workspace in UI alone |
+
+---
+
+## Deploy checklist
+
+1. `npx base44 entities push` — schema + RLS changes
+2. `npx base44 functions deploy` — function code
+3. `npm run build` + site deploy if frontend changed
+4. Verify with `npx base44 logs` or base44-troubleshooter skill

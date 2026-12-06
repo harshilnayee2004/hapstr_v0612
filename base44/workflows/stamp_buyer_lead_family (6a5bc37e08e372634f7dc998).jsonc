@@ -1,0 +1,37 @@
+{
+  "name": "stamp_buyer_lead_family (6a5bc37e08e372634f7dc998)",
+  "description": "Root buyer lead becomes its own classicworkspace_id on create.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "BuyerLead"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "stamp_buyer_lead_family_6a5bc37e08e372634f7dc998",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "classicworkspace/onBuyerLeadCreate",
+            "args": {}
+          },
+          "then": "end"
+        }
+      }
+    ]
+  },
+  "x-base44-migrated-from-automation": {
+    "legacy_payload_function": "classicworkspace/onBuyerLeadCreate"
+  }
+}

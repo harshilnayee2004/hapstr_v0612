@@ -1,0 +1,40 @@
+---
+description: Never hide the Cesium globe when 3D tiles can be translucent — hides building-fade tile seams
+globs: src/lib/cesiumPlacement.js,src/lib/buildingFade.js,src/components/showcase/**/*,src/components/listings/**/*,src/components/buyer/**/*,src/pages/PublicShowcase.jsx,src/pages/BuyerWorkspacePage.jsx,src/pages/ShowcaseStudio.jsx,src/pages/MapView.jsx
+alwaysApply: false
+---
+
+# Cesium globe + building fade
+
+Photorealistic 3D tiles show **visible seam grid lines** when faded/translucent if the terrain globe is hidden. The globe must stay visible as a backdrop.
+
+## Hard rule
+
+- **Do not** set `hideGlobe: true` on `loadPhotorealisticTiles(...)`.
+- **Do not** set `viewer.scene.globe.show = false` in map init, style toggles, or fade/X-ray controls when buildings can be translucent.
+- Default / preferred: `hideGlobe: false` (or omit — only pass `false` explicitly when documenting intent).
+
+```js
+// ❌ BAD — seams appear as soon as building fade / tileOpacity < 1
+await loadPhotorealisticTiles(Cesium, viewer, { hideGlobe: true });
+viewer.scene.globe.show = false;
+
+// ✅ GOOD — globe backs translucent tiles
+await loadPhotorealisticTiles(Cesium, viewer, {
+  hideGlobe: false, // required: covers tile seams during building fade
+});
+```
+
+## Why agents keep breaking this
+
+Hiding the globe looks cleaner at full opacity and was used historically for “tiles replace the globe.” Building fade (`tileOpacity`, `applyBuildingFade`, Building fade slider) makes tiles translucent and exposes empty gaps between tiles over the void.
+
+## Picking / Move tool
+
+Do **not** re-hide the globe to fix `globe.pick` returning null. Use `resolveMapPinCartesian` from `src/lib/workspacePins.js` (pickPosition + ellipsoid fallback) instead.
+
+## Known call sites
+
+- `ListingUploadMap.jsx`, `PublicCesiumScene.jsx`, `BuyerPropertiesCesiumMap.jsx`, `LandingCesiumPreview.jsx`
+- `loadPhotorealisticTiles` in `src/lib/cesiumPlacement.js`
+- Avoid reintroducing hide-globe logic in `BingControls.jsx` / `XRayControls.jsx` for 3D or satellite modes

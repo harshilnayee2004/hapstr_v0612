@@ -1,0 +1,105 @@
+{
+  "name": "PlatformFeedback",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "User ID"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "User Email"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "User Name"
+    },
+    "portal": {
+      "type": "string",
+      "title": "Portal",
+      "enum": [
+        "realtor",
+        "buyer",
+        "seller",
+        "public",
+        "demo"
+      ]
+    },
+    "page_path": {
+      "type": "string",
+      "title": "Page Path"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "enum": [
+        "bug",
+        "workflow",
+        "feature_add",
+        "feature_remove",
+        "general"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "title": "Subject"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "media_url": {
+      "type": "string",
+      "title": "Media URL"
+    },
+    "media_type": {
+      "type": "string",
+      "title": "Media Type",
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "file"
+      ]
+    },
+    "file_name": {
+      "type": "string",
+      "title": "File Name"
+    },
+    "media_duration_sec": {
+      "type": "number",
+      "title": "Media Duration (seconds)"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Attached Image"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "in_progress",
+        "resolved",
+        "closed"
+      ],
+      "default": "open"
+    },
+    "has_unread_reply": {
+      "type": "boolean",
+      "title": "Has Unread Reply",
+      "default": false
+    },
+    "last_activity_at": {
+      "type": "string",
+      "title": "Last Activity At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "user_email",
+    "message",
+    "category",
+    "portal"
+  ]
+}

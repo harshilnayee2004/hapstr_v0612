@@ -1,0 +1,57 @@
+{
+  "name": "DesignIdea",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "author_id": {
+      "type": "string",
+      "title": "Author User ID"
+    },
+    "author_name": {
+      "type": "string",
+      "title": "Author Name"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "room": {
+      "type": "string",
+      "title": "Room"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Design Image URL"
+    },
+    "type": {
+      "type": "string",
+      "title": "Type",
+      "enum": [
+        "upload",
+        "ai_generated"
+      ],
+      "default": "upload"
+    },
+    "ai_prompt": {
+      "type": "string",
+      "title": "AI Prompt Used"
+    }
+  },
+  "required": [
+    "showcase_id",
+    "title"
+  ],
+  "rls": {
+    "create": true,
+    "read": true,
+    "update": { "created_by_id": "{{user.id}}" },
+    "delete": { "created_by_id": "{{user.id}}" }
+  }
+}

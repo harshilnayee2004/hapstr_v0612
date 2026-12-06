@@ -1,0 +1,31 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "property_address": { "type": "string" },
+    "buyer_name": { "type": "string" },
+    "seller_name": { "type": "string" },
+    "purchase_price": { "type": "number" },
+    "estimated_commission": { "type": "number" },
+    "actual_commission": { "type": "number" },
+    "commission_percent": { "type": "number" },
+    "referral_percent": { "type": "number" },
+    "referral_fee": { "type": "number" },
+    "contract_date": { "type": "string", "format": "date" },
+    "closing_date": { "type": "string", "format": "date" },
+    "status": {
+      "type": "string",
+      "enum": ["lead", "showing", "offer", "under_contract", "closed", "cancelled"],
+      "default": "lead"
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["none", "pending_verification", "verified", "rejected", "disputed"],
+      "default": "none"
+    },
+    "proof_url": { "type": "string" },
+    "notes": { "type": "string" }
+  },
+  "required": ["referral_id"]
+}

@@ -1,0 +1,163 @@
+{
+  "name": "HapstrMoveSession",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "title": "Anonymous Session ID"
+    },
+    "created_at": {
+      "type": "string",
+      "title": "Created At",
+      "format": "date-time"
+    },
+    "location": {
+      "type": "string",
+      "title": "Current Home Location"
+    },
+    "current_home_value": {
+      "type": "number",
+      "title": "Current Home Value"
+    },
+    "mortgage_balance": {
+      "type": "number",
+      "title": "Mortgage Balance"
+    },
+    "current_mortgage_rate": {
+      "type": "number",
+      "title": "Current Mortgage Rate"
+    },
+    "current_monthly_payment": {
+      "type": "number",
+      "title": "Current Monthly Payment"
+    },
+    "target_location": {
+      "type": "string",
+      "title": "Target Location"
+    },
+    "target_price_min": {
+      "type": "number",
+      "title": "Target Price Min"
+    },
+    "target_price_max": {
+      "type": "number",
+      "title": "Target Price Max"
+    },
+    "target_down_payment": {
+      "type": "number",
+      "title": "Target Down Payment"
+    },
+    "target_monthly_payment": {
+      "type": "number",
+      "title": "Target Monthly Payment"
+    },
+    "assumed_new_rate": {
+      "type": "number",
+      "title": "Assumed New Mortgage Rate"
+    },
+    "estimated_new_payment": {
+      "type": "number",
+      "title": "Estimated New Payment"
+    },
+    "move_gap": {
+      "type": "number",
+      "title": "Move Gap"
+    },
+    "selected_strategies": {
+      "type": "array",
+      "title": "Selected Strategies",
+      "items": {
+        "type": "string"
+      }
+    },
+    "move_intent": {
+      "type": "string",
+      "title": "Move Intent",
+      "enum": [
+        "no",
+        "maybe",
+        "yes"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "title": "Name"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "saved_listings": {
+      "type": "array",
+      "title": "Saved Listings",
+      "items": {
+        "type": "string"
+      }
+    },
+    "listing_interactions": {
+      "type": "array",
+      "title": "Listing Interaction History",
+      "items": {
+        "type": "object"
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "title": "Started At",
+      "format": "date-time"
+    },
+    "step1_completed_at": {
+      "type": "string",
+      "title": "Step 1 Completed At",
+      "format": "date-time"
+    },
+    "step2_completed_at": {
+      "type": "string",
+      "title": "Step 2 Completed At",
+      "format": "date-time"
+    },
+    "move_gap_viewed_at": {
+      "type": "string",
+      "title": "Move Gap Viewed At",
+      "format": "date-time"
+    },
+    "strategies_selected_at": {
+      "type": "string",
+      "title": "Strategies Selected At",
+      "format": "date-time"
+    },
+    "homes_viewed_at": {
+      "type": "string",
+      "title": "Homes Viewed At",
+      "format": "date-time"
+    },
+    "home_saved_at": {
+      "type": "string",
+      "title": "Home Saved At",
+      "format": "date-time"
+    },
+    "move_intent_at": {
+      "type": "string",
+      "title": "Move Intent At",
+      "format": "date-time"
+    },
+    "contact_submitted_at": {
+      "type": "string",
+      "title": "Contact Submitted At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "session_id"
+  ],
+  "rls": {
+    "create": false,
+    "read": false,
+    "update": false,
+    "delete": false
+  }
+}

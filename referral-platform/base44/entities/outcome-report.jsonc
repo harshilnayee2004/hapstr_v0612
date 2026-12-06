@@ -1,0 +1,14 @@
+{
+  "name": "OutcomeReport",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "vertical_slug": { "type": "string" },
+    "outcome_type": { "type": "string" },
+    "outcome_value": { "type": "number" },
+    "outcome_date": { "type": "string" },
+    "documentation_url": { "type": "string" },
+    "verification_status": { "type": "string", "enum": ["pending", "verified", "rejected"], "default": "pending" }
+  },
+  "required": ["referral_id", "vertical_slug"]
+}

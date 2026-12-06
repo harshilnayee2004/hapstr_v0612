@@ -1,0 +1,15 @@
+{
+  "name": "SuccessFeeBand",
+  "type": "object",
+  "properties": {
+    "vertical_slug": { "type": "string" },
+    "min_value": { "type": "number" },
+    "max_value": { "type": "number" },
+    "fee_amount": { "type": "number" },
+    "currency": { "type": "string", "default": "USD" },
+    "version": { "type": "number", "default": 1 },
+    "active": { "type": "boolean", "default": true },
+    "market": { "type": "string" }
+  },
+  "required": ["vertical_slug", "fee_amount"]
+}

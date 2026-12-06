@@ -1,0 +1,62 @@
+{
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "The role of the user in the app",
+      "enum": [
+        "admin",
+        "user"
+      ]
+    },
+    "portal": {
+      "type": "string",
+      "title": "Account Portal",
+      "description": "Which persona this account belongs to. Stamped on first entry to a buyer or realtor area; prevents the same Google account from acting as both.",
+      "enum": [
+        "buyer",
+        "realtor"
+      ]
+    },
+    "business_card_url": {
+      "type": "string",
+      "title": "Business Card URL"
+    },
+    "avatar_url": {
+      "type": "string",
+      "title": "Profile Photo URL"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone"
+    },
+    "realtor_license_info": {
+      "type": "string",
+      "title": "License Info"
+    },
+    "company_logo_url": {
+      "type": "string",
+      "title": "Company Logo URL"
+    },
+    "signup_country": {
+      "type": "string",
+      "title": "Signup Country"
+    },
+    "signup_state": {
+      "type": "string",
+      "title": "Signup State / Region"
+    },
+    "signup_traffic_source": {
+      "type": "string",
+      "title": "Signup Traffic Source"
+    },
+    "signup_referrer": {
+      "type": "string",
+      "title": "Signup Referrer URL"
+    }
+  },
+  "required": [
+    "role"
+  ],
+  "name": "User",
+  "type": "object"
+}

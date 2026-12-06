@@ -1,0 +1,14 @@
+{
+  "name": "classicworkspace/onClassicWorkspaceInviteCreate",
+  "entry": "entry.ts",
+  "automations": [
+    {
+      "type": "entity",
+      "name": "stamp_invite_family",
+      "description": "Copy inviter classicworkspace_id onto classic workspace invites.",
+      "is_active": true,
+      "entity_name": "ClassicWorkspaceInvite",
+      "event_types": ["create"]
+    }
+  ]
+}

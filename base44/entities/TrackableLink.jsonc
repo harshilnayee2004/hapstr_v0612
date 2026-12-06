@@ -1,0 +1,41 @@
+{
+  "name": "TrackableLink",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "showcase_token": {
+      "type": "string",
+      "title": "Showcase Share Token"
+    },
+    "slug": {
+      "type": "string",
+      "title": "URL Slug"
+    },
+    "label": {
+      "type": "string",
+      "title": "Label / Identifier"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform / Channel"
+    },
+    "click_count": {
+      "type": "number",
+      "title": "Click Count",
+      "default": 0
+    },
+    "last_clicked_at": {
+      "type": "string",
+      "title": "Last Clicked At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "showcase_id",
+    "slug",
+    "label"
+  ]
+}

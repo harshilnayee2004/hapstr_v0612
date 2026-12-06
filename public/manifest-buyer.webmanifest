@@ -1,0 +1,65 @@
+{
+  "name": "HapSTR",
+  "short_name": "HapSTR",
+  "lang": "en",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "scope": "/",
+  "theme_color": "#F8FAFC",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "productivity",
+    "lifestyle"
+  ],
+  "id": "/my-properties",
+  "start_url": "/my-properties/dashboard?utm_source=pwa&utm_medium=homescreen",
+  "description": "Your home search: saved homes, open houses, comparisons and messages.",
+  "shortcuts": [
+    {
+      "name": "Browse",
+      "url": "/my-properties/collect?utm_source=pwa",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "url": "/my-properties/messages?utm_source=pwa",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

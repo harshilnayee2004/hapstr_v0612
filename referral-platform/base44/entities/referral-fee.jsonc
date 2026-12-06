@@ -1,0 +1,24 @@
+{
+  "name": "ReferralFee",
+  "type": "object",
+  "properties": {
+    "referral_id": { "type": "string" },
+    "transaction_id": { "type": "string" },
+    "referring_agent_id": { "type": "string" },
+    "receiving_agent_id": { "type": "string" },
+    "sale_price": { "type": "number" },
+    "actual_commission": { "type": "number" },
+    "referral_percent": { "type": "number" },
+    "referral_fee": { "type": "number" },
+    "payment_status": {
+      "type": "string",
+      "enum": ["pending", "payable", "paid", "failed", "disputed"],
+      "default": "pending"
+    },
+    "due_date": { "type": "string", "format": "date" },
+    "paid_date": { "type": "string", "format": "date" },
+    "stripe_payment_intent_id": { "type": "string" },
+    "failure_reason": { "type": "string" }
+  },
+  "required": ["referral_id", "referring_agent_id", "receiving_agent_id"]
+}

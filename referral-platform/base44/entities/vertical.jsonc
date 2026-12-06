@@ -1,0 +1,13 @@
+{
+  "name": "Vertical",
+  "type": "object",
+  "properties": {
+    "slug": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "active": { "type": "boolean", "default": true },
+    "terminology_json": { "type": "string", "description": "JSON string of terminology map" },
+    "opportunity_types": { "type": "string", "description": "Comma-separated opportunity types" }
+  },
+  "required": ["slug", "name"]
+}

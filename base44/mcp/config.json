@@ -1,0 +1,28 @@
+{
+  "auth": "oauth",
+  "tools": {
+    "functions": [
+      {
+        "name": "parse_listing_url",
+        "title": "Parse real estate listing URL",
+        "description": "Fetches a Zillow, Realtor.com, Redfin, or MLS listing URL and extracts structured data: price, beds, baths, sqft, address, coordinates, prior sale price/date, listing agent contact info, and scheduled open house events. Use when the user shares a property listing link and wants its details extracted.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The full listing URL to parse (must start with http/https)"
+            }
+          },
+          "required": ["url"]
+        },
+        "handler": "fetchListingMeta",
+        "annotations": {
+          "read_only_hint": true,
+          "destructive_hint": false,
+          "idempotent_hint": false
+        }
+      }
+    ]
+  }
+}

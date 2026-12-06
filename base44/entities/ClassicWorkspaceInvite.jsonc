@@ -1,0 +1,79 @@
+{
+  "name": "ClassicWorkspaceInvite",
+  "type": "object",
+  "properties": {
+    "showcase_id": {
+      "type": "string",
+      "title": "Showcase ID"
+    },
+    "classicworkspace_id": {
+      "type": "string",
+      "title": "Classic Workspace ID",
+      "description": "Root buyer BuyerLead.id; stamped from inviter on create."
+    },
+    "inviter_id": {
+      "type": "string",
+      "title": "Inviter User ID"
+    },
+    "inviter_name": {
+      "type": "string",
+      "title": "Inviter Name"
+    },
+    "invitee_email": {
+      "type": "string",
+      "title": "Invitee Email"
+    },
+    "invitee_name": {
+      "type": "string",
+      "title": "Invitee Name"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role",
+      "enum": [
+        "Spouse",
+        "Mom",
+        "Dad",
+        "Son",
+        "Daughter",
+        "Family Member",
+        "Interior Designer",
+        "Buyer Agent",
+        "Other"
+      ]
+    },
+    "custom_role": {
+      "type": "string",
+      "title": "Custom Role"
+    },
+    "invite_token": {
+      "type": "string",
+      "title": "Invite Token"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "pending",
+        "accepted"
+      ],
+      "default": "pending"
+    },
+    "link_click_count": {
+      "type": "number",
+      "title": "Link Click Count",
+      "description": "Times the invite link was opened before registration.",
+      "default": 0
+    },
+    "last_link_clicked_at": {
+      "type": "string",
+      "title": "Last Link Clicked At",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "showcase_id",
+    "invitee_email",
+    "role"
+  ]
+}

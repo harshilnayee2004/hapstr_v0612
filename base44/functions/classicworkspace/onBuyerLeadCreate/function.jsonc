@@ -1,0 +1,14 @@
+{
+  "name": "classicworkspace/onBuyerLeadCreate",
+  "entry": "entry.ts",
+  "automations": [
+    {
+      "type": "entity",
+      "name": "stamp_buyer_lead_family",
+      "description": "Root buyer lead becomes its own classicworkspace_id on create.",
+      "is_active": true,
+      "entity_name": "BuyerLead",
+      "event_types": ["create"]
+    }
+  ]
+}
