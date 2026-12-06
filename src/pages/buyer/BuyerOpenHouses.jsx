@@ -3,10 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarClock, DoorOpen, Loader2, MapPin, Plus } from 'lucide-react';
 import HapstrLogo from '@/components/brand/HapstrLogo';
 import { useAuth } from '@/lib/AuthContext';
-import { listOpenHouseTours, listPlannedVisits, moveTourBackToCollect } from '@/lib/openHouseBuyer';
+import { buyerDashboardLoginHref, listOpenHouseTours, listPlannedVisits, moveTourBackToCollect } from '@/lib/openHouseBuyer';
 import { openHousePath } from '@/lib/openHouseNavigation';
 import { DEMO_OPEN_HOUSE_PATH, trackOpenHouseCtaClick } from '@/lib/openHouseCtaTracking';
 import FolderMessageButton from '@/components/openhouse/FolderMessageButton';
+import FolderShareTools from '@/components/openhouse/FolderShareTools';
+import FolderSignInPrompt from '@/components/openhouse/FolderSignInPrompt';
 import PlannedVisitCard from '@/components/buyer/PlannedVisitCard';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -20,6 +22,7 @@ export default function BuyerOpenHouses() {
   const [planned, setPlanned] = useState([]);
   const [loading, setLoading] = useState(true);
   const [movingToken, setMovingToken] = useState(null);
+  const [promptTourId, setPromptTourId] = useState(null);
 
   const goStartOpenHouse = () => {
     trackOpenHouseCtaClick('buyer_open_houses');
@@ -201,6 +204,23 @@ export default function BuyerOpenHouses() {
                       : ''}
                   </p>
                   <FolderMessageButton tour={tour} />
+                  {tour.album_access_token ? (
+                    <>
+                      {promptTourId === tour.id && !isAuthenticated ? (
+                        <FolderSignInPrompt
+                          href={buyerDashboardLoginHref({ redirectOpenHouseToken: tour.open_house_token })}
+                          onDismiss={() => setPromptTourId(null)}
+                        />
+                      ) : null}
+                      <FolderShareTools
+                        albumToken={tour.album_access_token}
+                        title={tour.title}
+                        isAuthenticated={isAuthenticated}
+                        onNeedSignIn={() => setPromptTourId(tour.id)}
+                        tone="card"
+                      />
+                    </>
+                  ) : null}
                   <div className="mt-auto flex gap-2">
                     {path ? (
                       <Link

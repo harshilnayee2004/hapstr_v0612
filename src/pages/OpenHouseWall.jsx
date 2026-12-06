@@ -1039,6 +1039,7 @@ export default function OpenHouseWall() {
         album={album}
         buyerName={buyerName}
         dashboardHref={dashboardHref}
+        isAuthenticated={isAuthenticated}
         onReopen={handleReopenTour} />);
 
 

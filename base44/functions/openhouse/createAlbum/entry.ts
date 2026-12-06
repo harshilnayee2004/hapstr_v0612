@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { hashClaimToken, isValidClaimToken } from './guestClaim.ts';
 import { recordQrVisitor } from './recordQrVisitor.ts';
+import { MAX_CLAIM_ROWS, planClaim } from './claimOwnership.js';
 
 function mintAccessToken(): string {
   return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
@@ -31,6 +32,36 @@ export default async function(req) {
     }
 
     const svc = base44.asServiceRole;
+
+    // Explicit, idempotent "claim" step after sign-in: link this guest token's folders and
+    // their photos/notes to the signed-in account. Only fills an empty owner_user_id.
+    if (body.claim === true) {
+      if (!user?.id) return Response.json({ error: 'Authentication required' }, { status: 401 });
+      if (!isValidClaimToken(claimToken)) return Response.json({ error: 'Valid claim_token is required' }, { status: 400 });
+      const claimHash = await hashClaimToken(claimToken);
+      const [albums, ownedPhotos, contributedPhotos] = await Promise.all([
+        svc.entities.OpenHouseAlbum.filter({ owner_claim: claimHash }, '-created_date', MAX_CLAIM_ROWS),
+        svc.entities.OpenHousePhoto.filter({ owner_claim: claimHash }, '-created_date', MAX_CLAIM_ROWS),
+        svc.entities.OpenHousePhoto.filter({ contributor_claim: claimHash }, '-created_date', MAX_CLAIM_ROWS),
+      ]);
+      const plan = planClaim({
+        albums: albums || [], photos: [...(ownedPhotos || []), ...(contributedPhotos || [])],
+        ownerClaim: claimHash, userId: user.id,
+      });
+      let albumsLinked = 0;
+      let photosLinked = 0;
+      for (const { id, patch } of plan.albumUpdates) {
+        try { await svc.entities.OpenHouseAlbum.update(id, patch); albumsLinked += 1; } catch { /* best-effort */ }
+      }
+      for (const { id, patch } of plan.photoUpdates) {
+        try { await svc.entities.OpenHousePhoto.update(id, patch); photosLinked += 1; } catch { /* best-effort */ }
+      }
+      return Response.json({
+        ok: true, albums_linked: albumsLinked, photos_linked: photosLinked,
+        albums_pending: plan.albumUpdates.length - albumsLinked, photos_pending: plan.photoUpdates.length - photosLinked,
+      });
+    }
+
     if (body.list_only === true) {
       const owners = [];
       if (user?.id) owners.push({ owner_user_id: user.id });

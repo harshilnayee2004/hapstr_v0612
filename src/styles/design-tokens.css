@@ -71,13 +71,17 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+/* Daisy fix (new-menu-1206): fill-mode `backwards`, not `both`. A filled (forwards)
+   opacity/transform animation keeps a stacking context alive forever, which trapped
+   the header "+ New" menu (z-30) under the cards painted after it. End state = natural
+   state, so nothing changes visually. */
 .ds-enter {
-  animation: ds-enter var(--ds-d-240) var(--ds-ease-out) both;
+  animation: ds-enter var(--ds-d-240) var(--ds-ease-out) backwards;
   animation-delay: calc(var(--ds-i, 0) * var(--ds-stagger, 40ms));
 }
 
 @keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
-.ds-fade { animation: ds-fade 160ms var(--ds-ease-std) both; }
+.ds-fade { animation: ds-fade 160ms var(--ds-ease-std) backwards; }
 
 /* Card hover lift */
 .ds-lift {
@@ -116,7 +120,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-enter { animation: ds-fade 120ms linear both; animation-delay: 0ms; }
+  .ds-enter { animation: ds-fade 120ms linear backwards; animation-delay: 0ms; }
   .ds-lift, .ds-lift:hover { transform: none; transition: box-shadow 120ms linear; }
   .ds-skel { animation: none; }
   .ds-drift { animation: none; }

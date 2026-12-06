@@ -356,7 +356,10 @@ export default function BuyerMessages() {
   );
 
   return (
-    <div className="flex h-full min-h-0 max-w-full overflow-hidden bg-[#F7F3EE]">
+    // Daisy fix: h-full never resolved inside WorkspaceMain's min-h-full scroll wrapper, so the inbox
+    // stopped halfway down the screen. Pin it to the scroll area instead (minus the phone tab bar),
+    // flush with the 64px + 1px-border tab bar. The list and the thread each scroll on their own; the composer stays at the bottom.
+    <div className="absolute inset-x-0 top-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] flex min-h-0 max-w-full overflow-hidden bg-[#F7F3EE] lg:bottom-0">
       {listPane}
       {threadPane}
     </div>

@@ -378,6 +378,7 @@ export default function Listings() {
           buyers={allBuyerLeads.filter((l) => l.showcase_id === analyticsTarget.id)}
           onClose={() => setAnalyticsTarget(null)}
           onSelectBuyer={setSelectedBuyer}
+          onShare={(sc) => { setAnalyticsTarget(null); setShareTarget(sc); }}
         />
       )}
       {selectedBuyer && (

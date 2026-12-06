@@ -99,8 +99,13 @@
   }
 
   /* Realtor + buyer portals — Apple-like light shell: clear, calm, premium */
+  /* Daisy fix (new-menu-1206): shadcn Popover/Dropdown/Select/Tooltip portal to <body>,
+     outside the shell, so they fell back to the dark :root palette. Give portaled popper
+     content the same light tokens while a realtor/buyer shell is on screen. */
   .realtor-shell,
-  .buyer-shell {
+  .buyer-shell,
+  body:has(.realtor-shell) [data-radix-popper-content-wrapper],
+  body:has(.buyer-shell) [data-radix-popper-content-wrapper] {
     color-scheme: light;
     --background: 210 40% 98%; /* #F8FAFC — Daisy --bg */
     --foreground: 240 6% 10%;

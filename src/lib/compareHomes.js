@@ -108,33 +108,74 @@ function aiMatchScore(lead, showcase) {
   return Math.min(95, base);
 }
 
-export function buildComparisonRows(homeA, homeB) {
-  const { showcase: sa, lead: la } = homeA || {};
-  const { showcase: sb, lead: lb } = homeB || {};
+function toNumber(value) {
+  if (value == null || value === '') return null;
+  const n = Number(String(value).replace(/[^\d.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
-  const row = (label, valueA, valueB, { highlightDiff = true } = {}) => ({
-    label,
-    valueA: valueA ?? '—',
-    valueB: valueB ?? '—',
-    differs: highlightDiff && valueA != null && valueB != null && String(valueA) !== String(valueB),
-  });
+function lotSqft(showcase) {
+  if (showcase?.lot_sqft) return toNumber(showcase.lot_sqft);
+  const raw = String(showcase?.lot_size || '');
+  const n = toNumber(raw);
+  if (!n) return null;
+  return /acre/i.test(raw) ? Math.round(n * 43560) : n;
+}
 
-  const monthlyA = formatMonthlyPayment(resolveMonthlyPayment(sa));
-  const monthlyB = formatMonthlyPayment(resolveMonthlyPayment(sb));
+/**
+ * One comparison row per detail, for any number of homes (2 or 3).
+ * Keeps the old valueA / valueB fields and adds:
+ *   values   - display value per home ('—' when missing)
+ *   bestIndexes - which homes win the row (lowest price/HOA/payment, highest everything else)
+ *   allMissing  - every home shows '—'
+ *   allSame     - every home has the same value
+ */
+export function buildComparisonRows(...homes) {
+  const list = homes.filter((h) => h !== undefined);
+  const sc = list.map((h) => h?.showcase);
+  const ld = list.map((h) => h?.lead);
+
+  const row = (label, raw, { highlightDiff = true, better = null, nums = null } = {}) => {
+    const values = raw.map((v) => v ?? '—');
+    const present = raw.filter((v) => v != null);
+    const differs = highlightDiff && present.length === raw.length && new Set(raw.map(String)).size > 1;
+    let bestIndexes = [];
+    if (better && nums) {
+      const valid = nums.filter((n) => n != null);
+      if (valid.length >= 2 && new Set(valid).size > 1) {
+        const target = better === 'low' ? Math.min(...valid) : Math.max(...valid);
+        bestIndexes = nums.map((n, i) => (n === target ? i : -1)).filter((i) => i >= 0);
+      }
+    }
+    return {
+      label,
+      values,
+      valueA: values[0],
+      valueB: values[1],
+      differs,
+      bestIndexes,
+      allMissing: present.length === 0,
+      allSame: present.length === raw.length && raw.length > 1 && new Set(raw.map(String)).size === 1,
+    };
+  };
+
+  const monthly = sc.map((s) => formatMonthlyPayment(resolveMonthlyPayment(s)));
+  const walk = ld.map(estimateWalkScore);
+  const school = ld.map(estimateSchoolRating);
 
   return [
-    row('Price', sa?.price, sb?.price),
-    row('Monthly payment', monthlyA, monthlyB),
-    row('Bedrooms', sa?.beds, sb?.beds),
-    row('Bathrooms', sa?.baths, sb?.baths),
-    row('Lot size', formatLotSize(sa), formatLotSize(sb)),
-    row('Year built', sa?.year_built, sb?.year_built),
-    row('HOA', formatHoaFee(sa?.hoa_fee), formatHoaFee(sb?.hoa_fee)),
-    row('Walk Score', estimateWalkScore(la), estimateWalkScore(lb)),
-    row('School rating', estimateSchoolRating(la), estimateSchoolRating(lb)),
-    row('Commute', summarizeCommute(la), summarizeCommute(lb)),
-    row('Neighborhood highlights', neighborhoodHighlights(sa, la), neighborhoodHighlights(sb, lb), { highlightDiff: false }),
-    row('AI Match Score', aiMatchScore(la, sa), aiMatchScore(lb, sb)),
+    row('Price', sc.map((s) => s?.price), { better: 'low', nums: sc.map((s) => parseListingPrice(s?.price)) }),
+    row('Monthly payment', monthly, { better: 'low', nums: monthly.map((m) => parseListingPrice(m)) }),
+    row('Bedrooms', sc.map((s) => s?.beds), { better: 'high', nums: sc.map((s) => toNumber(s?.beds)) }),
+    row('Bathrooms', sc.map((s) => s?.baths), { better: 'high', nums: sc.map((s) => toNumber(s?.baths)) }),
+    row('Lot size', sc.map(formatLotSize), { better: 'high', nums: sc.map(lotSqft) }),
+    row('Year built', sc.map((s) => s?.year_built), { better: 'high', nums: sc.map((s) => toNumber(s?.year_built)) }),
+    row('HOA', sc.map((s) => formatHoaFee(s?.hoa_fee)), { better: 'low', nums: sc.map((s) => (s?.hoa_fee == null || s?.hoa_fee === '' ? null : (parseListingPrice(s.hoa_fee) ?? 0.01))) }),
+    row('Walk Score', walk, { better: 'high', nums: walk }),
+    row('School rating', school, { better: 'high', nums: school.map(toNumber) }),
+    row('Commute', ld.map(summarizeCommute)),
+    row('Neighborhood highlights', sc.map((s, i) => neighborhoodHighlights(s, ld[i])), { highlightDiff: false }),
+    row('AI Match Score', sc.map((s, i) => aiMatchScore(ld[i], s)), { better: 'high', nums: sc.map((s, i) => aiMatchScore(ld[i], s)) }),
   ];
 }
 
@@ -291,7 +332,7 @@ function suggestedActions(homeA, homeB, readiness) {
   return [...actions].slice(0, 5);
 }
 
-export function buildCompareInsights({ homeA, homeB, commentsA = [], commentsB = [], user }) {
+export function buildCompareInsights({ homeA, homeB, homeC = null, commentsA = [], commentsB = [], commentsC = [], user }) {
   if (!homeA?.showcase || !homeB?.showcase) {
     return null;
   }
@@ -323,6 +364,15 @@ export function buildCompareInsights({ homeA, homeB, commentsA = [], commentsB =
       pros: buildPros(homeB, homeA, commentsB, user),
       tradeoffs: buildTradeoffs(homeB, homeA, commentsB),
     },
+    // Home C (optional): pros / trade-offs are measured against Home A. Readiness stays A + B.
+    homeC: homeC?.showcase
+      ? {
+        label: 'Home C',
+        title: homeC.showcase.title,
+        pros: buildPros(homeC, homeA, commentsC, user),
+        tradeoffs: buildTradeoffs(homeC, homeA, commentsC),
+      }
+      : null,
     readiness: {
       percent: readiness,
       questions,

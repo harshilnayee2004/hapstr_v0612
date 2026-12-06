@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Home } from 'lucide-react';
 import TourLinkPhoneForm from '@/components/openhouse/TourLinkPhoneForm';
+import FolderSignInPrompt from '@/components/openhouse/FolderSignInPrompt';
+import FolderShareTools from '@/components/openhouse/FolderShareTools';
 
 /**
  * Shown after a buyer clicks "Done with this home", and on every revisit while
@@ -15,9 +18,11 @@ export default function OpenHouseTourComplete({
   album,
   buyerName = '',
   dashboardHref,
+  isAuthenticated = false,
   onReopen
 }) {
   const title = openHouse?.title || showcase?.title || 'this home';
+  const [promptOpen, setPromptOpen] = useState(true);
   return (
     <div className="min-h-screen bg-[#F6F1EA] text-[#1A1A2E] flex flex-col">
       <div className="max-w-2xl w-full mx-auto px-5 pt-20 pb-10 flex-1 flex flex-col items-center text-center">
@@ -30,6 +35,20 @@ export default function OpenHouseTourComplete({
         <p className="text-sm text-[#6F6A63] mt-3 max-w-md hidden">
           Your photos, videos, and notes are saved in this home's album. Reopen it to add more anytime.
         </p>
+
+        {album?.access_token ? (
+          <div className="mt-6 w-full max-w-sm space-y-3">
+            {!isAuthenticated && promptOpen ? (
+              <FolderSignInPrompt href={dashboardHref} onDismiss={() => setPromptOpen(false)} />
+            ) : null}
+            <FolderShareTools
+              albumToken={album.access_token}
+              title={album.title || title}
+              isAuthenticated={isAuthenticated}
+              onNeedSignIn={() => setPromptOpen(true)}
+            />
+          </div>
+        ) : null}
 
         <div className="mt-8 w-full max-w-sm">
           <Link

@@ -1,5 +1,5 @@
 import { base44 } from '@/api/base44Client';
-import { ensureGuestClaim, getGuestClaimId } from '@/lib/guestClaim';
+import { ensureGuestClaim, getGuestClaimId, getGuestClaimToken } from '@/lib/guestClaim';
 import {
   loadCollectedListings,
   saveCollectedListings,
@@ -76,11 +76,43 @@ function upsertTourItems(user, nextItem) {
   saveCollectedListings(user, [nextItem, ...without].slice(0, 100));
 }
 
+const folderClaimRuns = new Map();
+
+/**
+ * Link this browser's guest folders (and their photos/notes) to the signed-in account.
+ * The backend only fills an empty owner_user_id, so it is safe to repeat; we still run
+ * it once per user + guest token per tab session and never block or throw.
+ */
+export function claimGuestFoldersForUser(authUser) {
+  const userId = authUser?.id;
+  const claimToken = getGuestClaimToken();
+  if (!userId || !claimToken) return Promise.resolve(null);
+  const key = `hapstr-folder-claim:${userId}:${claimToken}`;
+  try {
+    if (sessionStorage.getItem(key) === '1') return Promise.resolve(null);
+  } catch {
+    // ignore storage errors; the in-memory map below still prevents repeats
+  }
+  if (folderClaimRuns.has(key)) return folderClaimRuns.get(key);
+  const run = base44.functions.invoke('openhouse/createAlbum', { claim: true, claim_token: claimToken })
+    .then((res) => {
+      const data = res?.data || res;
+      if (!data || data.error || data.ok !== true) return null;
+      try { sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
+      return data;
+    })
+    .catch(() => null)
+    .finally(() => { folderClaimRuns.delete(key); });
+  folderClaimRuns.set(key, run);
+  return run;
+}
+
 /**
  * After login, pull guest open-house tours into the signed-in buyer shortlist.
  */
 export async function mergeGuestOpenHouseToursIntoUser(authUser) {
   if (!authUser?.id && !authUser?.email) return;
+  await claimGuestFoldersForUser(authUser);
   ensureGuestClaim();
   const claimId = await getGuestClaimId();
   if (!claimId) return;

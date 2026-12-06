@@ -27,6 +27,7 @@ import {
 // Pages
 import FamilyWorkspace from './pages/FamilyWorkspace';
 import OpenHouseWall from './pages/OpenHouseWall';
+import SharedFolderView from './pages/SharedFolderView';
 import SharedTourItem from '@/pages/SharedTourItem';
 import TourFolderChat from '@/pages/TourFolderChat';
 import ItemInviteLoginRedirect from '@/components/openhouse/ItemInviteLoginRedirect';
@@ -132,6 +133,7 @@ const AuthenticatedApp = () => {
       <Route path="/workspace/:token" element={<FamilyWorkspace />} />
       <Route path="/open-house/:token" element={<OpenHouseWall />} />
       <Route path="/open-house/:token/album/:albumToken" element={<OpenHouseAlbumRedirect />} />
+      <Route path="/shared-folder/:albumToken" element={<SharedFolderView />} />
       <Route path="/buyer-open-house" element={<FreeStart />} />
       <Route path="/hapstr-privacy-policy.html" element={<PrivacyPolicy />} />
       <Route path="/buyer-open-house/floor-plan" element={<FloorPlanWizard />} />

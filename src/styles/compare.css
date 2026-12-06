@@ -1,0 +1,64 @@
+/* Buyer Compare page (Daisy, 6 Dec 2026) — additive, scoped to .cmp.
+ * Manrope · 8px grid · type 12/14/16/20/28/40 · cream #FAF7F2 / ink #1A1A2E / border #E4DCD2.
+ * Muted text #5B5666 (6.3:1 on #FAF7F2, 6.9:1 on white). Best-value text #1F5A3D on #EEF5EF (7.1:1). */
+.cmp {
+  --cmp-bg: #FAF7F2;
+  --cmp-ink: #1A1A2E;
+  --cmp-muted: #5B5666;
+  --cmp-line: #E4DCD2;
+  --cmp-tint: #F3EDE4;
+  --cmp-good: #1F5A3D;
+  --cmp-good-tint: #EEF5EF;
+  --cmp-warn: #8A4B08;
+  min-height: 100%;
+  background: var(--cmp-bg);
+  color: var(--cmp-ink);
+  font-family: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+.cmp .num { font-variant-numeric: tabular-nums; }
+
+/* Calm enter: fade + 8px rise, 240ms, 60ms stagger. `backwards` so nothing stays filled. */
+@keyframes cmp-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cmp-enter { animation: cmp-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Scroll reveal for the sections below the fold (where supported; static elsewhere). */
+@supports (animation-timeline: view()) {
+  .cmp-reveal {
+    animation: cmp-enter linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
+}
+
+/* Home cards: calm hover lift. */
+.cmp-card { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms; }
+@media (hover: hover) {
+  .cmp-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26, 26, 46, 0.08); border-color: #CFC3B4; }
+}
+
+/* Table grid: N home columns (+ a label column from 768px). */
+.cmp-grid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  .cmp-grid { grid-template-columns: minmax(144px, 0.8fr) repeat(var(--n, 3), minmax(0, 1fr)); }
+}
+/* Sticky column header: solid cream, bottom border, sits above rows. */
+.cmp-thead { position: sticky; top: 0; z-index: 10; background: #FFFFFF; border-bottom: 1px solid var(--cmp-line); box-shadow: 0 1px 0 rgba(26, 26, 46, 0.02); }
+.cmp-row { transition: background-color 150ms ease-out; }
+@media (hover: hover) { .cmp-row:hover { background: #FCFAF6; } }
+
+/* Horizontal swipe row for the home cards on phones. */
+.cmp-swipe { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.cmp-swipe::-webkit-scrollbar { display: none; }
+
+.cmp-bar { transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.cmp :focus-visible { outline: 2px solid var(--cmp-ink); outline-offset: 2px; border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-enter, .cmp-reveal { animation: none !important; }
+  .cmp-card, .cmp-row, .cmp-bar { transition: none !important; }
+  .cmp-card:hover { transform: none !important; }
+  .cmp .animate-pulse { animation: none !important; }
+}

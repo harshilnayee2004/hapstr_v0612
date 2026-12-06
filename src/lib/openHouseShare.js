@@ -39,3 +39,29 @@ export async function shareLink(url, { title, text } = {}) {
     toast({ title: 'Share this link', description: url });
   }
 }
+/** Copy text to the clipboard with a calm confirmation. Returns true on success. */
+export async function copyText(text, { title = 'Copied', description } = {}) {
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast({ title, description });
+    return true;
+  } catch {
+    toast({ title: 'Copy this text', description: text.slice(0, 200) });
+    return false;
+  }
+}
+
+/** Native share of plain text with clipboard fallback. */
+export async function shareText(text, { title } = {}) {
+  if (!text) return;
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: title || 'Open house notes', text });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyText(text, { title: 'Notes copied', description: 'Paste them anywhere to share.' });
+}

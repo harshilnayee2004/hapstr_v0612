@@ -210,36 +210,65 @@ function QuickActions({ onShare }) {
   );
 }
 
+const NEW_ITEMS = [
+  { to: '/app/listings?upload=1', label: 'Add listing', icon: Plus },
+  { to: '/app/open-houses', label: 'Start open house', icon: Camera },
+  { to: '/app/listings', label: 'Share link', icon: Share2, share: 'link' },
+];
+const MENU_ITEM = 'flex h-10 items-center gap-2.5 rounded-[8px] px-3 text-[14px] font-medium text-ds-text-1 outline-none transition-colors duration-150 hover:bg-[#F1F5F9] focus-visible:bg-[#F1F5F9] focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-[#1A1A2E] focus-visible:!outline-offset-[-2px]';
+
+/** Daisy fix (new-menu-1206): solid floating surface + WAI-ARIA menu-button pattern
+ *  (arrow keys, Home/End, Escape returns focus, Tab/outside click closes). */
 function NewMenu({ onShare }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+  const close = (focusButton = false) => { setOpen(false); if (focusButton) btnRef.current?.focus(); };
+  const items = () => [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])];
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    items()[0]?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } };
     const onDoc = (e) => !ref.current?.contains(e.target) && setOpen(false);
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onDoc);
-    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDoc); };
+    document.addEventListener('touchstart', onDoc);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('mousedown', onDoc); document.removeEventListener('touchstart', onDoc); };
   }, [open]);
+  const onMenuKey = (e) => {
+    const list = items(); const i = list.indexOf(document.activeElement);
+    const go = (n) => { e.preventDefault(); list[(n + list.length) % list.length]?.focus(); };
+    if (e.key === 'ArrowDown') go(i + 1);
+    else if (e.key === 'ArrowUp') go(i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(list.length - 1);
+    else if (e.key === 'Tab') setOpen(false);
+  };
+  const onButtonKey = (e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); } };
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={buttonClass('primary', { size: 'sm' })}>
-        <Plus className="h-4 w-4" strokeWidth={2} /> New
+      <button ref={btnRef} type="button" id="new-menu-button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? 'new-menu' : undefined} onClick={() => setOpen((v) => !v)} onKeyDown={onButtonKey} className={buttonClass('primary', { size: 'sm' })}>
+        <Plus className="h-4 w-4" strokeWidth={2} aria-hidden /> New
       </button>
       {open ? (
-        <div className="ds-fade absolute right-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-[12px] border border-ds-border bg-white p-1 shadow-ds-2">
-          {[
-            { to: '/app/listings?upload=1', label: 'Add listing', icon: Plus },
-            { to: '/app/open-houses', label: 'Start open house', icon: Camera },
-            { to: '/app/listings', label: 'Share link', icon: Share2 },
-          ].map(({ to, label, icon: Icon }) => (
-            label === 'Share link' && onShare ? (
-              <button key={label} type="button" onClick={() => { setOpen(false); onShare('link'); }} className="flex h-10 w-full items-center gap-2.5 rounded-[8px] px-3 text-left text-[14px] text-ds-text-1 hover:bg-ds-surface-2">
-                <Icon className="h-4 w-4 text-ds-text-2" strokeWidth={1.75} /> {label}
+        <div
+          ref={menuRef}
+          id="new-menu"
+          role="menu"
+          aria-labelledby="new-menu-button"
+          data-new-menu=""
+          onKeyDown={onMenuKey}
+          className="ds-fade absolute right-0 top-full z-50 mt-2 min-w-[200px] w-max rounded-[12px] border border-[#E4DCD2] bg-[#FFFFFF] p-1 shadow-[0_12px_32px_rgba(26,26,46,0.12)]"
+        >
+          {NEW_ITEMS.map(({ to, label, icon: Icon, share }) => (
+            share && onShare ? (
+              <button key={label} type="button" role="menuitem" tabIndex={-1} onClick={() => { close(); onShare(share); }} className={`${MENU_ITEM} w-full text-left`}>
+                <Icon className="h-4 w-4 shrink-0 text-ds-text-2" strokeWidth={1.75} aria-hidden /> {label}
               </button>
             ) : (
-              <Link key={label} to={to} onClick={() => setOpen(false)} className="flex h-10 items-center gap-2.5 rounded-[8px] px-3 text-[14px] text-ds-text-1 hover:bg-ds-surface-2">
-                <Icon className="h-4 w-4 text-ds-text-2" strokeWidth={1.75} /> {label}
+              <Link key={label} to={to} role="menuitem" tabIndex={-1} onClick={() => close()} className={MENU_ITEM}>
+                <Icon className="h-4 w-4 shrink-0 text-ds-text-2" strokeWidth={1.75} aria-hidden /> {label}
               </Link>
             )
           ))}
@@ -384,7 +413,7 @@ export default function RealtorHomeView({
   return (
     <div className="ds mx-auto min-h-full w-full max-w-[1168px] px-4 pb-8 pt-5 md:px-6 md:pb-12 md:pt-10">
       {/* Header */}
-      <header className="ds-enter flex flex-col gap-3 md:h-[72px] md:flex-row md:items-start md:justify-between">
+      <header className="ds-enter relative z-20 flex flex-col gap-3 md:h-[72px] md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <h1 className="text-[24px] font-semibold leading-8 tracking-[-0.02em] text-ds-text-1 md:text-[28px] md:leading-9">{greeting}</h1>
           <p className="num mt-1 text-[14px] leading-5 text-ds-text-2">{dateLine}</p>
