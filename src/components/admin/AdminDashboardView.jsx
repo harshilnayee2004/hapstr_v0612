@@ -171,7 +171,11 @@ function ActivityCard({ items, loaded, wide = false, className = '' }) {
         <h2 className="text-[14px] font-semibold text-ds-text-1">Recent activity</h2>
       </div>
       {items.length ? (
-        <ul className={wide ? 'grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6 px-0' : 'min-h-0 flex-1 divide-y divide-ds-divider overflow-y-auto'}>
+        <ul
+          className={wide ? 'grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6 px-0' : 'min-h-0 flex-1 divide-y divide-ds-divider overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0F172A]'}
+          // A scrollable list must be reachable by keyboard (WCAG 2.1.1).
+          {...(wide ? {} : { tabIndex: 0, 'aria-label': 'Recent activity list' })}
+        >
           {items.slice(0, 8).map((a) => (
             <li key={a.id} className={`flex min-h-[40px] items-center justify-between gap-3 px-4 py-2 transition-colors hover:bg-[#F8FAFC] ${wide ? 'border-b border-ds-divider' : ''}`}>
               <p className="min-w-0 truncate text-[14px] leading-5 text-ds-text-1" title={a.text}>{a.text}</p>

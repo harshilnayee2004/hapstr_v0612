@@ -16,7 +16,7 @@ export default function ListingSetupProgress({ step, light = false }) {
       aria-label="Listing setup progress"
       className={`${light ? 'workspace-light ' : ''}shrink-0 border-b border-black/[0.06] bg-[#F5F5F7] px-4 py-1.5 text-slate-900 sm:px-5 sm:py-3`}
     >
-      <p aria-live="polite" className="mb-1.5 text-[11px] font-medium text-slate-500 sm:mb-2.5 sm:text-[12px]">
+      <p aria-live="polite" className="mb-1.5 text-[11px] font-medium text-slate-600 sm:mb-2.5 sm:text-[12px]">
         <span className="font-semibold text-slate-700">Step {step} of {total}</span>
         {` · ${current.label}`}
         {current.detail === 'Optional' ? ' (optional)' : ''}
@@ -44,19 +44,19 @@ export default function ListingSetupProgress({ step, light = false }) {
                 className={`relative z-[1] flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors sm:h-7 sm:w-7 sm:text-[12px] ${
                   done || active
                     ? 'bg-slate-900 text-white'
-                    : 'border border-black/[0.08] bg-white text-slate-400'
+                    : 'border border-black/[0.08] bg-white text-slate-600'
                 }`}
               >
                 {done ? <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} /> : n}
               </span>
               <span
                 className={`mt-1 text-[11px] leading-tight sm:mt-1.5 sm:text-[12px] ${
-                  active ? 'font-bold text-slate-900' : 'font-medium text-slate-500'
+                  active ? 'font-bold text-slate-900' : 'font-medium text-slate-600'
                 }`}
               >
                 {item.label}
               </span>
-              <span className="mt-0.5 hidden text-[10px] text-slate-400 sm:block">
+              <span className="mt-0.5 hidden text-[10px] text-slate-600 sm:block">
                 {item.detail}
               </span>
             </li>

@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { ensureGuestClaim, getGuestClaimId, getGuestClaimToken } from '@/lib/guestClaim';
+import { isClaimDue, recordClaimFailure, recordClaimSuccess } from '@/lib/guestClaimStatus';
 import {
   loadCollectedListings,
   saveCollectedListings,
@@ -83,7 +84,7 @@ const folderClaimRuns = new Map();
  * The backend only fills an empty owner_user_id, so it is safe to repeat; we still run
  * it once per user + guest token per tab session and never block or throw.
  */
-export function claimGuestFoldersForUser(authUser) {
+export function claimGuestFoldersForUser(authUser, { force = false } = {}) {
   const userId = authUser?.id;
   const claimToken = getGuestClaimToken();
   if (!userId || !claimToken) return Promise.resolve(null);
@@ -93,15 +94,30 @@ export function claimGuestFoldersForUser(authUser) {
   } catch {
     // ignore storage errors; the in-memory map below still prevents repeats
   }
+  // A failed attempt (for example HTTP 400 while the backend change is not deployed) waits before trying again.
+  // The folders stay on this device and are never removed by a failed claim.
+  try {
+    if (!force && !isClaimDue(localStorage, 'folders')) return Promise.resolve(null);
+  } catch {
+    // ignore
+  }
   if (folderClaimRuns.has(key)) return folderClaimRuns.get(key);
+  const remember = (fn) => { try { fn(localStorage); } catch { /* ignore */ } };
   const run = base44.functions.invoke('openhouse/createAlbum', { claim: true, claim_token: claimToken })
     .then((res) => {
       const data = res?.data || res;
-      if (!data || data.error || data.ok !== true) return null;
+      if (!data || data.error || data.ok !== true) {
+        remember((st) => recordClaimFailure(st, 'folders', { status: null }));
+        return null;
+      }
       try { sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
+      remember((st) => recordClaimSuccess(st, 'folders'));
       return data;
     })
-    .catch(() => null)
+    .catch((err) => {
+      remember((st) => recordClaimFailure(st, 'folders', err));
+      return null;
+    })
     .finally(() => { folderClaimRuns.delete(key); });
   folderClaimRuns.set(key, run);
   return run;
@@ -110,9 +126,9 @@ export function claimGuestFoldersForUser(authUser) {
 /**
  * After login, pull guest open-house tours into the signed-in buyer shortlist.
  */
-export async function mergeGuestOpenHouseToursIntoUser(authUser) {
+export async function mergeGuestOpenHouseToursIntoUser(authUser, { force = false } = {}) {
   if (!authUser?.id && !authUser?.email) return;
-  await claimGuestFoldersForUser(authUser);
+  await claimGuestFoldersForUser(authUser, { force });
   ensureGuestClaim();
   const claimId = await getGuestClaimId();
   if (!claimId) return;

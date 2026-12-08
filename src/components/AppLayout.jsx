@@ -11,6 +11,7 @@ import WorkspaceMain from "@/components/workspace-shell/WorkspaceMain";
 import WorkspaceTabBar from "@/components/workspace-shell/WorkspaceTabBar";
 import WorkspaceMoreSheet from "@/components/workspace-shell/WorkspaceMoreSheet";
 import { WorkspaceTopBar, WorkspaceBackRow } from "@/components/workspace-shell/WorkspaceTopBar";
+import GuestClaimNotice from "@/components/GuestClaimNotice";
 import { usePwaManifest } from "@/lib/pwa";
 import { preloadWhenIdle } from "@/routes/lazyPages";
 import { REALTOR_TABS } from "@/lib/workspaceRoutes";
@@ -51,6 +52,7 @@ export default function AppLayout() {
       <div className="hs-column flex min-w-0 flex-1 flex-col overflow-hidden">
         <WorkspaceTopBar workspace="realtor" onOpenMore={() => setMoreOpen(true)} />
         <WorkspaceBackRow />
+        <GuestClaimNotice />
         <WorkspaceMain className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0" />
       </div>
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Palette, Upload, Wand2, Loader2, Plus, X, Sparkles, Home } from 'lucide-react';
+import { Palette, Upload, Wand2, Loader2, Plus, Sparkles, Home } from 'lucide-react';
 import { ROOM_OPTIONS } from '@/lib/roomLabels';
 
 const ROOMS = ROOM_OPTIONS.filter((r) => r.attachment !== 'general').map((r) => r.label);

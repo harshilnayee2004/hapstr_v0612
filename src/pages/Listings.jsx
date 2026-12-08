@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Search, History, Plus, ArrowRight } from 'lucide-react';
+import { Search, History, Plus, ArrowRight, X } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import HapstrLogo from '@/components/brand/HapstrLogo';
 import UploadPropertyModal from '../components/showcase/UploadPropertyModal';
@@ -25,6 +25,7 @@ import { loginHrefForBuyerLeads, hasUploadQuery } from '@/lib/realtorUploadNav';
 import { ensureActiveOpenHouse } from '@/lib/openHouseApi';
 import { recordListingUrl } from '@/lib/listingHistory';
 import { listingDisplayTitle } from '@/lib/listingDetails';
+import { LISTING_FILTERS, LISTING_SORTS, filterAndSortListings } from '@/lib/realtorListingFilters';
 
 export default function Listings() {
   const location = useLocation();
@@ -33,6 +34,8 @@ export default function Listings() {
   const { isDemo } = useWorkspaceMode();
   const { isAuthenticated, isGuest, refreshGuestClaim } = useAuth();
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+  const [listFilter, setListFilter] = useState('all');
   const [showUpload, setShowUpload] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [shareTarget, setShareTarget] = useState(null);
@@ -242,11 +245,12 @@ export default function Listings() {
     });
   };
 
-  const filtered = liveShowcases.filter((s) =>
-    !search
-    || s.title?.toLowerCase().includes(search.toLowerCase())
-    || s.address?.toLowerCase().includes(search.toLowerCase()),
+  const filtered = useMemo(
+    () => filterAndSortListings(liveShowcases, { query: search, filter: listFilter, sort: sortBy, openHouseByShowcase }),
+    [liveShowcases, search, listFilter, sortBy, openHouseByShowcase],
   );
+  const narrowed = Boolean(search.trim()) || listFilter !== 'all';
+  const resetView = () => { setSearch(''); setListFilter('all'); };
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6 md:px-8 md:py-7">
@@ -301,15 +305,24 @@ export default function Listings() {
       ) : null}
 
       {!needsFirstListing && !loadFailed ? (
-      <div className="flex items-center gap-3">
-        <div className="relative min-w-0 flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+      <div className="space-y-3" data-testid="listing-toolbar">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="hk-field flex-1 sm:max-w-sm">
+          <Search className="hk-field-icon" aria-hidden="true" />
           <input
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search properties..."
-            className="w-full pl-9 pr-3 py-2 text-sm bg-card border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            onKeyDown={(e) => { if (e.key === 'Escape' && search) { e.preventDefault(); setSearch(''); } }}
+            aria-label="Search homes"
+            placeholder="Search homes"
+            className={`hk-input ${search ? 'hk-has-clear' : ''}`}
           />
+          {search ? (
+            <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="hk-clear">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
         <button
           type="button"
@@ -317,11 +330,48 @@ export default function Listings() {
           disabled={savingHistory}
           title="Record every listing link in your Listing link history"
           aria-label="Save all listing links to history"
-          className="tap44 flex min-h-[44px] items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-xl text-sm font-medium hover:bg-secondary/80 transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="hk-btn shrink-0 px-4 sm:ml-auto"
         >
-          <History className="w-4 h-4" />
+          <History className="h-4 w-4" aria-hidden="true" />
           {savingHistory ? 'Saving…' : (<><span className="hidden sm:inline">Save all links to history</span><span className="sm:hidden">Save links</span></>)}
         </button>
+      </div>
+      {liveShowcases.length > 1 ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3" data-testid="listing-view-controls">
+          <div role="group" aria-label="Filter homes" className="hk-chips hk-chips-fade -mx-4 min-w-0 px-4 sm:mx-0 sm:flex-1 sm:px-0">
+            {LISTING_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={listFilter === f.id}
+                onClick={() => setListFilter(f.id)}
+                className="hk-chip"
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <label className="flex shrink-0 items-center gap-2 self-end text-[12px] font-semibold text-[#5B5666] sm:self-auto">
+            <span className="sr-only sm:not-sr-only">Sort</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort homes"
+              className="hk-select max-w-[148px]"
+            >
+              {LISTING_SORTS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+        </div>
+      ) : null}
+      {narrowed && !isLoading ? (
+        <p role="status" className="flex min-h-8 items-center gap-2 text-[12px] text-[#5B5666]" data-testid="listing-count">
+          <span className="num">Showing {filtered.length} of {liveShowcases.length} homes</span>
+          {filtered.length > 0 ? (
+            <button type="button" onClick={resetView} className="hk-link min-h-8 text-[12px]">Clear</button>
+          ) : null}
+        </p>
+      ) : null}
       </div>
       ) : null}
 
@@ -332,17 +382,21 @@ export default function Listings() {
           ))}
         </div>
       ) : (needsFirstListing || loadFailed) ? null : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[28px] border border-dashed border-black/[0.1] bg-white py-20 text-center">
-          <p className="text-[15px] font-semibold text-slate-900">No homes match that search</p>
-          <p className="mt-1 text-[13px] text-slate-500">Try another name or address.</p>
-          <button
-            type="button"
-            onClick={handleUploadClick}
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-900 px-5 text-[14px] font-bold text-white hover:bg-black"
-          >
-            <Plus className="h-4 w-4" />
-            Add a home
-          </button>
+        <div className="hk-empty py-16">
+          <span className="hk-empty-icon" aria-hidden="true">{narrowed ? <Search className="h-4 w-4" /> : <Plus className="h-4 w-4" />}</span>
+          <p className="hk-empty-title">{narrowed ? 'No homes match that view' : 'No homes yet'}</p>
+          <p className="hk-empty-body">{narrowed ? 'Try another name or address, or clear the filter.' : 'Add a home to get started.'}</p>
+          <div className="hk-empty-actions">
+            {/* Daisy polish: a no-match view offers the way back only. "Add a home" already sits in the header. */}
+            {narrowed ? (
+              <button type="button" onClick={resetView} className="hk-btn">Clear search and filter</button>
+            ) : (
+              <button type="button" onClick={handleUploadClick} className="hk-btn hk-btn-primary">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Add a home
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-3">

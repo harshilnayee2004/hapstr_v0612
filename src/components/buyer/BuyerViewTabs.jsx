@@ -71,7 +71,7 @@ export default function BuyerViewTabs({ value, onChange }) {
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-left transition-colors ${
               active
                 ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-800'
+                : 'text-slate-600 hover:text-slate-800'
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.25 : 1.75} />
@@ -81,7 +81,7 @@ export default function BuyerViewTabs({ value, onChange }) {
               </span>
               <span
                 className={`mt-1 hidden truncate text-[11px] leading-none sm:block ${
-                  active ? 'text-slate-500' : 'text-slate-400'
+                  active ? 'text-slate-600' : 'text-slate-600'
                 }`}
               >
                 {tab.description}

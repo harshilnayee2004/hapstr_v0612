@@ -102,3 +102,52 @@ export function preloadWhenIdle(paths) {
   const t = window.setTimeout(run, 2000);
   return () => window.clearTimeout(t);
 }
+
+// Admin (platform staff only): kept out of the main bundle so realtors and buyers never download it.
+export const AdminDashboardPage = lazyPage(() => import('@/features/admin/pages/AdminDashboardPage'));
+export const AdminUsersPage = lazyPage(() => import('@/features/admin/pages/AdminUsersPage'));
+export const AdminUserProfilePage = lazyPage(() => import('@/features/admin/pages/AdminUserProfilePage'));
+export const AdminCompaniesPage = lazyPage(() => import('@/features/admin/pages/AdminCompaniesPage'));
+export const AdminListingsPage = lazyPage(() => import('@/features/admin/pages/AdminListingsPage'));
+export const AdminFoldersPage = lazyPage(() => import('@/features/admin/pages/AdminFoldersPage'));
+export const AdminListingHistoryPage = lazyPage(() => import('@/features/admin/pages/AdminListingHistoryPage'));
+export const AdminWorkspacesPage = lazyPage(() => import('@/features/admin/pages/AdminWorkspacesPage'));
+export const AdminAnalyticsPage = lazyPage(() => import('@/features/admin/pages/AdminAnalyticsPage'));
+export const AdminProductIntelligencePage = lazyPage(() => import('@/features/admin/pages/AdminProductIntelligencePage'));
+export const AdminBillingPage = lazyPage(() => import('@/features/admin/pages/AdminBillingPage'));
+export const AdminIntegrationsPage = lazyPage(() => import('@/features/admin/pages/AdminIntegrationsPage'));
+export const AdminSupportPage = lazyPage(() => import('@/features/admin/pages/AdminSupportPage'));
+export const AdminFeatureFlagsPage = lazyPage(() => import('@/features/admin/pages/AdminFeatureFlagsPage'));
+export const AdminSystemHealthPage = lazyPage(() => import('@/features/admin/pages/AdminSystemHealthPage'));
+export const AdminSettingsPage = lazyPage(() => import('@/features/admin/pages/AdminSettingsPage'));
+export const AdminInternalAccountsPage = lazyPage(() => import('@/features/admin/pages/AdminInternalAccountsPage'));
+export const AdminNotFoundPage = lazyPage(() => import('@/features/admin/pages/AdminNotFoundPage'));
+export const AdminFeedback = lazyPage(() => import('@/pages/admin/AdminFeedback'));
+export const HapstrMoveAnalytics = lazyPage(() => import('@/pages/admin/HapstrMoveAnalytics'));
+
+// Admin: same warm-up as the workspaces. The page the admin opened starts downloading as soon as the app boots
+// (in parallel with the sign-in check), and sidebar links warm on hover / focus.
+Object.assign(PRELOADERS, {
+  '/admin': AdminDashboardPage,
+  '/admin/users': AdminUsersPage,
+  '/admin/companies': AdminCompaniesPage,
+  '/admin/listings': AdminListingsPage,
+  '/admin/folders': AdminFoldersPage,
+  '/admin/listing-history': AdminListingHistoryPage,
+  '/admin/workspaces': AdminWorkspacesPage,
+  '/admin/analytics': AdminAnalyticsPage,
+  '/admin/product-intelligence': AdminProductIntelligencePage,
+  '/admin/billing': AdminBillingPage,
+  '/admin/integrations': AdminIntegrationsPage,
+  '/admin/feedback': AdminFeedback,
+  '/admin/support': AdminSupportPage,
+  '/admin/feature-flags': AdminFeatureFlagsPage,
+  '/admin/system-health': AdminSystemHealthPage,
+  '/admin/settings': AdminSettingsPage,
+  '/admin/settings/internal': AdminInternalAccountsPage,
+  '/admin/hapstr-move': HapstrMoveAnalytics,
+});
+
+if (typeof window !== 'undefined' && /^\/admin(\/|$)/.test(window.location.pathname)) {
+  preloadPath(window.location.pathname.replace(/\/+$/, '') || '/admin');
+}

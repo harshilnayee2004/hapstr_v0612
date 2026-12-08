@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Funnel, FunnelChart, LabelList, ResponsiveContainer, Tooltip } from 'recharts';
 import { Loader2, Users, Link as LinkIcon, Box, Share2, UserPlus, UsersRound, StickyNote } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 

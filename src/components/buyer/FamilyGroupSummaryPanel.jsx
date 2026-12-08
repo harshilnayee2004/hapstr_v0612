@@ -10,7 +10,6 @@ import { buildMemberSummaries, buildFamilyGroupSummaryBullets } from '@/lib/fami
 import { buildDecisionJourney } from '@/lib/buyerDecisionJourney';
 import { getDemoCommentsForShowcase } from '@/data/demoBuyerIntelligence';
 import { listClassicWorkspaceComments, resolveLeadClassicWorkspaceId } from '@/lib/classicWorkspaceApi';
-import { buyerViewUrl } from '@/lib/buyerViewNavigation';
 import { useWorkspaceShowcases } from '@/hooks/useWorkspaceData';
 
 export default function FamilyGroupSummaryPanel({

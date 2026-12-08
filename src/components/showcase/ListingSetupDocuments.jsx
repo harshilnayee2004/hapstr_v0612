@@ -1,4 +1,4 @@
-import { Loader2, ImagePlus, X } from 'lucide-react';
+import { Loader2, ImagePlus, X, AlertTriangle, RotateCw } from 'lucide-react';
 
 export default function ListingSetupDocuments({
   businessCardPreview,
@@ -7,6 +7,10 @@ export default function ListingSetupDocuments({
   onFlyers,
   onRemoveFlyer,
   parsingUpload,
+  cardState = 'idle',
+  cardError = '',
+  onRetryCard,
+  onRemoveCard,
 }) {
   return (
     <section className="space-y-5">
@@ -20,16 +24,40 @@ export default function ListingSetupDocuments({
       </div>
 
       {parsingUpload && (
-        <p role="status" className="flex items-center gap-2 text-[13px] font-medium text-rose-600">
-          <Loader2 className="h-4 w-4 animate-spin" />
+        <p role="status" className="flex items-center gap-2 text-[14px] font-medium text-[#5B5666]">
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
           Reading your image…
         </p>
       )}
 
+      {cardState === 'upload_failed' ? (
+        <div role="alert" data-testid="card-upload-error" className="hk-alert">
+          <AlertTriangle aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="hk-alert-title">Your card was not uploaded</p>
+            <p className="hk-alert-body">{cardError || 'Please try again.'}</p>
+          </div>
+          <div className="hk-alert-actions">
+            <button type="button" onClick={onRetryCard} className="hk-btn hk-btn-primary">
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              Try again
+            </button>
+            <button type="button" onClick={onRemoveCard} className="hk-btn">
+              Remove card
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {cardState === 'read_failed' ? (
+        <p role="status" data-testid="card-read-notice" className="rounded-2xl border border-amber-100 bg-amber-50 px-3.5 py-3 text-[13px] leading-snug text-amber-900">
+          Your card is saved, but we could not read the details from it. You can type them in on the next step.
+        </p>
+      ) : null}
+
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[14px] font-semibold text-slate-900">Business card</p>
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Required
           </span>
         </div>
@@ -55,7 +83,7 @@ export default function ListingSetupDocuments({
                 <ImagePlus className="h-5 w-5" strokeWidth={2} />
               </span>
               <span className="text-[15px] font-semibold text-slate-900">Upload card photo</span>
-              <span className="text-[12px] text-slate-400">Tap here · phone photo is fine</span>
+              <span className="text-[12px] text-slate-500">Tap here · phone photo is fine</span>
             </>
           )}
           <input
@@ -76,7 +104,7 @@ export default function ListingSetupDocuments({
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-[14px] font-semibold text-slate-900">Open house flyers</p>
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Optional
           </span>
         </div>
@@ -112,7 +140,7 @@ export default function ListingSetupDocuments({
         >
           <ImagePlus className="h-5 w-5" />
           <span className="text-[14px] font-semibold text-slate-700">Add flyer photos</span>
-          <span className="text-[12px] text-slate-400">You can skip this</span>
+          <span className="text-[12px] text-slate-500">You can skip this</span>
           <input
             aria-label="Upload open house flyers"
             type="file"

@@ -8,6 +8,7 @@ import PhotoGalleryEditor from '@/components/showcase/PhotoGalleryEditor';
 import ListingSetupField from '@/components/showcase/ListingSetupField';
 import { resolveListingAddressSelection } from '@/lib/addressSearch';
 import { displayablePhotoUrl } from '@/lib/propertyPhotos';
+import { listingFieldHints } from '@/lib/listingFormHints';
 
 export default function ListingSetupPropertyFields({ form, set: setFormField, thumbnailPreview, coverPhotoError, handleCoverPhotoError, handleThumbnailChange, validAgentPhoto, parsedPhotos, addManualPhotos, removePhoto, updatePhotoRoom, updatePhotoCustomLabel, setPhotoAsCover, photoImportNotice, onAddressResolved, propertyRecordsEnabled = true }) {
   // Property records autofill: track which fields came from a record until the realtor edits them.
@@ -56,6 +57,8 @@ export default function ListingSetupPropertyFields({ form, set: setFormField, th
     applyResolvedAddress(resolved);
   };
   const previewSrc = displayablePhotoUrl(thumbnailPreview) || thumbnailPreview;
+  // Gentle, non-blocking hints (never stop a publish).
+  const hints = listingFieldHints(form);
   return <section className="space-y-3">
     <h3 className="font-heading font-bold text-foreground">Property information</h3>
     <p className="text-xs text-muted-foreground">Property title and address are required.</p>
@@ -84,17 +87,17 @@ export default function ListingSetupPropertyFields({ form, set: setFormField, th
       <ListingSetupField form={form} onChange={set} label="City" name="city" autofilled={isAutofilled('city')} placeholder="San Francisco" half />
       <ListingSetupField form={form} onChange={set} label="State" name="state" autofilled={isAutofilled('state')} placeholder="CA" half />
     </div>
-    <ListingSetupField form={form} onChange={set} label="ZIP" name="zip" autofilled={isAutofilled('zip')} placeholder="94116" />
+    <ListingSetupField form={form} onChange={set} label="ZIP" name="zip" hint={hints.zip} autofilled={isAutofilled('zip')} placeholder="94116" />
     <label className="block text-xs font-medium text-muted-foreground">Description{isAutofilled('description') ? <span className="ml-1.5 font-normal text-primary">· Autofilled</span> : null}<textarea value={form.description} onChange={e => set('description', e.target.value)} placeholder="Describe the property…" rows={5} className="mt-1 w-full resize-none rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground" /></label>
-    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Asking Price" name="price" autofilled={isAutofilled('price')} placeholder="$1,250,000" half /><ListingSetupField form={form} onChange={set} label="Beds" name="beds" autofilled={isAutofilled('beds')} type="number" placeholder="3" half /></div>
-    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Baths" name="baths" autofilled={isAutofilled('baths')} type="number" placeholder="2" half /><ListingSetupField form={form} onChange={set} label="Sq Ft" name="sqft" autofilled={isAutofilled('sqft')} type="number" placeholder="1800" half /></div>
-    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Property Type" name="property_type" autofilled={isAutofilled('property_type')} placeholder="Condo" half /><ListingSetupField form={form} onChange={set} label="Year Built" name="year_built" autofilled={isAutofilled('year_built')} type="number" placeholder="2016" half /></div>
+    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Asking Price" name="price" hint={hints.price} autofilled={isAutofilled('price')} placeholder="$1,250,000" half /><ListingSetupField form={form} onChange={set} label="Beds" name="beds" hint={hints.beds} autofilled={isAutofilled('beds')} type="number" placeholder="3" half /></div>
+    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Baths" name="baths" hint={hints.baths} autofilled={isAutofilled('baths')} type="number" placeholder="2" half /><ListingSetupField form={form} onChange={set} label="Sq Ft" name="sqft" hint={hints.sqft} autofilled={isAutofilled('sqft')} type="number" placeholder="1800" half /></div>
+    <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Property Type" name="property_type" autofilled={isAutofilled('property_type')} placeholder="Condo" half /><ListingSetupField form={form} onChange={set} label="Year Built" name="year_built" hint={hints.year_built} autofilled={isAutofilled('year_built')} type="number" placeholder="2016" half /></div>
     <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="HOA Fee" name="hoa_fee" autofilled={isAutofilled('hoa_fee')} placeholder="$889/mo" half /><ListingSetupField form={form} onChange={set} label="Est. Monthly Payment" name="estimated_monthly_payment" placeholder="Est. $3,449/mo" half /></div>
     <div className="space-y-2.5 rounded-xl border border-border bg-secondary/30 p-3">
       <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><User className="h-4 w-4" />Listing agent</p>
       {validAgentPhoto && <div className="flex items-center gap-2"><img src={form.realtor_photo_url} alt="Agent" className="h-12 w-12 rounded-full object-cover" /><span className="text-xs text-muted-foreground">{form.realtor_name || 'Agent photo'}</span></div>}
-      <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Agent Name" name="realtor_name" placeholder="Jane Smith" half /><ListingSetupField form={form} onChange={set} label="Contact Number" name="realtor_phone" placeholder="(415) 555-0182" half /></div>
-      <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Email" name="realtor_email" placeholder="jane@brokerage.com" half /><ListingSetupField form={form} onChange={set} label="License Info" name="realtor_license_info" placeholder="DRE #01234567" half /></div>
+      <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Agent Name" name="realtor_name" placeholder="Jane Smith" half /><ListingSetupField form={form} onChange={set} label="Contact Number" name="realtor_phone" hint={hints.realtor_phone} placeholder="(415) 555-0182" half /></div>
+      <div className="flex gap-3"><ListingSetupField form={form} onChange={set} label="Email" name="realtor_email" hint={hints.realtor_email} placeholder="jane@brokerage.com" half /><ListingSetupField form={form} onChange={set} label="License Info" name="realtor_license_info" placeholder="DRE #01234567" half /></div>
       <ListingSetupField form={form} onChange={set} label="Photo URL" name="realtor_photo_url" placeholder="https://…/agent.jpg" />
     </div>
     <PhotoGalleryEditor photos={parsedPhotos} coverUrl={thumbnailPreview} onAddPhotos={addManualPhotos} onRemove={removePhoto} onRoomChange={updatePhotoRoom} onCustomLabelChange={updatePhotoCustomLabel} onSetCover={setPhotoAsCover} />

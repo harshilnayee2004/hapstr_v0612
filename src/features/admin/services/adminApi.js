@@ -19,6 +19,7 @@ import {
   fetchLiveAdminRecent,
   fetchLiveAdminTickets,
   fetchLiveAdminUsers,
+  fetchLiveAdminUsersStrict,
   fetchLiveAdminVisitors,
   fetchLiveAdminWorkspacesOrEmpty,
   fetchLiveFolderStats,
@@ -40,8 +41,8 @@ export const adminApi = {
   getActivities: fetchLiveAdminActivities,
   // Anonymous SiteTraffic visitors stay off the Users table unless explicitly requested.
   listUsers: async ({ includeVisitors = false } = {}) => {
-    if (!includeVisitors) return fetchLiveAdminUsers();
-    const [registered, visitors] = await Promise.all([fetchLiveAdminUsers(), fetchLiveAdminVisitors()]);
+    if (!includeVisitors) return fetchLiveAdminUsersStrict();
+    const [registered, visitors] = await Promise.all([fetchLiveAdminUsersStrict(), fetchLiveAdminVisitors()]);
     return [...registered, ...visitors];
   },
   getUser: async (id) => {
@@ -55,7 +56,8 @@ export const adminApi = {
     return null;
   },
   listCompanies: fetchLiveAdminCompaniesOrEmpty,
-  listListings: fetchLiveAdminListings,
+  // Strict: a failed Showcase fetch must read as an error with Retry, not as "No listings".
+  listListings: () => fetchLiveAdminListings({ strict: true }),
   listWorkspaces: fetchLiveAdminWorkspacesOrEmpty,
   getAnalytics: fetchLiveAdminAnalytics,
   getPosthogGeo: (days = 30) => fetchLivePosthogGeo({ days }),

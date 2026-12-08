@@ -92,3 +92,19 @@ export function isAnonymousVisitorRow(user) {
   if (String(user.id || '').startsWith('live-visitor-')) return true;
   return false;
 }
+
+/**
+ * Reading form of a geo account ID for screens: "UnknownNANA422" → "Unknown location · 422",
+ * "USNANA176" → "US · 176". The raw ID stays the real identifier (search, copy, internal rules);
+ * this is display only. IDs that do not follow the scheme come back unchanged.
+ */
+export function describeAccountId(id) {
+  const raw = String(id ?? '').trim();
+  const m = raw.match(/^(.*?)(\d{3})$/);
+  if (!m || !m[1]) return raw;
+  // Drop trailing "no state / no city" markers (always upper-case NA).
+  let base = m[1];
+  while (/NA$/.test(base) && base.length > 2) base = base.slice(0, -2);
+  if (!base || base === 'NA') base = 'Unknown';
+  return `${base === 'Unknown' ? 'Unknown location' : base} · ${m[2]}`;
+}

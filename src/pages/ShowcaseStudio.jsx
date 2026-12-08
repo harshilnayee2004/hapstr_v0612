@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -10,7 +10,6 @@ import SmartModelViewer from '../components/showcase/SmartModelViewer';
 import PropertySidebar from '../components/showcase/PropertySidebar';
 import UploadPropertyModal from '../components/showcase/UploadPropertyModal';
 import ShareModal from '../components/showcase/ShareModal';
-import ListingBuyerIntel from '../components/showcase/ListingBuyerIntel';
 import PositionAdjustmentPanel from '../components/showcase/PositionAdjustmentPanel';
 import GizmoOverlay from '../components/showcase/GizmoOverlay';
 import BingControls from '../components/showcase/BingControls';

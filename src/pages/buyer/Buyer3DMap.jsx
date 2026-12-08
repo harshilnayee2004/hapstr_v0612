@@ -6,6 +6,7 @@ import BuyerPropertyMapView from '@/components/buyer/BuyerPropertyMapView';
 import ExternalTourFrame from '@/components/buyer/ExternalTourFrame';
 import { useBuyerSharedProperties } from '@/hooks/useBuyerSharedProperties';
 import { buyerViewPath } from '@/lib/buyerViewNavigation';
+import { MAP_3D_CONFIGURED } from '@/lib/map3dConfig';
 
 // Short labels keep the segmented control on one line; `full` is read by screen readers and shown as a tooltip.
 const LISTING_TABS = [
@@ -185,7 +186,8 @@ export default function Buyer3DMap() {
     || null;
 
   const focusedProperty = filteredProperties.find((p) => p.id === focusedId) || null;
-  const isPropertyView = Boolean(focusedProperty?.showcase);
+  // Without a map key the single-home 3D scene cannot load, so stay on the pin map; "Open full workspace" still works.
+  const isPropertyView = MAP_3D_CONFIGURED && Boolean(focusedProperty?.showcase);
 
   useEffect(() => {
     setSelectedId(null);
@@ -232,7 +234,7 @@ export default function Buyer3DMap() {
             <div className="min-w-0">
               <h1 className="font-display text-[20px] font-bold leading-6 text-[#1A1A2E]">3D map</h1>
               <p className="hidden truncate text-[12px] leading-4 text-[#5E5A68] sm:block">
-                {isPropertyView ? 'Exploring one home in 3D' : 'Pick a home to fly to it'}
+                {isPropertyView ? 'Exploring one home in 3D' : MAP_3D_CONFIGURED ? 'Pick a home to fly to it' : 'Pick a home to see where it is'}
               </p>
             </div>
           </div>

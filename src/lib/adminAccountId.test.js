@@ -103,3 +103,26 @@ test('listUsers default keeps visitors and signups separate', async () => {
   assert.equal(defaultList.length, 1);
   assert.equal(withVisitors.length, 2);
 });
+
+import { describeAccountId } from './adminAccountId.js';
+
+test('describeAccountId: unknown geo reads as words, never as NaN-like text', () => {
+  const id = buildGeoAccountId({ country: '', state: '', city: '', serial: 422 });
+  assert.equal(id, 'UnknownNANA422');
+  assert.equal(describeAccountId(id), 'Unknown location · 422');
+  assert.equal(describeAccountId('UnknownNANA422').includes('NA'), false);
+});
+
+test('describeAccountId: keeps known places, drops the empty state/city markers', () => {
+  assert.equal(describeAccountId('USNANA176'), 'US · 176');
+  assert.equal(describeAccountId('USCASF042'), 'USCASF · 042');
+  assert.equal(describeAccountId('UnitedStatesCaliforniaSanDiego042'), 'UnitedStatesCaliforniaSanDiego · 042');
+  assert.equal(describeAccountId('USCANA007'), 'USCA · 007');
+});
+
+test('describeAccountId: leaves anything off-scheme alone', () => {
+  assert.equal(describeAccountId('qa-user-1'), 'qa-user-1');
+  assert.equal(describeAccountId(''), '');
+  assert.equal(describeAccountId(null), '');
+  assert.equal(describeAccountId('422'), '422');
+});

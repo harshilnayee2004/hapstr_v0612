@@ -22,6 +22,10 @@ import {
   Listings, ListingHistory, OpenHouses, OpenHouseActivity, Messages,
   MyProperties, BuyerMessages, Buyer3DMap, BuyerBusinessCards, CompareHomes, CollectListings,
   Affordability, GenerateOffer, BuyerOpenHouses, BuyerCalendar, SharedByRealtor,
+  AdminDashboardPage, AdminUsersPage, AdminUserProfilePage, AdminCompaniesPage, AdminListingsPage, AdminFoldersPage,
+  AdminListingHistoryPage, AdminWorkspacesPage, AdminAnalyticsPage, AdminProductIntelligencePage, AdminBillingPage,
+  AdminIntegrationsPage, AdminSupportPage, AdminFeatureFlagsPage, AdminSystemHealthPage, AdminSettingsPage,
+  AdminInternalAccountsPage, AdminNotFoundPage, AdminFeedback, HapstrMoveAnalytics,
 } from './routes/lazyPages';
 
 // Pages
@@ -45,27 +49,8 @@ import SellerCalculator from './pages/SellerCalculator';
 import BuyerLayout from './components/buyer/BuyerLayout';
 import GlobalFeedbackButton from './components/feedback/GlobalFeedbackButton';
 import AdminRoute from './components/AdminRoute';
-import AdminFeedback from './pages/admin/AdminFeedback';
 import AdminAcceptInvitePage from './pages/admin/AdminAcceptInvitePage';
 import AdminLayout from './features/admin/components/AdminLayout';
-import AdminDashboardPage from './features/admin/pages/AdminDashboardPage';
-import AdminUsersPage from './features/admin/pages/AdminUsersPage';
-import AdminUserProfilePage from './features/admin/pages/AdminUserProfilePage';
-import AdminCompaniesPage from './features/admin/pages/AdminCompaniesPage';
-import AdminListingsPage from './features/admin/pages/AdminListingsPage';
-import AdminFoldersPage from './features/admin/pages/AdminFoldersPage';
-import AdminListingHistoryPage from './features/admin/pages/AdminListingHistoryPage';
-import AdminWorkspacesPage from './features/admin/pages/AdminWorkspacesPage';
-import AdminAnalyticsPage from './features/admin/pages/AdminAnalyticsPage';
-import AdminProductIntelligencePage from './features/admin/pages/AdminProductIntelligencePage';
-import AdminBillingPage from './features/admin/pages/AdminBillingPage';
-import AdminIntegrationsPage from './features/admin/pages/AdminIntegrationsPage';
-import AdminSupportPage from './features/admin/pages/AdminSupportPage';
-import AdminFeatureFlagsPage from './features/admin/pages/AdminFeatureFlagsPage';
-import AdminSystemHealthPage from './features/admin/pages/AdminSystemHealthPage';
-import AdminSettingsPage from './features/admin/pages/AdminSettingsPage';
-import AdminInternalAccountsPage from './features/admin/pages/AdminInternalAccountsPage';
-import HapstrMoveAnalytics from './pages/admin/HapstrMoveAnalytics';
 
 
 
@@ -250,6 +235,7 @@ const AuthenticatedApp = () => {
             <Route path="/admin/settings" element={<AdminSettingsPage />} />
             <Route path="/admin/settings/internal" element={<AdminInternalAccountsPage />} />
             <Route path="/admin/hapstr-move" element={<HapstrMoveAnalytics />} />
+            <Route path="/admin/*" element={<AdminNotFoundPage />} />
           </Route>
         </Route>
       </Route>

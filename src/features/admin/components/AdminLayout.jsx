@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -27,8 +27,20 @@ import { adminDocumentTitle, DEFAULT_DOCUMENT_TITLE } from '@/features/admin/adm
 import { useAdminFeedbackUnread } from '@/features/admin/hooks/useAdminFeedbackUnread';
 import { feedbackBadgeLabel, hasUnreadNotifications } from '@/lib/adminFeedbackBadge';
 import { toast } from '@/components/ui/use-toast';
+import { preloadPath } from '@/routes/lazyPages';
 
 const FEEDBACK_NAV_PATH = '/admin/feedback';
+
+/** Shown for a moment while a page's code loads; the sidebar and header stay put. */
+function AdminPageFallback() {
+  return (
+    <div className="space-y-4" role="status" aria-label="Loading page">
+      <div className="ds-skel h-8 w-48" />
+      <div className="ds-skel h-4 w-80 max-w-full" />
+      <div className="ds-skel mt-6 h-40 w-full" />
+    </div>
+  );
+}
 
 /** Same destinations as before — grouped so the sidebar is easier to scan. */
 const NAV_SECTIONS = [
@@ -124,6 +136,8 @@ function NavItems({ onNavigate, feedbackUnreadCount = null }) {
                 to={to}
                 end={end}
                 onClick={onNavigate}
+                onPointerEnter={() => preloadPath(to)}
+                onFocus={() => preloadPath(to)}
                 className={({ isActive }) =>
                   `adm-press flex h-10 items-center gap-3 px-3 rounded-[8px] text-[14px] font-medium ${
                     isActive
@@ -314,7 +328,7 @@ export default function AdminLayout() {
                       onClick={() => {
                         setQuickOpen(false);
                         navigate(item.path);
-                        toast({ title: item.label });
+                        // navigation only: the page title is the confirmation
                       }}
                     >
                       {item.label}
@@ -353,7 +367,9 @@ export default function AdminLayout() {
 
         <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 md:p-6 xl:p-8 flex flex-col">
           <div key={pathname} className="adm-page flex-1 min-h-0 flex flex-col w-full max-w-[1360px] mx-auto">
-            <Outlet />
+            <Suspense fallback={<AdminPageFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

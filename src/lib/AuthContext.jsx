@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { removeAccessToken } from '@base44/sdk';
 import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
@@ -7,8 +7,10 @@ import { identifyUser, resetUser } from '@/lib/analytics';
 import { recordLoginTraffic, recordRegistrationComplete } from '@/lib/trafficTracking';
 import {
   claimGuestAssets,
+  finalizeGuestClaimIfDone,
   hasGuestClaimToken,
 } from '@/lib/guestClaim';
+import { clearClaimStatus, getClaimStatus } from '@/lib/guestClaimStatus';
 import { mergeGuestOpenHouseToursIntoUser } from '@/lib/openHouseBuyer';
 import {
   clearStoredAccessTokens,
@@ -20,6 +22,14 @@ import {
 } from '@/lib/authSession';
 
 const AuthContext = createContext();
+
+function safeLocalStorage() {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
 
 /** Cap bootstrap network waits so a hung API never leaves users on an infinite spinner. */
 const BOOTSTRAP_TIMEOUT_MS = 12_000;
@@ -68,24 +78,56 @@ export const AuthProvider = ({ children }) => {
     setGuestClaimPresent(hasGuestClaimToken());
   }, []);
 
-  const runClaimIfNeeded = useCallback(async () => {
-    if (!hasGuestClaimToken()) return;
+  const [guestClaimPending, setGuestClaimPending] = useState(() => hasGuestClaimToken() && getClaimStatus(safeLocalStorage()).pending);
+  const claimRetryTimer = useRef(null);
+  // Session read started alongside the public-settings read (see checkAppState).
+  const earlyMeRef = useRef(null);
+  const runClaimRef = useRef(null);
+
+  const syncClaimStatus = useCallback(() => {
+    if (!hasGuestClaimToken()) clearClaimStatus(safeLocalStorage());
+    const status = getClaimStatus(safeLocalStorage());
+    setGuestClaimPending(status.pending);
+    // Try again on our own while the tab stays open; the delay grows after each failure.
+    if (claimRetryTimer.current) clearTimeout(claimRetryTimer.current);
+    claimRetryTimer.current = null;
+    if (status.pending && hasGuestClaimToken()) {
+      claimRetryTimer.current = setTimeout(() => runClaimRef.current?.(), Math.max(status.retryInMs ?? 0, 30_000) + 500);
+    }
+    return status;
+  }, []);
+
+  const runClaimIfNeeded = useCallback(async ({ force = false } = {}) => {
+    if (!hasGuestClaimToken()) {
+      syncClaimStatus();
+      return;
+    }
     try {
-      // Open-house tours live in localStorage — merge before claim clears the guest token.
+      // Open-house tours live in localStorage; merge before claim clears the guest token.
+      // A failure here only means "try again later": the folders stay on this device.
       try {
         const me = await base44.auth.me();
-        if (me) await mergeGuestOpenHouseToursIntoUser(me);
+        if (me) await mergeGuestOpenHouseToursIntoUser(me, { force });
       } catch {
         // ignore; tours remain under guest key until next list/record
       }
-      const result = await claimGuestAssets();
+      const result = await claimGuestAssets({ force });
+      finalizeGuestClaimIfDone();
       refreshGuestClaim();
+      syncClaimStatus();
       return result;
     } catch (err) {
-      console.error('Guest claim transfer failed:', err);
+      // Never lose the guest folders or break the page over a failed transfer.
+      console.warn('Guest claim transfer will be retried later:', err?.message || err);
+      syncClaimStatus();
       return null;
     }
-  }, [refreshGuestClaim]);
+  }, [refreshGuestClaim, syncClaimStatus]);
+  runClaimRef.current = runClaimIfNeeded;
+
+  useEffect(() => () => {
+    if (claimRetryTimer.current) clearTimeout(claimRetryTimer.current);
+  }, []);
 
   useEffect(() => {
     checkAppState();
@@ -95,6 +137,16 @@ export const AuthProvider = ({ children }) => {
     try {
       setIsLoadingPublicSettings(true);
       setAuthError(null);
+
+      // Public settings and the session read do not depend on each other, so start the
+      // session read now instead of after the settings answer: one round trip fewer
+      // before any signed-in page can load its data. The result is consumed once by
+      // checkUserAuth; a failure is handled there exactly as before.
+      if (!hasExplicitLogout() && hasStoredAccessToken()) {
+        const early = withTimeout(base44.auth.me(), BOOTSTRAP_TIMEOUT_MS, 'auth.me');
+        early.catch(() => {});
+        earlyMeRef.current = early;
+      }
 
       // Do not attach the user JWT here. A stale token was causing 403 auth_required
       // on this public endpoint and locking the whole app (including `/`).
@@ -182,11 +234,13 @@ export const AuthProvider = ({ children }) => {
         refreshGuestClaim();
         return;
       }
-      const currentUser = await withTimeout(
+      const early = earlyMeRef.current;
+      earlyMeRef.current = null;
+      const currentUser = await (early || withTimeout(
         base44.auth.me(),
         BOOTSTRAP_TIMEOUT_MS,
         'auth.me'
-      );
+      ));
       setUser(currentUser);
       identifyUser(currentUser);
       try {
@@ -297,6 +351,8 @@ export const AuthProvider = ({ children }) => {
       checkAppState,
       refreshGuestClaim,
       claimGuestListings: runClaimIfNeeded,
+      guestClaimPending,
+      retryGuestClaim: () => runClaimIfNeeded({ force: true }),
     }}>
       {children}
     </AuthContext.Provider>

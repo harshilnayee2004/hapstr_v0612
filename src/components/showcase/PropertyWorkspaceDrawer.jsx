@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import {
   MapPin, Square, Users, UserPlus, Home, ChevronDown,
-  ChevronUp, MessageSquare, Send, Reply, Loader2, X, Check, Calendar, Hammer, Pencil, CreditCard,
+  ChevronUp, MessageSquare, Reply, Loader2, X, Check, Calendar, Hammer, Pencil, CreditCard,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import InviteModal from '../workspace/InviteModal';

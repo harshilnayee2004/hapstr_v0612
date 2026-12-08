@@ -38,11 +38,12 @@ export default function AdminIntegrationsPage() {
                 <div className="min-w-0">
                   <p className="text-[16px] font-semibold text-ds-text-1">{item.name}</p>
                   <p className="mt-1 text-[12px] text-ds-text-3">
-                    Last sync {item.lastSync ? formatDistanceToNow(new Date(item.lastSync), { addSuffix: true }) : 'never'}
+                    Last sync {item.lastSync && Number.isFinite(Date.parse(item.lastSync)) ? formatDistanceToNow(new Date(item.lastSync), { addSuffix: true }) : 'never'}
                   </p>
                 </div>
                 <AdminStatusBadge status={item.status} />
               </div>
+              {!isProduction && (
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
@@ -59,6 +60,7 @@ export default function AdminIntegrationsPage() {
                   View logs
                 </button>
               </div>
+              )}
             </div>
           ))}
         </div>

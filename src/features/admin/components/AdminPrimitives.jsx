@@ -1,6 +1,9 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import { ArrowLeft, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, Inbox, RefreshCw, Search, X } from 'lucide-react';
+import { toast } from '@/components/ui/use-toast';
+import { csvFilename, downloadCsv, toCsv } from '@/lib/adminCsv';
+import { formatUpdatedAt } from '@/lib/adminUpdatedAt';
 import LoadError from '@/components/ds/LoadError';
 import {
   AlertDialog,
@@ -237,7 +240,12 @@ export function AdminConfirmButton({
   confirmLabel = 'Confirm',
   className = '',
   onConfirm,
+  disabled = false,
+  disabledReason = '',
 }) {
+  if (disabled) {
+    return <AdminDisabledAction reason={disabledReason}><button type="button" disabled className={`adm-press ${className} opacity-50 cursor-not-allowed`}>{label}</button></AdminDisabledAction>;
+  }
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -258,6 +266,8 @@ export function AdminConfirmButton({
 }
 
 export function AdminTablePagination({ page, pageCount, total, pageSize, onPageChange }) {
+  // Daisy polish: nothing to page through, so no "0–0 of 0 · Prev 1/1 Next" under an empty state.
+  if (!total) return null;
   const from = total === 0 ? 0 : page * pageSize + 1;
   const to = Math.min(total, (page + 1) * pageSize);
   return (
@@ -308,4 +318,135 @@ export function AdminSortHeader({ label, sortKey, activeKey, sortDir, onSort }) 
       <Icon className={`h-3 w-3 ${active ? '' : 'opacity-50'}`} aria-hidden />
     </button>
   );
+}
+
+/**
+ * Search box for admin tables. Press "/" anywhere on the page to jump into it, Esc to clear it.
+ * The shortcut is ignored while typing in another field or holding a modifier key.
+ */
+export function AdminSearchInput({ value, onChange, placeholder, label, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      const tag = t?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
+      if (!ref.current || ref.current.getClientRects().length === 0) return;
+      e.preventDefault();
+      ref.current.focus();
+      ref.current.select();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  return (
+    <div className={`relative flex-1 ${className}`}>
+      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ds-text-3" aria-hidden />
+      <input
+        ref={ref}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Escape' && value) { e.preventDefault(); onChange(''); } }}
+        placeholder={placeholder}
+        aria-label={label}
+        aria-keyshortcuts="/"
+        className="adm-input pl-9 pr-16 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={() => { onChange(''); ref.current?.focus(); }}
+          aria-label="Clear search"
+          className="adm-press absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-[6px] text-ds-text-3 hover:bg-ds-surface-2 hover:text-ds-text-1 sm:right-1.5 sm:h-8 sm:w-8"
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      ) : (
+        <kbd
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[4px] border border-ds-border px-1.5 text-[12px] leading-5 text-ds-text-3 md:block"
+        >
+          /
+        </kbd>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Downloads the rows currently in view (all pages, after search and filters) as a CSV file.
+ * Built in the browser; nothing is sent or saved anywhere.
+ */
+export function AdminExportButton({ name, columns, rows, className = '' }) {
+  const count = rows?.length || 0;
+  return (
+    <button
+      type="button"
+      disabled={count === 0}
+      onClick={() => {
+        try {
+          const file = csvFilename(name);
+          downloadCsv(file, toCsv(columns, rows));
+          toast({ title: 'Export ready', description: `${count} ${count === 1 ? 'row' : 'rows'} saved to ${file}.` });
+        } catch (err) {
+          console.warn('[admin] export failed', err);
+          toast({ title: 'Couldn\'t export', description: 'Nothing was downloaded. Try again.', variant: 'destructive' });
+        }
+      }}
+      title={count === 0 ? 'Nothing to export' : `Download ${count} ${count === 1 ? 'row' : 'rows'} as CSV`}
+      className={`adm-btn adm-btn-sm adm-press ${className}`}
+    >
+      <Download className="h-4 w-4" aria-hidden />
+      Export CSV
+    </button>
+  );
+}
+
+/** "Updated 3 min ago" with a refresh button. Re-renders every 30 s so the wording stays true. */
+export function AdminUpdatedAt({ updatedAt, onRefresh, refreshing = false }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const text = formatUpdatedAt(updatedAt, now);
+  if (!text && !onRefresh) return null;
+  return (
+    <span className="inline-flex items-center gap-2 text-[12px] text-ds-text-2" data-testid="admin-updated-at">
+      {text ? <span className="num">{text}</span> : null}
+      {onRefresh ? (
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={refreshing}
+          aria-label={refreshing ? 'Refreshing' : 'Refresh data'}
+          title="Refresh data"
+          className="adm-press flex h-10 w-10 items-center justify-center rounded-[6px] text-ds-text-2 hover:text-ds-text-1 sm:h-8 sm:w-8"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden />
+        </button>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * Disabled action with a real tooltip (Daisy polish, 8 Dec 2026). A disabled <button> can't take focus or
+ * show a native title on touch, so the reason sits on a focusable wrapper: hover, keyboard focus and
+ * screen readers all get it. Visual: ink bubble, 12px, 150ms fade (see .hk-tip in design-tokens.css).
+ */
+export function AdminDisabledAction({ reason, children, below = false, className = '' }) {
+  if (!reason) return children;
+  return (
+    <span tabIndex={0} data-tip={reason} aria-label={reason} className={`hk-tip ${below ? 'hk-tip-below' : ''} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/** Shown in place of a disabled stub action: says plainly that nothing happens yet. */
+export function notConnectedToast(what) {
+  toast({ title: 'Not connected yet', description: `${what} is not wired to live data, so nothing was changed.` });
 }

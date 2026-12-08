@@ -97,6 +97,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="email"
+              aria-label="Email"
               value={user?.email || ''}
               disabled
               className="w-full px-3 py-2 text-sm bg-secondary/50 border border-border rounded-lg text-muted-foreground cursor-not-allowed"

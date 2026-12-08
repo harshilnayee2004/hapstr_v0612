@@ -96,7 +96,7 @@ export default function MessageThread({
                       variant={isMine ? "onPrimary" : "light"}
                       imageClassName={`mt-2 rounded-xl max-h-40 w-full object-cover ${isMine ? "border border-white/20" : ""}`}
                     />
-                    <p className={`text-[11px] mt-1 ${isMine ? "text-white/55" : "text-[#8A847C]"}`}>
+                    <p className={`text-[11px] mt-1 ${isMine ? "text-white/55" : "text-[#6F6A63]"}`}>
                       {timeAgo(m.created_date)}
                     </p>
                   </div>

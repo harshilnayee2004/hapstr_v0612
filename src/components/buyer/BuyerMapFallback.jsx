@@ -22,8 +22,9 @@ function layoutPins(properties) {
   const cx = (minX + maxX) / 2; const cy = (minY + maxY) / 2;
   return xy.map(({ p, x, y }) => ({
     property: p,
-    left: 50 + ((x - cx) / span) * 56,
-    top: 38 - ((y - cy) / span) * 32,
+    left: 50 + ((x - cx) / span) * 52,
+    // Keep pins in the upper part of the map so the status card at the bottom never covers one.
+    top: 34 - ((y - cy) / span) * 22,
   }));
 }
 
@@ -41,7 +42,7 @@ export default function BuyerMapFallback({
     <div className="bm-paper absolute inset-0 overflow-hidden bg-[#F3EEE6]" data-testid="map-fallback">
       <style>{`
         @media (prefers-reduced-motion: no-preference) {
-          .bm-pin { animation: bm-drop 420ms cubic-bezier(0.22,1,0.36,1) both; }
+          .bm-pin { animation: bm-drop 420ms cubic-bezier(0.22,1,0.36,1) backwards; }
           .bm-pin-ring { animation: bm-ring 1.6s ease-out 1; }
           .bm-bar { animation: bm-slide 1.4s cubic-bezier(0.4,0,0.2,1) infinite; }
         }
@@ -86,7 +87,7 @@ export default function BuyerMapFallback({
             aria-label={`${property.title}${property.address ? `, ${property.address}` : ''}${selected ? ' (selected)' : ''}`}
             aria-pressed={selected}
             tabIndex={dimmed ? -1 : 0}
-            className="bm-pin group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center focus:outline-none"
+            className="bm-pin group absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-end p-2 focus:outline-none"
             style={{ left: `${left}%`, top: `${top}%`, zIndex: raised ? 3 : 2, animationDelay: `${i * 70}ms` }}
           >
             <span

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { filterRows, paginate, sortRows } from '@/lib/adminTableOps';
 
 /**
  * Client-side table helpers for admin list pages.
@@ -9,6 +10,7 @@ export function useAdminTable(rows = [], {
   defaultSortKey = null,
   defaultSortDir = 'asc',
   getSearchText = (row) => Object.values(row || {}).join(' '),
+  getSortValue,
 } = {}) {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState(defaultSortKey);
@@ -16,38 +18,19 @@ export function useAdminTable(rows = [], {
   const [page, setPage] = useState(0);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row) => getSearchText(row).toLowerCase().includes(q));
-  }, [rows, search, getSearchText]);
+  const filtered = useMemo(
+    () => filterRows(rows, search, getSearchText),
+    [rows, search, getSearchText],
+  );
 
-  const sorted = useMemo(() => {
-    if (!sortKey) return filtered;
-    const copy = [...filtered];
-    copy.sort((a, b) => {
-      const av = a?.[sortKey];
-      const bv = b?.[sortKey];
-      if (av == null && bv == null) return 0;
-      if (av == null) return 1;
-      if (bv == null) return -1;
-      if (typeof av === 'number' && typeof bv === 'number') {
-        return sortDir === 'asc' ? av - bv : bv - av;
-      }
-      const as = String(av).toLowerCase();
-      const bs = String(bv).toLowerCase();
-      if (as < bs) return sortDir === 'asc' ? -1 : 1;
-      if (as > bs) return sortDir === 'asc' ? 1 : -1;
-      return 0;
-    });
-    return copy;
-  }, [filtered, sortKey, sortDir]);
+  const sorted = useMemo(
+    () => sortRows(filtered, sortKey, sortDir, getSortValue),
+    [filtered, sortKey, sortDir, getSortValue],
+  );
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const safePage = Math.min(page, pageCount - 1);
-  const pageRows = useMemo(
-    () => sorted.slice(safePage * pageSize, safePage * pageSize + pageSize),
-    [sorted, safePage, pageSize],
+  const { page: safePage, pageCount, rows: pageRows } = useMemo(
+    () => paginate(sorted, page, pageSize),
+    [sorted, page, pageSize],
   );
 
   const toggleSort = (key) => {
@@ -95,6 +78,8 @@ export function useAdminTable(rows = [], {
     pageCount,
     pageSize,
     total: sorted.length,
+    /** Every row that passes search + filters, in the current sort (what an export should contain). */
+    viewRows: sorted,
     pageRows,
     selectedIds,
     toggleSelect,

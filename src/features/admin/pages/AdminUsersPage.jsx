@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Users } from 'lucide-react';
-import { format } from 'date-fns';
+import { Users } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/ui/use-toast';
 import { useAdminDashboardMode, useAdminKpis, useAdminUsers } from '@/features/admin/hooks/useAdminData';
 import { useAdminTable } from '@/features/admin/hooks/useAdminTable';
+import { formatShortDate } from '@/lib/adminUpdatedAt';
 import {
   accountIdForAdminUser,
+  describeAccountId,
   formatAnonymousVisitorLabel,
   isAnonymousVisitorRow,
 } from '@/lib/adminAccountId';
@@ -19,13 +20,16 @@ import {
   AdminConfirmButton,
   AdminEmptyState,
   AdminErrorState,
+  AdminExportButton,
   AdminKpiCard,
   AdminPageHeader,
+  AdminSearchInput,
   AdminSkeletonCards,
   AdminSortHeader,
   AdminStatusBadge,
   AdminTablePagination,
   AdminTableShell,
+  AdminUpdatedAt,
 } from '@/features/admin/components/AdminPrimitives';
 
 async function loadInternalRules() {
@@ -39,14 +43,14 @@ async function loadInternalRules() {
 
 function displayNameForUser(user) {
   if (isAnonymousVisitorRow(user)) return formatAnonymousVisitorLabel(user);
-  return user.name || accountIdForAdminUser(user);
+  return user.name || describeAccountId(accountIdForAdminUser(user));
 }
 
 export default function AdminUsersPage() {
   const { user: me } = useAuth();
   const qc = useQueryClient();
   const [showAnonymousVisitors, setShowAnonymousVisitors] = useState(false);
-  const { data: users = [], isLoading, isError: usersError, refetch: refetchUsers } = useAdminUsers({ includeVisitors: showAnonymousVisitors });
+  const { data: users = [], isLoading, isError: usersError, refetch: refetchUsers, dataUpdatedAt: usersUpdatedAt, isFetching: usersFetching } = useAdminUsers({ includeVisitors: showAnonymousVisitors });
   const { data: kpis, isLoading: kpisLoading, isError: kpisError, refetch: refetchKpis, isFetching: kpisFetching } = useAdminKpis();
   const visitorCount = useVisitorCount();
   const { data: internalRules = [] } = useQuery({
@@ -84,6 +88,25 @@ export default function AdminUsersPage() {
     defaultSortDir: 'desc',
     getSearchText: (u) => `${displayNameForUser(u)} ${u.email || ''} ${accountIdForAdminUser(u)} ${u.country || ''}`,
   });
+
+  const exportRows = table.selectedCount > 0
+    ? table.viewRows.filter((u) => table.selectedIds.has(u.id))
+    : table.viewRows;
+  const exportColumns = [
+    { label: 'Name', get: (u) => (isAnonymousVisitorRow(u) ? '' : u.name) },
+    { label: 'Email', key: 'email' },
+    { label: 'Account ID', get: (u) => accountIdForAdminUser(u) },
+    { label: 'Role', key: 'role' },
+    { label: 'Status', key: 'status' },
+    { label: 'Signup date', get: (u) => (u.signupDate ? new Date(u.signupDate) : '') },
+    { label: 'Country', get: (u) => u.country || u.signupCountry || '' },
+    { label: 'State', key: 'signupState' },
+    { label: 'City', key: 'city' },
+    { label: 'Signup source', key: 'signupTrafficSource' },
+    { label: 'Workspaces', key: 'workspaceCount' },
+    { label: 'AI usage', key: 'aiUsage' },
+    { label: 'Internal', get: (u) => (isInternal(u) ? 'yes' : 'no') },
+  ];
 
   const markInternal = async (row) => {
     try {
@@ -134,16 +157,25 @@ export default function AdminUsersPage() {
             : 'Demo personas for walkthroughs. Click Go live in the header to hide mockups.'
         }
         actions={(
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <AdminUpdatedAt updatedAt={usersUpdatedAt} onRefresh={() => refetchUsers()} refreshing={usersFetching} />
+            <AdminExportButton
+              name={table.selectedCount > 0 ? 'users-selected' : 'users'}
+              columns={exportColumns}
+              rows={exportRows}
+            />
             {table.selectedCount > 0 ? (
               <div className="flex items-center gap-2">
                 <span className="text-[12px] font-semibold text-ds-text-2">{table.selectedCount} selected</span>
+                <button type="button" className="adm-btn adm-btn-sm adm-press" onClick={table.clearSelection}>Clear</button>
                 <AdminConfirmButton
                   label="Suspend selected"
                   title="Suspend selected users?"
                   description="Selected accounts will lose access until reactivated."
                   confirmLabel="Suspend"
                   className="adm-btn adm-btn-sm adm-btn-danger"
+                  disabled={isProduction}
+                  disabledReason="Suspending users is not connected to live data yet."
                   onConfirm={() => {
                     action(`Suspended ${table.selectedCount} users`);
                     table.clearSelection();
@@ -198,16 +230,12 @@ export default function AdminUsersPage() {
       <AdminTableShell
         toolbar={(
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ds-text-3" aria-hidden />
-              <input
-                value={table.search}
-                onChange={(e) => table.setSearch(e.target.value)}
-                placeholder="Search name, email, account ID…"
-                aria-label="Search users"
-                className="adm-input pl-9"
-              />
-            </div>
+            <AdminSearchInput
+              value={table.search}
+              onChange={table.setSearch}
+              placeholder="Search name, email, account ID…"
+              label="Search users"
+            />
             <select
               value={role}
               onChange={(e) => {
@@ -259,7 +287,7 @@ export default function AdminUsersPage() {
           ))}
           {!isLoading && table.pageRows.length === 0 && (
             <div className="p-4">
-              <AdminEmptyState icon={Users} title={table.search ? 'No users match that search' : (isProduction ? 'No users yet' : 'No users match your filters')} description={table.search ? 'Try a name, email or account ID.' : undefined} compact />
+              <AdminEmptyState icon={Users} title={table.search ? 'No users match that search' : (isProduction ? 'No users yet' : 'No users match your filters')} description={table.search ? 'Try a name, email or account ID.' : undefined} compact action={table.search ? <button type="button" onClick={() => table.setSearch('')} className="adm-btn adm-btn-sm adm-press">Clear search</button> : null} />
             </div>
           )}
           {table.pageRows.map((user) => {
@@ -286,11 +314,11 @@ export default function AdminUsersPage() {
                         <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[12px] font-semibold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]">Internal</span>
                       )}
                     </div>
-                    <p className="text-[12px] text-ds-text-3 break-all">{user.email || accountIdForAdminUser(user)}</p>
+                    <p className="text-[12px] text-ds-text-3 break-all">{user.email || describeAccountId(accountIdForAdminUser(user))}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ds-text-2">
                       <span className="capitalize">{user.role}</span>
                       <AdminStatusBadge status={user.status} />
-                      <span>{user.signupDate ? format(new Date(user.signupDate), 'MMM d, yyyy') : '—'}</span>
+                      <span>{formatShortDate(user.signupDate)}</span>
                     </div>
                   </div>
                 </div>
@@ -307,6 +335,8 @@ export default function AdminUsersPage() {
                     description="This user will be blocked from signing in until reactivated."
                     confirmLabel="Suspend"
                     className="adm-btn adm-btn-sm adm-btn-danger border-transparent"
+                    disabled={isProduction}
+                    disabledReason="Suspending users is not connected to live data yet."
                     onConfirm={() => action('Suspend user')}
                   />
                 </div>
@@ -358,6 +388,7 @@ export default function AdminUsersPage() {
                     icon={Users}
                     title={table.search ? 'No users match that search' : (isProduction ? 'No users yet' : 'No users match your filters')}
                     description={table.search ? 'Try a name, email or account ID.' : 'People appear here as soon as they sign up.'}
+                    action={table.search ? <button type="button" onClick={() => table.setSearch('')} className="adm-btn adm-btn-sm adm-press">Clear search</button> : null}
                   />
                 </td>
               </tr>
@@ -378,7 +409,7 @@ export default function AdminUsersPage() {
                   />
                 </td>
                 <td className="px-4 py-3 text-[12px] text-ds-text-2 whitespace-nowrap">
-                  {user.signupDate ? format(new Date(user.signupDate), 'MMM d, yyyy') : '—'}
+                  {formatShortDate(user.signupDate)}
                 </td>
                 <td className="px-4 py-3">
                   {user.isRegistered ? (
@@ -388,10 +419,10 @@ export default function AdminUsersPage() {
                   ) : (
                     <span
                       className="inline-flex max-w-[180px] items-center gap-1.5 font-mono text-[12px] text-ds-text-3 whitespace-nowrap"
-                      title={`Guest account ID · ${accountId}`}
+                      title={`Account ID · ${accountId}`}
                     >
                       <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-muted-foreground" />
-                      <span className="truncate">{anonymous ? `Guest · ${accountId.slice(-3)}` : accountId}</span>
+                      <span className="truncate">{anonymous ? `Guest · ${accountId.slice(-3)}` : describeAccountId(accountId)}</span>
                     </span>
                   )}
                 </td>
@@ -412,7 +443,7 @@ export default function AdminUsersPage() {
                         )}
                       </div>
                       <p className="text-[12px] text-ds-text-3">
-                        {user.email || (anonymous ? accountId : accountId)}
+                        {user.email || describeAccountId(accountId)}
                       </p>
                     </div>
                   </div>
@@ -464,6 +495,8 @@ export default function AdminUsersPage() {
                       description="This user will be blocked from signing in until reactivated."
                       confirmLabel="Suspend"
                       className="adm-btn adm-btn-sm adm-btn-danger border-transparent"
+                      disabled={isProduction}
+                      disabledReason="Suspending users is not connected to live data yet."
                       onConfirm={() => action('Suspend user')}
                     />
                   </div>

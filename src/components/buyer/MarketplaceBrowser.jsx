@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Building2, ExternalLink, Loader2, MapPin, Plus, Check, ImageOff } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { toast } from '@/components/ui/use-toast';
 
 const PHOTO_CACHE_PREFIX = 'mp-photo:';
 

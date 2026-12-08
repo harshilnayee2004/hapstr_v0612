@@ -244,7 +244,7 @@ export default function ListingCard({
                   {marketLabel}
                 </span>
               ) : null}
-              <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-inset ring-[#E2E8F0]">
+              <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-medium text-slate-600 ring-1 ring-inset ring-[#E2E8F0]">
                 Added {dateAdded}
               </span>
             </div>

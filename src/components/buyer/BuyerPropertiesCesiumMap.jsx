@@ -4,10 +4,12 @@ import { loadPhotorealisticTiles } from '@/lib/cesiumPlacement';
 import { applyHapstrCesiumSceneStyle } from '@/lib/cesiumMapStyle';
 import { attachAdaptiveTileQuality, prefersReducedMotion, trackTileProgress } from '@/lib/cesiumComfort';
 import BuyerMapFallback from '@/components/buyer/BuyerMapFallback';
+import { MAP_3D_CONFIGURED } from '@/lib/map3dConfig';
 
 window.CESIUM_BASE_URL = 'https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/';
 
 const CESIUM_TOKEN = import.meta.env.VITE_CESIUM_TOKEN || '';
+// No Google key and no Cesium token: the 3D viewer cannot work, so never start it (no 401s, no 25 s wait).
 
 // The 3D scene is slow on cold caches and impossible without a map token / network. Never leave the
 // buyer on an endless spinner: after SLOW_MS say so, after GIVE_UP_MS show the pin-board fallback.
@@ -26,14 +28,15 @@ export default function BuyerPropertiesCesiumMap({
   const entityMapRef = useRef(new Map());
   const onSelectRef = useRef(onSelect);
   // 'loading' | 'slow' | 'ready' | 'error'  (+ reason for the error copy: 'tiles' | 'start' | 'timeout')
-  const [status, setStatus] = useState('loading');
-  const [reason, setReason] = useState(null);
+  const [status, setStatus] = useState(MAP_3D_CONFIGURED ? 'loading' : 'error');
+  const [reason, setReason] = useState(MAP_3D_CONFIGURED ? null : 'not_configured');
   const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState(null);
   const ready = status === 'ready';
   const retry = useCallback(() => { setStatus('loading'); setReason(null); setProgress(null); setAttempt((n) => n + 1); }, []);
 
   useEffect(() => {
+    if (!MAP_3D_CONFIGURED) return undefined;
     const slow = setTimeout(() => setStatus((s) => (s === 'loading' ? 'slow' : s)), SLOW_MS);
     const giveUp = setTimeout(() => {
       setStatus((s) => (s === 'ready' || s === 'error' ? s : 'error'));
@@ -45,7 +48,7 @@ export default function BuyerPropertiesCesiumMap({
   onSelectRef.current = onSelect;
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!MAP_3D_CONFIGURED || !containerRef.current) return undefined;
 
     let viewer;
     let handler;
@@ -252,14 +255,19 @@ export default function BuyerPropertiesCesiumMap({
                     <MapPinned className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold leading-5 text-[#1A1A2E]">The 3D view isn&rsquo;t available right now</p>
+                    <p className="text-[14px] font-bold leading-5 text-[#1A1A2E]">
+                      {reason === 'not_configured' ? 'The 3D view isn\u2019t set up yet' : 'The 3D view isn\u2019t available right now'}
+                    </p>
                     <p className="mt-0.5 hidden text-[12px] leading-4 text-[#5E5A68] sm:block">
-                      {reason === 'tiles'
+                      {reason === 'not_configured'
+                        ? 'You\u2019re seeing a simple map of your homes.'
+                        : reason === 'tiles'
                         ? 'No 3D map tiles are set up here, so you\u2019re seeing a simple map of your homes.'
                         : 'It couldn\u2019t load, so you\u2019re seeing a simple map of your homes.'}{' '}
                       Your list and Buyer View still work.
                     </p>
                     <p className="text-[12px] leading-4 text-[#5E5A68] sm:hidden">Showing a simple map of your homes instead.</p>
+                    {reason !== 'not_configured' && (
                     <button
                       type="button"
                       onClick={retry}
@@ -268,7 +276,9 @@ export default function BuyerPropertiesCesiumMap({
                       <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                       Try again
                     </button>
+                    )}
                   </div>
+                  {reason !== 'not_configured' && (
                   <button
                     type="button"
                     onClick={retry}
@@ -277,6 +287,7 @@ export default function BuyerPropertiesCesiumMap({
                   >
                     <RotateCw className="h-4 w-4" aria-hidden="true" />
                   </button>
+                  )}
                 </div>
               ) : (
                 <div className="flex items-center gap-3">

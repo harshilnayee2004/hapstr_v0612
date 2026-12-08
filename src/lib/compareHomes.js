@@ -6,17 +6,18 @@ import {
   resolveMonthlyPayment,
 } from '@/lib/listingDetails';
 import { getListingCardEntry, loadBuyerCardWallet } from '@/lib/buyerBusinessCardWallet';
+import {
+  FACTS,
+  buildFactInsights,
+  computeFactScores,
+  computeReadiness,
+  homeFacts,
+} from '@/lib/compareScoring';
 
 const STORAGE_PREFIX = 'hapstr-compare-homes-v1';
-const AI_HIGHLIGHTS = ['Good school district', 'Walkable area', 'Strong resale market', 'Nearby transit'];
 
-const READINESS_SCORE = {
-  'Ready to Buy': 92,
-  Serious: 78,
-  Evaluating: 58,
-  Browsing: 35,
-};
-
+/** Shown for every value a listing does not have. Never replaced by a guess. */
+export const NOT_AVAILABLE = 'Not available';
 export function compareStorageKey(user) {
   return `${STORAGE_PREFIX}-${user?.id || user?.email || 'anonymous'}`;
 }
@@ -59,18 +60,26 @@ function formatLotSize(showcase) {
   return null;
 }
 
-function estimateWalkScore(lead) {
-  const parks = lead?.amenities_viewed?.parks || 0;
-  const transport = lead?.amenities_viewed?.transport || 0;
-  const grocery = lead?.amenities_viewed?.grocery || 0;
-  if (!parks && !transport && !grocery) return null;
-  return Math.min(99, 42 + parks * 6 + transport * 8 + grocery * 3);
+function formatSqft(showcase) {
+  const n = homeFacts(showcase).sqft;
+  return n ? `${Math.round(n).toLocaleString('en-US')} sqft` : null;
 }
 
-function estimateSchoolRating(lead) {
-  const schools = lead?.amenities_viewed?.schools || 0;
-  if (!schools) return null;
-  return Math.min(10, 6 + schools * 0.4).toFixed(1);
+function formatPricePerSqft(showcase) {
+  const n = homeFacts(showcase).ppsf;
+  return n ? formatCurrency(n) : null;
+}
+
+/** What the buyer actually looked at in the workspace (real counts), e.g. "Looked at 3 schools, 2 parks". */
+function summarizeNeighborhood(lead) {
+  const seen = lead?.amenities_viewed || {};
+  const names = { schools: 'school', parks: 'park', grocery: 'grocery store', transport: 'transit stop', hospitals: 'hospital', restaurants: 'restaurant' };
+  const parts = Object.entries(names)
+    .filter(([key]) => Number(seen[key]) > 0)
+    .map(([key, name]) => `${Number(seen[key])} ${name}${Number(seen[key]) === 1 ? '' : 's'}`);
+  if (parts.length) return `Looked at ${parts.slice(0, 3).join(', ')}`;
+  const priorities = parseList(lead?.ai_key_priorities);
+  return priorities.length ? `Your priorities: ${priorities.slice(0, 3).join(', ')}` : null;
 }
 
 function summarizeCommute(lead) {
@@ -88,55 +97,22 @@ function summarizeCommute(lead) {
   return labels[top[0]] || 'Commute routes explored';
 }
 
-function neighborhoodHighlights(showcase, lead) {
-  const highlights = [...AI_HIGHLIGHTS];
-  const priorities = parseList(lead?.ai_key_priorities);
-  priorities.forEach((item) => {
-    if (!highlights.some((h) => h.toLowerCase().includes(item.toLowerCase().slice(0, 12)))) {
-      highlights.push(item);
-    }
-  });
-  return highlights.slice(0, 4).join(' · ') || null;
-}
-
-function aiMatchScore(lead, showcase) {
-  if (lead?.buyer_intent_score) return lead.buyer_intent_score;
-  const visits = lead?.number_of_visits || 1;
-  const engagement = Object.values(lead?.room_engagement || {}).reduce((sum, v) => sum + v, 0);
-  const base = 55 + Math.min(visits * 4, 20) + Math.min(Math.floor(engagement / 50), 15);
-  if (showcase?.beds >= 3) return Math.min(98, base + 5);
-  return Math.min(95, base);
-}
-
-function toNumber(value) {
-  if (value == null || value === '') return null;
-  const n = Number(String(value).replace(/[^\d.]/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-function lotSqft(showcase) {
-  if (showcase?.lot_sqft) return toNumber(showcase.lot_sqft);
-  const raw = String(showcase?.lot_size || '');
-  const n = toNumber(raw);
-  if (!n) return null;
-  return /acre/i.test(raw) ? Math.round(n * 43560) : n;
-}
-
 /**
  * One comparison row per detail, for any number of homes (2 or 3).
- * Keeps the old valueA / valueB fields and adds:
- *   values   - display value per home ('—' when missing)
- *   bestIndexes - which homes win the row (lowest price/HOA/payment, highest everything else)
- *   allMissing  - every home shows '—'
+ *   values      - display value per home (NOT_AVAILABLE when the listing lacks it)
+ *   bestIndexes - which homes win the row (lowest price/HOA/price per sqft, highest everything else)
+ *   allMissing  - every home lacks the value
  *   allSame     - every home has the same value
  */
 export function buildComparisonRows(...homes) {
   const list = homes.filter((h) => h !== undefined);
   const sc = list.map((h) => h?.showcase);
   const ld = list.map((h) => h?.lead);
+  const facts = sc.map(homeFacts);
+  const scores = computeFactScores(sc);
 
-  const row = (label, raw, { highlightDiff = true, better = null, nums = null } = {}) => {
-    const values = raw.map((v) => v ?? '—');
+  const row = (label, raw, { highlightDiff = true, better = null, nums = null, note = null } = {}) => {
+    const values = raw.map((v) => v ?? NOT_AVAILABLE);
     const present = raw.filter((v) => v != null);
     const differs = highlightDiff && present.length === raw.length && new Set(raw.map(String)).size > 1;
     let bestIndexes = [];
@@ -149,6 +125,7 @@ export function buildComparisonRows(...homes) {
     }
     return {
       label,
+      note,
       values,
       valueA: values[0],
       valueB: values[1],
@@ -160,22 +137,22 @@ export function buildComparisonRows(...homes) {
   };
 
   const monthly = sc.map((s) => formatMonthlyPayment(resolveMonthlyPayment(s)));
-  const walk = ld.map(estimateWalkScore);
-  const school = ld.map(estimateSchoolRating);
+  const scoreText = scores.map((s) => (s.score == null ? null : `${s.score}/100`));
+  const usage = scores.map((s, i) => `${['A', 'B', 'C'][i]} ${s.used} of ${FACTS.length}`).join(' \u00b7 ');
 
   return [
-    row('Price', sc.map((s) => s?.price), { better: 'low', nums: sc.map((s) => parseListingPrice(s?.price)) }),
-    row('Monthly payment', monthly, { better: 'low', nums: monthly.map((m) => parseListingPrice(m)) }),
-    row('Bedrooms', sc.map((s) => s?.beds), { better: 'high', nums: sc.map((s) => toNumber(s?.beds)) }),
-    row('Bathrooms', sc.map((s) => s?.baths), { better: 'high', nums: sc.map((s) => toNumber(s?.baths)) }),
-    row('Lot size', sc.map(formatLotSize), { better: 'high', nums: sc.map(lotSqft) }),
-    row('Year built', sc.map((s) => s?.year_built), { better: 'high', nums: sc.map((s) => toNumber(s?.year_built)) }),
-    row('HOA', sc.map((s) => formatHoaFee(s?.hoa_fee)), { better: 'low', nums: sc.map((s) => (s?.hoa_fee == null || s?.hoa_fee === '' ? null : (parseListingPrice(s.hoa_fee) ?? 0.01))) }),
-    row('Walk Score', walk, { better: 'high', nums: walk }),
-    row('School rating', school, { better: 'high', nums: school.map(toNumber) }),
+    row('Fact score', scoreText, { better: 'high', nums: scores.map((s) => s.score), note: `From the facts in this table only. Facts used: ${usage}.` }),
+    row('Price', sc.map((s) => s?.price), { better: 'low', nums: facts.map((f) => f.price) }),
+    row('Price per sqft', sc.map(formatPricePerSqft), { better: 'low', nums: facts.map((f) => f.ppsf) }),
+    row('Monthly payment (est.)', monthly.map((m) => (m ? m.replace(/^Est\.\s*/, '') : m)), { better: 'low', nums: monthly.map((m) => parseListingPrice(m)) }),
+    row('Bedrooms', sc.map((s) => s?.beds ?? null), { better: 'high', nums: facts.map((f) => f.beds) }),
+    row('Bathrooms', sc.map((s) => s?.baths ?? null), { better: 'high', nums: facts.map((f) => f.baths) }),
+    row('Living area', sc.map(formatSqft), { better: 'high', nums: facts.map((f) => f.sqft) }),
+    row('Lot size', sc.map(formatLotSize), { better: 'high', nums: facts.map((f) => f.lot) }),
+    row('Year built', sc.map((s) => s?.year_built ?? null), { better: 'high', nums: facts.map((f) => f.year) }),
+    row('HOA', sc.map((s) => formatHoaFee(s?.hoa_fee)), { better: 'low', nums: facts.map((f) => (f.hoa == null ? null : f.hoa + 0.01)) }),
+    row('Neighbourhood research', ld.map(summarizeNeighborhood), { highlightDiff: false }),
     row('Commute', ld.map(summarizeCommute)),
-    row('Neighborhood highlights', sc.map((s, i) => neighborhoodHighlights(s, ld[i])), { highlightDiff: false }),
-    row('AI Match Score', sc.map((s, i) => aiMatchScore(ld[i], s)), { better: 'high', nums: sc.map((s, i) => aiMatchScore(ld[i], s)) }),
   ];
 }
 
@@ -191,126 +168,49 @@ function walletNotes(user, showcaseId) {
   return entry?.notes?.trim() || '';
 }
 
-function buildPros(home, other, comments, user) {
+/** Insights that come from the buyer's own data (priorities, concerns, notes), added to the fact-based ones. */
+function personalInsights(home, comments, user) {
   const { showcase, lead } = home;
-  const pros = new Set();
-
-  parseList(lead?.ai_key_priorities).forEach((item) => pros.add(item));
-
-  const priceA = parseListingPrice(showcase?.price);
-  const priceB = parseListingPrice(other?.showcase?.price);
-  if (priceA && priceB && priceA < priceB) {
-    pros.add(`Lower list price saves about ${formatCurrency(priceB - priceA)}`);
-  }
-
-  if ((showcase?.beds || 0) > (other?.showcase?.beds || 0)) {
-    pros.add(`More bedrooms (${showcase.beds} vs ${other?.showcase?.beds ?? '—'})`);
-  }
-  if ((showcase?.sqft || 0) > (other?.showcase?.sqft || 0)) {
-    pros.add(`Larger living space (${Number(showcase.sqft).toLocaleString()} sqft)`);
-  }
-
-  const hoaA = parseListingPrice(showcase?.hoa_fee);
-  const hoaB = parseListingPrice(other?.showcase?.hoa_fee);
-  if (hoaA && hoaB && hoaA < hoaB) pros.add('Lower monthly HOA fees');
-
-  const walkA = estimateWalkScore(lead);
-  const walkB = estimateWalkScore(other?.lead);
-  if (walkA && walkB && walkA > walkB) pros.add(`Stronger walkability signal (Walk Score ${walkA})`);
-
-  commentInsights(comments, 2).forEach((line) => {
-    if (line.length < 120) pros.add(line);
+  const pros = [];
+  const tradeoffs = [];
+  parseList(lead?.ai_key_priorities).slice(0, 2).forEach((item) => pros.push(`Your priority: ${item}`));
+  parseList(lead?.ai_concerns).slice(0, 2).forEach((item) => tradeoffs.push(`Open concern: ${item}`));
+  commentInsights(comments, 3).forEach((line) => {
+    if (line.length >= 120) return;
+    if (/but|however|concern|worry|unsure|trade/i.test(line)) tradeoffs.push(`Your note: \u201c${line}\u201d`);
+    else if (pros.length < 3) pros.push(`Your note: \u201c${line}\u201d`);
   });
-
   const notes = walletNotes(user, showcase?.id);
   if (notes) {
-    notes.split(/[.!?]/).map((s) => s.trim()).filter((s) => s.length > 8).slice(0, 1)
-      .forEach((s) => pros.add(s));
+    const first = notes.split(/[.!?]/).map((x) => x.trim()).find((x) => x.length > 8);
+    if (first && first.length < 120) pros.push(`Your note: \u201c${first}\u201d`);
   }
-
-  if (!pros.size) {
-    pros.add('Fits your saved search and workspace activity');
-    pros.add('Enough engagement to keep on the short list');
-  }
-
-  return [...pros].slice(0, 5);
+  return { pros, tradeoffs, noteCount: commentInsights(comments, 100).length + (notes ? 1 : 0) };
 }
 
-function buildTradeoffs(chosen, other, comments) {
-  const items = new Set();
-  const { showcase, lead } = chosen;
-  const otherShowcase = other?.showcase;
-  const otherLead = other?.lead;
-
-  parseList(lead?.ai_concerns).forEach((item) => items.add(item));
-
-  const priceA = parseListingPrice(showcase?.price);
-  const priceB = parseListingPrice(otherShowcase?.price);
-  if (priceA && priceB && priceA > priceB) {
-    items.add(`Higher price than the other option (${formatCurrency(priceA - priceB)} more)`);
-  }
-
-  if ((otherShowcase?.beds || 0) > (showcase?.beds || 0)) {
-    items.add(`Fewer bedrooms than the other home`);
-  }
-  if ((otherShowcase?.sqft || 0) > (showcase?.sqft || 0)) {
-    items.add(`Less interior space than the alternative`);
-  }
-
-  const walkOther = estimateWalkScore(otherLead);
-  const walkChosen = estimateWalkScore(lead);
-  if (walkOther && walkChosen && walkOther > walkChosen) {
-    items.add('The other home scored better on walkability in your workspace');
-  }
-
-  const schoolOther = estimateSchoolRating(otherLead);
-  const schoolChosen = estimateSchoolRating(lead);
-  if (schoolOther && schoolChosen && Number(schoolOther) > Number(schoolChosen)) {
-    items.add('School district research favored the other property');
-  }
-
-  commentInsights(comments, 3)
-    .filter((line) => /but|however|concern|worry|unsure|trade/i.test(line))
-    .forEach((line) => items.add(line));
-
-  if (!items.size) {
-    items.add('Some features your family liked in the other home');
-    items.add('Open questions that still need a final walkthrough');
-  }
-
-  return [...items].slice(0, 4);
-}
-
-function unansweredQuestions(homeA, homeB, commentsA, commentsB) {
+function unansweredQuestions(homes, commentsList) {
   const questions = new Set();
-
-  [homeA, homeB].forEach((home) => {
-    parseList(home?.lead?.ai_concerns).forEach((c) => questions.add(c));
-  });
-
-  [...commentsA, ...commentsB]
+  homes.forEach((home) => parseList(home?.lead?.ai_concerns).forEach((c) => questions.add(c)));
+  commentsList.flat()
     .filter((c) => c.content?.includes('?'))
     .map((c) => c.content.trim())
     .slice(0, 3)
     .forEach((q) => questions.add(q));
-
-  if (!questions.size) {
-    questions.add('Visit again at a different time of day');
-    questions.add('Confirm renovation or repair costs');
-    questions.add('Review school district boundaries');
-    questions.add('Request inspection report');
-  }
-
+  // Facts a listing lacks become real questions for the listing agent.
+  const asks = {
+    hoa: 'HOA fee', lot: 'lot size', year: 'year built', sqft: 'living area', baths: 'bathrooms', beds: 'bedrooms', price: 'list price',
+  };
+  homes.forEach((home, i) => {
+    const f = homeFacts(home.showcase);
+    const lacking = Object.keys(asks).filter((k) => f[k] == null).map((k) => asks[k]);
+    if (lacking.length) questions.add(`Ask the listing agent for ${['Home A', 'Home B', 'Home C'][i]}: ${lacking.slice(0, 3).join(', ')}`);
+  });
   return [...questions].slice(0, 5);
 }
 
-function suggestedActions(homeA, homeB, readiness) {
+function suggestedActions(homes, readiness) {
   const actions = new Set();
-  const concerns = [
-    ...parseList(homeA?.lead?.ai_concerns),
-    ...parseList(homeB?.lead?.ai_concerns),
-  ];
-
+  const concerns = homes.flatMap((h) => parseList(h?.lead?.ai_concerns));
   concerns.forEach((c) => {
     if (/hoa|fee/i.test(c)) actions.add('Request HOA fee breakdown and reserves');
     if (/school/i.test(c)) actions.add('Check school district assignment');
@@ -318,17 +218,13 @@ function suggestedActions(homeA, homeB, readiness) {
     if (/commute|traffic/i.test(c)) actions.add('Test commute during rush hour');
     if (/noise/i.test(c)) actions.add('Visit again at night');
   });
-
-  if (readiness < 70) {
-    actions.add('Schedule a second visit with your partner or family');
-    actions.add('Share comparison notes with your realtor');
-  }
-  if (readiness >= 70) {
-    actions.add('Discuss offer strategy with your realtor');
-    actions.add('Line up financing pre-approval if needed');
-  }
-
-  actions.add('Request inspection report');
+  readiness.checklist.filter((c) => !c.done).forEach((c) => {
+    if (c.id === 'visited') actions.add('Visit the homes you have not seen yet');
+    if (c.id === 'notes') actions.add('Add notes to each home you are considering');
+    if (c.id === 'facts') actions.add('Ask your realtor for the missing home details');
+  });
+  if (readiness.readyForOffer) actions.add('Discuss offer strategy with your realtor');
+  actions.add('Request the inspection report');
   return [...actions].slice(0, 5);
 }
 
@@ -337,47 +233,33 @@ export function buildCompareInsights({ homeA, homeB, homeC = null, commentsA = [
     return null;
   }
 
-  const scoreA = aiMatchScore(homeA.lead, homeA.showcase);
-  const scoreB = aiMatchScore(homeB.lead, homeB.showcase);
-  const readinessBase = Math.round((scoreA + scoreB) / 2);
-  const readinessLead = READINESS_SCORE[homeA.lead?.purchase_readiness]
-    || READINESS_SCORE[homeB.lead?.purchase_readiness]
-    || readinessBase;
-  const commentBonus = Math.min(10, (commentsA.length + commentsB.length) * 2);
-  const concernPenalty = parseList(homeA.lead?.ai_concerns).length
-    + parseList(homeB.lead?.ai_concerns).length;
-  const readiness = Math.max(25, Math.min(95, Math.round((readinessLead + readinessBase) / 2 + commentBonus - concernPenalty * 3)));
+  const homes = [homeA, homeB, homeC?.showcase ? homeC : null].filter(Boolean);
+  const commentsList = [commentsA, commentsB, commentsC].slice(0, homes.length);
+  const factInsights = buildFactInsights(homes.map((h) => h.showcase));
+  const personal = homes.map((h, i) => personalInsights(h, commentsList[i], user));
+  const readiness = computeReadiness(homes.map((h, i) => ({
+    showcase: h.showcase,
+    lead: h.lead,
+    noteCount: personal[i].noteCount,
+    concernCount: parseList(h.lead?.ai_concerns).length,
+  })));
 
-  const questions = unansweredQuestions(homeA, homeB, commentsA, commentsB);
-  const actions = suggestedActions(homeA, homeB, readiness);
+  const column = (i) => ({
+    label: ['Home A', 'Home B', 'Home C'][i],
+    title: homes[i].showcase.title,
+    pros: [...factInsights[i].pros, ...personal[i].pros].slice(0, 5),
+    tradeoffs: [...factInsights[i].tradeoffs, ...personal[i].tradeoffs].slice(0, 5),
+    missing: factInsights[i].missing,
+  });
 
   return {
-    homeA: {
-      label: 'Home A',
-      title: homeA.showcase.title,
-      pros: buildPros(homeA, homeB, commentsA, user),
-      tradeoffs: buildTradeoffs(homeA, homeB, commentsA),
-    },
-    homeB: {
-      label: 'Home B',
-      title: homeB.showcase.title,
-      pros: buildPros(homeB, homeA, commentsB, user),
-      tradeoffs: buildTradeoffs(homeB, homeA, commentsB),
-    },
-    // Home C (optional): pros / trade-offs are measured against Home A. Readiness stays A + B.
-    homeC: homeC?.showcase
-      ? {
-        label: 'Home C',
-        title: homeC.showcase.title,
-        pros: buildPros(homeC, homeA, commentsC, user),
-        tradeoffs: buildTradeoffs(homeC, homeA, commentsC),
-      }
-      : null,
+    homeA: column(0),
+    homeB: column(1),
+    homeC: homes[2] ? column(2) : null,
     readiness: {
-      percent: readiness,
-      questions,
-      actions,
-      readyForOffer: readiness >= 75 && questions.length <= 3,
+      ...readiness,
+      questions: unansweredQuestions(homes, commentsList),
+      actions: suggestedActions(homes, readiness),
     },
   };
 }

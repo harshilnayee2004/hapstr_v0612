@@ -153,7 +153,7 @@ export default function OpenHouseManagerCard({ showcase, onDelete, isDeleting = 
               ) : openHouse ? (
                 <span className={`shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                   isActive
-                    ? 'bg-emerald-500/15 text-emerald-600'
+                    ? 'bg-emerald-500/15 text-emerald-800'
                     : 'bg-amber-500/15 text-amber-700'
                 }`}>
                   {isActive ? 'Live' : 'Ended'}

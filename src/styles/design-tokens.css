@@ -110,7 +110,7 @@
 
 /* Chart draw-in once */
 @keyframes ds-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.ds-draw { animation: ds-draw 800ms var(--ds-ease-out) both; }
+.ds-draw { animation: ds-draw 800ms var(--ds-ease-out) backwards; }
 
 /* Focus ring for the system */
 .ds :focus-visible {
@@ -124,7 +124,7 @@
   .ds-lift, .ds-lift:hover { transform: none; transition: box-shadow 120ms linear; }
   .ds-skel { animation: none; }
   .ds-drift { animation: none; }
-  .ds-draw { animation: ds-fade 120ms linear both; }
+  .ds-draw { animation: ds-fade 120ms linear backwards; }
 }
 
 /* 3D map poster: indeterminate thin progress line */
@@ -167,12 +167,12 @@
 }
 
 /* Page enter: fade + 8px rise, 240ms ease-out (keyed by route). */
-.adm-page { animation: ds-enter var(--ds-d-240) var(--ds-ease-out) both; }
+.adm-page { animation: ds-enter var(--ds-d-240) var(--ds-ease-out) backwards; }
 
 /* Scroll reveal for long admin pages (CSS scroll-driven where supported; static elsewhere). */
 @supports (animation-timeline: view()) {
   .adm-reveal {
-    animation: ds-enter linear both;
+    animation: ds-enter linear backwards;
     animation-timeline: view();
     animation-range: entry 0% entry 24%;
   }
@@ -249,11 +249,11 @@
 
 /* Mobile nav drawer: slide + backdrop fade. */
 @keyframes adm-drawer-in { from { transform: translateX(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
-.adm-drawer { animation: adm-drawer-in var(--ds-d-240) var(--ds-ease-out) both; }
-.adm-backdrop { animation: ds-fade var(--ds-d-200) var(--ds-ease-std) both; }
+.adm-drawer { animation: adm-drawer-in var(--ds-d-240) var(--ds-ease-out) backwards; }
+.adm-backdrop { animation: ds-fade var(--ds-d-200) var(--ds-ease-std) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .adm-page, .adm-drawer { animation: ds-fade 120ms linear both; }
+  .adm-page, .adm-drawer { animation: ds-fade 120ms linear backwards; }
   .adm-reveal { animation: none; }
   .adm-press, .adm-press:active { transform: none !important; transition-duration: 1ms; }
   .adm-table tbody tr { transition: none; }
@@ -274,4 +274,159 @@
 /* Daisy 1206: phone skeleton rows stay short (3 bars, no column labels) */
 @media (max-width: 639px) {
   .adm-table-shell table tbody tr[data-skel] td:nth-child(n+4) { display: none; }
+}
+
+/* Daisy polish 8 Dec 2026: phone tables. AdminTableShell turns every <table> into stacked cards
+   below 640px, and that `display:block` beat Tailwind's `hidden md:table`, so pages that already
+   render their own phone cards showed every row (and every empty state) twice. */
+@media (max-width: 767px) {
+  .adm-table-shell table.hidden { display: none !important; }
+}
+
+/* ───────────────────────── Daisy polish kit (8 Dec 2026) ─────────────────────────
+ * One shared look for the new search boxes, filter chips, buttons, hints, tooltips, empty and
+ * error states in the Buyer and Realtor shells. Cream system: ink #1A1A2E · muted #5B5666
+ * (6.6:1 on #FAF7F2, 7.1:1 on white) · line #E4DCD2 · tint #F3EDE4 · surface #FFFFFF. Error ink #A3231B (7.0:1 on
+ * #FDF5F4). One emphasis colour: ink. Motion 150–200 ms, `backwards` fills only.
+ */
+:root {
+  --hk-ink: #1A1A2E;
+  --hk-ink-hover: #2A2A44;
+  --hk-muted: #5B5666;
+  --hk-line: #E4DCD2;
+  --hk-line-strong: #CFC3B4;
+  --hk-tint: #F3EDE4;
+  --hk-cream: #FAF7F2;
+  --hk-error: #A3231B;
+  --hk-error-line: #F1D5D2;
+  --hk-error-tint: #FDF5F4;
+  --hk-good: #1F5A3D;
+  --hk-good-tint: #EEF5EF;
+  --hk-warn: #8A4B08;
+  --hk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Search / text input: 44px on phones (16px text, so iOS never zooms), 40px from 640px. */
+.hk-field { position: relative; min-width: 0; }
+.hk-field > .hk-field-icon { pointer-events: none; position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--hk-muted); }
+.hk-input {
+  width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--hk-line); background: #FFFFFF;
+  padding: 0 12px; font-size: 16px; line-height: 24px; color: var(--hk-ink);
+  transition: border-color 150ms var(--hk-ease), box-shadow 150ms var(--hk-ease);
+}
+.hk-field > .hk-field-icon ~ .hk-input { padding-left: 40px; }
+.hk-input.hk-has-clear { padding-right: 44px; }
+.hk-input::placeholder { color: var(--hk-muted); opacity: 1; }
+.hk-input:hover { border-color: var(--hk-line-strong); }
+.hk-input:focus { outline: none; border-color: var(--hk-ink); box-shadow: 0 0 0 3px rgba(26, 26, 46, 0.08); }
+.hk-input[aria-invalid="true"], .hk-input.hk-input-hint { border-color: #D9A066; }
+.hk-input::-webkit-search-cancel-button { display: none; }
+@media (min-width: 640px) { .hk-input { min-height: 40px; font-size: 14px; line-height: 20px; } }
+.hk-clear {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center;
+  border-radius: 10px; color: var(--hk-muted); transition: background-color 150ms var(--hk-ease), color 150ms var(--hk-ease);
+}
+.hk-clear:hover { background: var(--hk-tint); color: var(--hk-ink); }
+@media (min-width: 640px) { .hk-clear { width: 36px; height: 36px; } }
+
+/* Filter chips: 36px visual, 44px hit area on phones (::after). Pressed = ink. */
+.hk-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding: 4px 0; }
+.hk-chips::-webkit-scrollbar { display: none; }
+@media (max-width: 639px) {
+  .hk-chips-fade { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 24px; }
+}
+.hk-chip {
+  position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hk-line); background: #FFFFFF;
+  font-size: 14px; font-weight: 600; line-height: 20px; color: var(--hk-muted); white-space: nowrap;
+  transition: background-color 150ms var(--hk-ease), border-color 150ms var(--hk-ease), color 150ms var(--hk-ease);
+}
+.hk-chip::after { content: ''; position: absolute; inset: -4px 0; }
+.hk-chip:hover { background: var(--hk-tint); color: var(--hk-ink); }
+.hk-chip[aria-pressed="true"] { background: var(--hk-ink); border-color: var(--hk-ink); color: #FFFFFF; }
+@media (min-width: 640px) { .hk-chip { min-height: 32px; padding: 0 12px; font-size: 12px; } .hk-chip::after { inset: -6px 0; } }
+
+/* Compact select that matches the chips. */
+.hk-select {
+  min-height: 36px; border-radius: 999px; border: 1px solid var(--hk-line); background-color: #FFFFFF;
+  padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--hk-ink);
+  transition: border-color 150ms var(--hk-ease);
+}
+.hk-select:hover { border-color: var(--hk-line-strong); }
+@media (min-width: 640px) { .hk-select { min-height: 32px; font-size: 12px; } }
+
+/* Buttons: 44px on phones, 40px from 640px. One primary (ink) per view. */
+.hk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  border-radius: 999px; border: 1px solid var(--hk-line); background: #FFFFFF; color: var(--hk-ink);
+  font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap;
+  transition: background-color 150ms var(--hk-ease), border-color 150ms var(--hk-ease), color 150ms var(--hk-ease), transform 150ms var(--hk-ease);
+}
+.hk-btn:hover:not(:disabled) { background: var(--hk-tint); }
+.hk-btn:active:not(:disabled) { transform: scale(0.98); }
+.hk-btn-primary { background: var(--hk-ink); border-color: var(--hk-ink); color: #FFFFFF; }
+.hk-btn-primary:hover:not(:disabled) { background: var(--hk-ink-hover); }
+.hk-btn-ghost { border-color: transparent; background: transparent; color: var(--hk-muted); padding: 0 12px; }
+.hk-btn-ghost:hover:not(:disabled) { background: var(--hk-tint); color: var(--hk-ink); }
+.hk-btn:disabled, .hk-btn[aria-disabled="true"] { cursor: not-allowed; background: var(--hk-tint); border-color: var(--hk-line); color: var(--hk-muted); }
+@media (min-width: 640px) { .hk-btn { min-height: 40px; } }
+.hk-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--hk-ink);
+  text-decoration: underline; text-decoration-color: var(--hk-line-strong); text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--hk-ease);
+}
+.hk-link:hover { text-decoration-color: var(--hk-ink); }
+@media (min-width: 640px) { .hk-link { min-height: 32px; } }
+
+/* Empty / no-match state: 40px icon chip, 16px title, 14px line, one action. */
+.hk-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 24px; border-radius: 16px; border: 1px dashed var(--hk-line-strong); background: #FFFFFF; animation: ds-fade 160ms var(--ds-ease-std) backwards; }
+.hk-empty.hk-plain { border: 0; background: transparent; padding: 40px 16px; }
+.hk-empty-icon { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; background: var(--hk-tint); color: var(--hk-ink); }
+.hk-empty-title { margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 24px; color: var(--hk-ink); }
+.hk-empty-body { margin-top: 4px; max-width: 40ch; font-size: 14px; line-height: 20px; color: var(--hk-muted); }
+.hk-empty-actions { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* Inline alert (error) and note (neutral). Icon + 14px title + 14px body + actions. */
+.hk-alert, .hk-note { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: start; border-radius: 16px; padding: 16px; font-size: 14px; line-height: 20px; animation: ds-enter 200ms var(--hk-ease) backwards; }
+.hk-alert { border: 1px solid var(--hk-error-line); background: var(--hk-error-tint); color: var(--hk-ink); }
+.hk-alert > svg { color: var(--hk-error); width: 20px; height: 20px; }
+.hk-note { border: 1px solid var(--hk-line); background: var(--hk-cream); color: var(--hk-ink); padding: 12px 16px; }
+.hk-note > svg { color: var(--hk-muted); width: 20px; height: 20px; }
+.hk-alert-title { font-weight: 700; }
+.hk-alert-body { color: var(--hk-muted); }
+.hk-alert-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* Field hint (non-blocking): 12px, warm amber ink #8A4B08 (6.8:1 on white), small icon. */
+.hk-hint { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--hk-warn); animation: ds-fade 160ms var(--ds-ease-std) backwards; }
+.hk-hint > svg { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 1px; }
+
+/* Tooltip for disabled actions: hover AND keyboard focus (the wrapper is focusable), ink bubble. */
+.hk-tip { position: relative; display: inline-flex; border-radius: 8px; }
+.hk-tip::after {
+  content: attr(data-tip); position: absolute; z-index: 40; bottom: calc(100% + 8px); right: 0;
+  width: max-content; max-width: 240px; padding: 8px 10px; border-radius: 8px; background: #1A1A2E; color: #FFFFFF;
+  font-size: 12px; font-weight: 500; line-height: 16px; text-align: left; white-space: normal; letter-spacing: 0; text-transform: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity 150ms var(--hk-ease), transform 150ms var(--hk-ease);
+}
+.hk-tip:hover::after, .hk-tip:focus-visible::after, .hk-tip:focus-within::after { opacity: 1; transform: none; }
+.hk-tip:focus-visible { outline: 2px solid #0F172A; outline-offset: 2px; }
+.hk-tip.hk-tip-below::after { bottom: auto; top: calc(100% + 8px); transform: translateY(-4px); }
+.hk-tip.hk-tip-below:hover::after, .hk-tip.hk-tip-below:focus-visible::after { transform: none; }
+
+/* Segmented progress (listing checklist): one segment per item, ink when done. */
+.hk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.hk-seg > span { height: 4px; border-radius: 999px; background: var(--hk-line); transition: background-color 200ms var(--hk-ease); }
+.hk-seg > span[data-done="true"] { background: var(--hk-ink); }
+
+.hk-focus:focus-visible, .hk-input:focus-visible, .hk-chip:focus-visible, .hk-btn:focus-visible, .hk-link:focus-visible, .hk-clear:focus-visible, .hk-select:focus-visible {
+  outline: 2px solid var(--hk-ink); outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-input, .hk-clear, .hk-chip, .hk-select, .hk-btn, .hk-link, .hk-seg > span { transition: none; }
+  .hk-btn:active:not(:disabled) { transform: none; }
+  .hk-empty, .hk-alert, .hk-note, .hk-hint { animation: none; }
+  .hk-tip::after { transition: none; transform: none; }
 }

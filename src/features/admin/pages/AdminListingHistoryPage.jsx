@@ -1,6 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Archive, Play, Loader2 } from 'lucide-react';
-import { AdminErrorState, AdminPageHeader } from '@/features/admin/components/AdminPrimitives';
+import {
+  AdminErrorState,
+  AdminExportButton,
+  AdminPageHeader,
+  AdminSearchInput,
+  AdminUpdatedAt,
+} from '@/features/admin/components/AdminPrimitives';
+import { filterRows } from '@/lib/adminTableOps';
 import { fetchListingHistoryAdmin, runListingHistoryMigration } from '@/lib/listingHistory';
 import ListingHistoryTable from '@/components/listingHistory/ListingHistoryTable';
 import { toast } from '@/components/ui/use-toast';
@@ -24,6 +31,8 @@ export default function AdminListingHistoryPage() {
   const [error, setError] = useState('');
   const [includeArchived, setIncludeArchived] = useState(false);
   const [migrating, setMigrating] = useState(false);
+  const [search, setSearch] = useState('');
+  const [updatedAt, setUpdatedAt] = useState(0);
 
   const load = () => {
     setLoading(true);
@@ -32,7 +41,7 @@ export default function AdminListingHistoryPage() {
       fetchListingHistoryAdmin({ realtorId: 'all', includeArchived }).then(filterAdminRecords),
       LOAD_TIMEOUT_MS,
     )
-      .then(setRows)
+      .then((list) => { setRows(list); setUpdatedAt(Date.now()); })
       .catch((err) => {
         console.warn('[admin] listing history load failed', err);
         setRows([]);
@@ -67,6 +76,20 @@ export default function AdminListingHistoryPage() {
     }
   };
 
+  const shownRows = useMemo(
+    () => filterRows(rows, search, (r) => `${r.url || ''} ${r.url_type || ''} ${r.source || ''} ${r.status || ''} ${r.created_by || ''} ${r.address || ''}`),
+    [rows, search],
+  );
+  const exportColumns = [
+    { label: 'URL', key: 'url' },
+    { label: 'Type', key: 'url_type' },
+    { label: 'Source', key: 'source' },
+    { label: 'Status', key: 'status' },
+    { label: 'Created by', key: 'created_by' },
+    { label: 'Last seen', get: (r) => { const v = r.last_seen_at || r.updated_date || r.created_date; return v && !Number.isNaN(new Date(v).getTime()) ? new Date(v) : ''; } },
+    { label: 'Listing ID', key: 'showcase_id' },
+  ];
+
   const activeCount = rows.filter((r) => r.status === 'active').length;
   const orphanedCount = rows.filter((r) => r.status === 'orphaned').length;
 
@@ -77,6 +100,8 @@ export default function AdminListingHistoryPage() {
         description="Every saved property URL and share link. Mock-ups and test records are left out."
         actions={(
           <>
+            <AdminUpdatedAt updatedAt={updatedAt} onRefresh={load} refreshing={loading} />
+            <AdminExportButton name="url-history" columns={exportColumns} rows={shownRows} />
             <label className="adm-btn adm-press cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -118,7 +143,22 @@ export default function AdminListingHistoryPage() {
               </div>
             ))}
           </dl>
-          <ListingHistoryTable rows={rows} showRealtor loading={loading} />
+          <div className="flex">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search URL, type, source, realtor…"
+              label="Search URL history"
+              className="max-w-md"
+            />
+          </div>
+          {search && !loading && shownRows.length === 0 ? (
+            <p role="status" className="rounded-[12px] border border-dashed border-[#CBD5E1] bg-ds-surface px-4 py-8 text-center text-[14px] text-ds-text-2">
+              No saved URLs match “{search}”.
+            </p>
+          ) : (
+            <ListingHistoryTable rows={shownRows} showRealtor loading={loading} />
+          )}
         </>
       )}
     </div>

@@ -687,6 +687,11 @@ export default function ListingUploadMap({
                   <Box className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.75} />
                   <span className="truncate">Tap the map to move the pin · Move drags the model</span>
                 </>
+              ) : Number.isFinite(Number(position?.lat)) && Number.isFinite(Number(position?.lng)) && position?.lat !== '' && position?.lng !== '' && position?.lat != null && position?.lng != null ? (
+                <>
+                  <MapPin className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.75} />
+                  <span className="truncate">Tap the map to move the pin</span>
+                </>
               ) : (
                 <>
                   <MapPin className="h-4 w-4 shrink-0 text-slate-500" strokeWidth={1.75} />

@@ -267,7 +267,7 @@ export default function Analytics() {
             <>
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
-                  <Pie data={byCity} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78}>
+                  <Pie data={byCity} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} role="presentation" aria-hidden="true">
                     {byCity.map((entry, i) => (
                       <Cell key={entry.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}

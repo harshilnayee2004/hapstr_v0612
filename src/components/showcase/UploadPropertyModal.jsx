@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Upload, Loader2, Link, Sparkles, CheckCircle2, AlertTriangle, User, ExternalLink } from 'lucide-react';
+import { X, Upload, Loader2, CheckCircle2, AlertTriangle, ExternalLink, History } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { track } from '@/lib/analytics';
 import ListingUploadMap, {
@@ -14,6 +14,9 @@ import ListingSetupLink from '@/components/showcase/ListingSetupLink';
 import ListingSetupPropertyFields from '@/components/showcase/ListingSetupPropertyFields';
 import ListingSetupField from '@/components/showcase/ListingSetupField';
 import { ShareShowcasePanel } from './ShareModal';
+import { cardStepBlocked, describeCardUploadError } from '@/lib/cardUpload';
+import { clearDraft, draftStorageKey, loadDraft, saveDraft } from '@/lib/addHomeDraft';
+import { listingChecklist } from '@/lib/listingFormHints';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/ui/use-toast';
 import { resolveListedDate } from '@/lib/listingMarket';
@@ -24,7 +27,7 @@ import {
   estimateMonthlyPayment,
   formatMonthlyPayment,
 } from '@/lib/listingDetails';
-import { displayablePhotoUrl, fetchListingGalleryImages, fetchOgImage } from '@/lib/propertyPhotos';
+import { displayablePhotoUrl, fetchListingGalleryImages } from '@/lib/propertyPhotos';
 import { rankListingPhotoUrls, isStockPlaceholderUrl } from '@/lib/listingPhotoScore';
 import {
   agentFieldsFromUser,
@@ -384,8 +387,16 @@ export default function UploadPropertyModal({
   const { isAuthenticated, refreshGuestClaim } = useAuth();
   const isGuestPublisher = !isDemo && !isAuthenticated;
   const qc = useQueryClient();
+  // Autosaved draft (new listings only, this browser only; see lib/addHomeDraft).
+  const draftKey = draftStorageKey(user?.id);
+  const initialDraftRef = useRef(undefined);
+  if (initialDraftRef.current === undefined) {
+    initialDraftRef.current = !showcase && initialPhase !== 'spatial' ? loadDraft(draftKey) : null;
+  }
+  const [draftRestored, setDraftRestored] = useState(() => Boolean(initialDraftRef.current));
   const [form, setForm] = useState(() => {
     const profile = agentFieldsFromUser(user);
+    const draftFields = initialDraftRef.current?.fields || {};
     // Edit: keep this listing's own agent card. New listing: signed-in User only (never MLS / prior listing).
     const fromListing = showcase?.id ? {
       realtor_name: cleanFormText(showcase?.realtor_name),
@@ -400,7 +411,7 @@ export default function UploadPropertyModal({
       realtor_phone: '',
       realtor_license_info: '',
     };
-    return {
+    const base = {
       title: cleanFormText(showcase?.title),
       address: cleanFormText(showcase?.address),
       city: cleanFormText(showcase?.city),
@@ -423,6 +434,9 @@ export default function UploadPropertyModal({
       realtor_phone: fromListing.realtor_phone || profile.realtor_phone,
       realtor_license_info: fromListing.realtor_license_info || profile.realtor_license_info,
     };
+    // A saved draft only fills fields that are still empty.
+    for (const [k, v] of Object.entries(draftFields)) if (!base[k]) base[k] = v;
+    return base;
   });
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [thumbnailPreview, setThumbnailPreview] = useState(
@@ -494,11 +508,31 @@ export default function UploadPropertyModal({
     }
   };
 
+  // Step 1 card state: idle | uploading | ready | read_failed | upload_failed (see lib/cardUpload).
+  const [cardState, setCardState] = useState('idle');
+  const [cardError, setCardError] = useState('');
+  /** URL of the card file once it has been uploaded, so publish never uploads it twice. */
+  const uploadedCardRef = useRef({ file: null, url: null });
+
   const parseBusinessCard = async (file) => {
     if (!file) return;
     setParsingUpload(true);
+    setCardState('uploading');
+    setCardError('');
+    uploadedCardRef.current = { file: null, url: null };
+    let file_url;
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      ({ file_url } = await base44.integrations.Core.UploadFile({ file }));
+      if (!file_url) throw new Error('Upload returned no file URL');
+      uploadedCardRef.current = { file, url: file_url };
+    } catch (err) {
+      console.error('Business card upload failed:', err);
+      setCardState('upload_failed');
+      setCardError(describeCardUploadError(err));
+      setParsingUpload(false);
+      return;
+    }
+    try {
       const result = await base44.integrations.Core.InvokeLLM({
         prompt: `Extract the listing agent's contact details from this business card image. Return realtor_name, realtor_phone, realtor_email, and realtor_license_info (license # / brokerage). Use null for any field not visible.`,
         file_urls: [file_url],
@@ -514,12 +548,27 @@ export default function UploadPropertyModal({
         }));
         toast({ title: 'Business card parsed', description: 'Listing agent info filled in below.' });
       }
+      setCardState('ready');
     } catch (err) {
+      // The card itself is saved; only reading its text failed, so the realtor can carry on by hand.
       console.error('Business card parse failed:', err);
+      setCardState('read_failed');
       toast({ title: 'Could not parse business card', description: 'Enter agent details manually below.', variant: 'destructive' });
     } finally {
       setParsingUpload(false);
     }
+  };
+
+  const retryBusinessCard = () => {
+    if (businessCardFile) parseBusinessCard(businessCardFile);
+  };
+
+  const removeBusinessCard = () => {
+    setBusinessCardFile(null);
+    setBusinessCardPreview(null);
+    setCardState('idle');
+    setCardError('');
+    uploadedCardRef.current = { file: null, url: null };
   };
 
   const parseFlyer = async (file) => {
@@ -568,7 +617,7 @@ export default function UploadPropertyModal({
   const [detailsStep, setDetailsStep] = useState(1);
   const [setupError, setSetupError] = useState('');
   const [publishedListing, setPublishedListing] = useState(/** @type {null | { id?: string, title?: string, address?: string, price?: string, share_token?: string, realtor_share_count?: number, created_by_id?: string | null }} */null);
-  const [listingUrl, setListingUrl] = useState(showcase?.mls_link || initialListingUrl || '');
+  const [listingUrl, setListingUrl] = useState(showcase?.mls_link || initialListingUrl || initialDraftRef.current?.listingUrl || '');
   const [listingMeta, setListingMeta] = useState({
     mls_link: showcase?.mls_link || '',
     listed_date: showcase?.listed_date || null
@@ -656,6 +705,23 @@ export default function UploadPropertyModal({
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
+  // Draft autosave (new listings, this browser only). Stops once the listing is published.
+  useEffect(() => {
+    if (isEdit || publishedListing) return undefined;
+    const timer = setTimeout(() => saveDraft(draftKey, form, { listingUrl }), 600);
+    return () => clearTimeout(timer);
+  }, [form, listingUrl, isEdit, publishedListing, draftKey]);
+
+  const discardDraft = () => {
+    clearDraft(draftKey);
+    setForm((f) => ({
+      ...f, title: '', address: '', city: '', state: '', zip: '', description: '', price: '', beds: '', baths: '',
+      sqft: '', lat: '', lng: '', property_type: '', year_built: '', hoa_fee: '', estimated_monthly_payment: '',
+    }));
+    setListingUrl('');
+    setDraftRestored(false);
+  };
+
   const handleCoverPhotoError = () => {
     // First failure: try a hotlink-safe proxy. Keep the preview — don't wipe it.
     const current = thumbnailPreview;
@@ -682,7 +748,10 @@ export default function UploadPropertyModal({
 
   const resolveBusinessCardUrl = async () => {
     if (businessCardFile) {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: businessCardFile });
+      const cached = uploadedCardRef.current;
+      const file_url = cached.file === businessCardFile && cached.url
+        ? cached.url
+        : (await base44.integrations.Core.UploadFile({ file: businessCardFile })).file_url;
       if (isDemo) {
         setDemoBusinessCardUrl(file_url);
       } else if (isAuthenticated) {
@@ -1279,6 +1348,12 @@ export default function UploadPropertyModal({
   };
 
   const doPublish = async (alignPos) => {
+    if (cardState === 'upload_failed') {
+      setDetailsStep(1);
+      setSetupError('Your business card did not upload. Try again or remove it to continue.');
+      setPhase('details');
+      return;
+    }
     if (!businessCardPreview || !propertyInfoReady) {
       setDetailsStep(businessCardPreview ? 2 : 1);
       setSetupError(
@@ -1323,6 +1398,7 @@ export default function UploadPropertyModal({
       } :
       null;
       if (listing) {
+        if (!isEdit) clearDraft(draftKey);
         track('listing_published', { is_edit: Boolean(published?.isEdit), is_demo: isDemo, has_model: Boolean(published?.modelUrl) });
         setPublishedListing(listing);
         onPhaseChange?.('success');
@@ -1782,12 +1858,16 @@ export default function UploadPropertyModal({
         </div>
 
         <div className="flex-1 min-h-0 flex flex-col gap-4 p-4 overflow-y-auto overscroll-contain">
-          <div className={`shrink-0 flex items-start gap-3 p-3.5 rounded-xl text-sm ${embedded ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-300'}`}>
-            <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-500" />
-            <div className="min-w-0">
-              <p className="font-semibold">Upload successful</p>
-              <p className={`text-xs mt-1 ${embedded ? 'text-emerald-700/80' : 'text-emerald-300/80'}`}>
-                {publishedListing?.title || form.title || 'Your listing'} is live on the map.
+          {/* Daisy polish (8 Dec 2026): one calm card. "Live" line + the listing checklist with a 5-step bar.
+              The old green "Upload successful" title repeated the "Listing published" header above it. */}
+          <div data-testid="listing-live" className="shrink-0 overflow-hidden rounded-2xl border border-[#E4DCD2] bg-white">
+            <div className="flex items-start gap-3 px-4 py-3.5">
+              <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF5EF] text-[#1F5A3D]" aria-hidden="true">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <p className="min-w-0 text-[14px] leading-5 text-[#1A1A2E]">
+                <span className="sr-only">Upload successful. </span>
+                <span className="font-semibold">{publishedListing?.title || form.title || 'Your listing'}</span> is live on the map.
                 {publishedListing?.share_token &&
               <>
                     {' '}
@@ -1795,14 +1875,46 @@ export default function UploadPropertyModal({
                   href={buyerViewPath(publishedListing.share_token)}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline font-medium hover:opacity-80">
-                  
+                  className="font-semibold text-[#1A1A2E] underline decoration-[#CFC3B4] underline-offset-4 transition-colors duration-150 hover:decoration-[#1A1A2E]">
                       Open buyer view
                     </a>
                   </>
               }
               </p>
             </div>
+
+          {publishedListing ? (() => {
+            const check = listingChecklist({
+              title: publishedListing.title,
+              address: publishedListing.address,
+              price: publishedListing.price,
+              share_token: publishedListing.share_token,
+              thumbnail_url: publishedListing.thumbnail_url,
+              lat: Number.isFinite(spatialPosition.lat) ? spatialPosition.lat : form.lat,
+              lng: Number.isFinite(spatialPosition.lng) ? spatialPosition.lng : form.lng,
+            });
+            const left = check.items.filter((i) => !i.done);
+            return (
+              <div data-testid="listing-checklist" className="border-t border-[#E4DCD2] bg-[#FAF7F2] px-4 py-3.5 text-[14px] leading-5 text-[#1A1A2E]">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-semibold">{left.length ? `${check.done} of ${check.total} ready` : 'Everything is ready to share'}</p>
+                  <div className="hk-seg w-24 shrink-0" aria-hidden="true">
+                    {check.items.map((i) => <span key={i.key} data-done={i.done ? 'true' : 'false'} />)}
+                  </div>
+                </div>
+                {left.length ? (
+                  <ul className="mt-2 space-y-1.5">
+                    {left.map((i) => (
+                      <li key={i.key} className="flex items-start gap-2 text-[#5B5666]">
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#CFC3B4]" aria-hidden="true" />
+                        <span><span className="font-semibold text-[#1A1A2E]">{i.label}:</span> {i.hint}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            );
+          })() : null}
           </div>
 
           {/* One scroller (this content area): a nested scroller left the QR code in a tiny box on short screens. */}
@@ -1898,7 +2010,7 @@ export default function UploadPropertyModal({
                         </button>
                       </div>
                       {modelFile?.name?.endsWith('.zip') && zipModelEntry &&
-                  <p className="text-xs text-emerald-600 flex items-center gap-1.5">
+                  <p className="text-xs text-emerald-700 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden />
                     Found {zipModelEntry.ext.toUpperCase()} model with textures
                   </p>
@@ -1944,7 +2056,7 @@ export default function UploadPropertyModal({
                                 <span className="hidden sm:inline">
                                   <span className="font-medium text-primary">3D:</span> .glb, .gltf, .obj, .fbx, .spz<br />
                                   <span className="font-medium text-primary">CAD:</span> .dwg, .dxf, .rvt, .skp<br />
-                                  <span className="font-medium text-emerald-600">ZIP:</span> with textures
+                                  <span className="font-medium text-emerald-700">ZIP:</span> with textures
                                 </span>
                               </p>
                             </div>
@@ -2104,7 +2216,7 @@ export default function UploadPropertyModal({
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-black/[0.06] px-4 py-2.5 sm:px-5 sm:py-3.5">
           <div className="min-w-0">
-            <p className="mb-0.5 hidden text-[11px] font-semibold uppercase tracking-wide text-slate-400 sm:mb-0.5 sm:block sm:text-[12px]">
+            <p className="mb-0.5 hidden text-[11px] font-semibold uppercase tracking-wide text-slate-600 sm:mb-0.5 sm:block sm:text-[12px]">
               {isEdit ? 'Edit listing' : 'New listing'}
             </p>
             <h2
@@ -2130,11 +2242,27 @@ export default function UploadPropertyModal({
         </div>
         <ListingSetupProgress step={detailsStep} />
         <div key={detailsStep} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 sm:space-y-4 sm:px-5 sm:py-5">
+          {draftRestored && !isEdit ? (
+            <div role="status" data-testid="draft-restored" className="hk-note items-center [grid-template-columns:20px_minmax(0,1fr)_auto]">
+              <History aria-hidden="true" />
+              <p className="min-w-0">
+                <span className="font-semibold">We restored your saved home details.</span>{' '}
+                <span className="text-[#5B5666]">Saved on this device only.</span>
+              </p>
+              <button type="button" onClick={discardDraft} className="hk-link -my-2 shrink-0">
+                Start over
+              </button>
+            </div>
+          ) : null}
           {detailsStep === 1 ? (
             <ListingSetupDocuments
               businessCardPreview={businessCardPreview}
               flyers={flyers}
               parsingUpload={parsingUpload}
+              cardState={cardState}
+              cardError={cardError}
+              onRetryCard={retryBusinessCard}
+              onRemoveCard={removeBusinessCard}
               onBusinessCard={(file) => {
                 setBusinessCardFile(file);
                 setBusinessCardPreview(URL.createObjectURL(file));
@@ -2214,7 +2342,7 @@ export default function UploadPropertyModal({
               {setupError}
             </p>
           )}
-          {!setupError && detailsStep === 1 && !businessCardPreview && !parsingUpload ? (
+          {!setupError && detailsStep === 1 && !businessCardPreview && !parsingUpload && cardState !== 'upload_failed' ? (
             <p role="status" className="px-1 text-[13px] leading-snug text-slate-500" data-testid="step1-hint">
               Continue unlocks once your business card is added.
             </p>
@@ -2236,13 +2364,13 @@ export default function UploadPropertyModal({
                 setSetupError('');
               }
             }}
-            className="min-h-12 rounded-full px-5 text-[15px] font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-50"
+            className="min-h-12 rounded-full px-5 text-[15px] font-semibold text-slate-600 hover:text-slate-800 disabled:opacity-50"
           >
             {detailsStep === 1 ? 'Cancel' : 'Back'}
           </button>
           <button
             type="button"
-            disabled={parsing || parsingUpload || (detailsStep === 1 ? !businessCardPreview : !propertyInfoReady)}
+            disabled={parsing || parsingUpload || (detailsStep === 1 ? cardStepBlocked({ preview: businessCardPreview, state: cardState }) : !propertyInfoReady)}
             onClick={() => {
               setSetupError('');
               if (detailsStep === 1) setDetailsStep(2);

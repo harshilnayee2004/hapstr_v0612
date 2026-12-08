@@ -30,6 +30,9 @@ import {
 import { listListingBuyers } from "@/lib/listListingBuyers";
 import { getGuestClaimId, ensureGuestClaim } from "@/lib/guestClaim";
 
+/** One shared cache entry for buyer activity, so every page reuses the same request. */
+const LISTING_BUYER_ACTIVITY_KEY = (userId) => ["listing-buyer-activity", userId];
+
 export function useWorkspaceShowcases() {
   const { isDemo } = useWorkspaceMode();
   const { user, isAuthenticated, isLoadingAuth = false } = useAuth();
@@ -155,9 +158,6 @@ export function useWorkspaceBuyerLeads(options = {}) {
     isLoading: showcasesLoading = false,
   } = useWorkspaceShowcases();
 
-  const showcaseIds = (showcases || []).map((s) => s?.id).filter(Boolean);
-  const showcaseIdsKey = showcaseIds.join(",");
-
   useEffect(() => {
     if (!user?.id || isDemo) return;
     return base44.entities.BuyerLead.subscribe(() => {
@@ -165,11 +165,14 @@ export function useWorkspaceBuyerLeads(options = {}) {
     });
   }, [user?.id, isDemo, qc]);
 
-  // Buyer activity is created by buyers; join via the realtor's listing IDs.
+  // Buyer activity is created by buyers; the server joins it via the caller's own listings.
+  // It no longer waits for the Showcase list: with no ids the function returns every owned
+  // listing's activity, and the result is scoped to the visible listings below. That makes
+  // this read run in parallel with the listings and messages reads (one round trip fewer).
   const activityQuery = useQuery({
-    queryKey: ["listing-buyer-activity", user?.id, showcaseIdsKey],
-    queryFn: () => listListingBuyers({ showcase_ids: showcaseIds }),
-    enabled: !!user?.id && !isDemo && !showcasesAreMock && !showcasesLoading,
+    queryKey: LISTING_BUYER_ACTIVITY_KEY(user?.id),
+    queryFn: () => listListingBuyers(),
+    enabled: !!user?.id && !isDemo,
   });
 
   const demoLeads = useMemo(
@@ -236,15 +239,12 @@ export function useClassicWorkspaceComments() {
 export function useClassicWorkspaceInvites() {
   const { isDemo } = useWorkspaceMode();
   const user = useCurrentUser();
-  const { data: showcases = [], usingMockData: showcasesAreMock = false } = useWorkspaceShowcases();
-  const showcaseIdsKey = (showcases || []).map((s) => s?.id).filter(Boolean).join(",");
+  const { usingMockData: showcasesAreMock = false } = useWorkspaceShowcases();
 
   const query = useQuery({
-    queryKey: ["listing-buyer-activity", user?.id, showcaseIdsKey],
-    queryFn: () => listListingBuyers({
-      showcase_ids: (showcases || []).map((s) => s?.id).filter(Boolean),
-    }),
-    enabled: !!user?.id && !isDemo && !showcasesAreMock,
+    queryKey: LISTING_BUYER_ACTIVITY_KEY(user?.id),
+    queryFn: () => listListingBuyers(),
+    enabled: !!user?.id && !isDemo,
   });
 
   if (isDemo || showcasesAreMock) {

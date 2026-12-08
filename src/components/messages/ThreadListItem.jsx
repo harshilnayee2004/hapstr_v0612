@@ -26,7 +26,7 @@ export default function ThreadListItem({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-colors ${
+      className={`w-full flex min-h-[64px] items-center gap-3 px-3 py-3 rounded-xl text-left transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1A1A2E] ${
         // Daisy fix: on phones the list is its own screen, so no row should look pre-selected.
         active ? "border border-transparent sm:bg-primary/10 sm:border-primary/30 hover:bg-secondary/60" : "hover:bg-secondary/60 border border-transparent"
       }`}
@@ -59,28 +59,28 @@ export default function ThreadListItem({
             {displayName}
           </p>
           {waiting && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium shrink-0">
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-[#F0D9B5] bg-[#FFF8EC] px-2 text-[12px] font-semibold leading-none text-[#8A4B08]">
               Waiting
             </span>
           )}
           <span className="ml-auto flex items-center gap-1.5 shrink-0">
             {timeLabel ? (
-              <span className="text-[10px] text-muted-foreground tabular-nums">{timeLabel}</span>
+              <span className="text-[12px] text-muted-foreground tabular-nums">{timeLabel}</span>
             ) : null}
             {unreadCount > 0 ? (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center tabular-nums">
+              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-[12px] font-bold leading-none text-primary-foreground flex items-center justify-center tabular-nums">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             ) : null}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
+        {subtitle ? <p className="text-xs text-muted-foreground truncate">{subtitle}</p> : null}
         {lastMessage ? (
-          <p className={`text-xs truncate mt-0.5 ${unreadCount > 0 ? "text-foreground/80 font-medium" : "text-muted-foreground/70"}`}>
+          <p className={`text-xs truncate mt-0.5 ${unreadCount > 0 ? "text-foreground/80 font-medium" : "text-muted-foreground"}`}>
             {lastMessage}
           </p>
         ) : (
-          <p className="text-xs text-muted-foreground/60 truncate mt-0.5">No messages yet</p>
+          <p className="text-xs text-muted-foreground truncate mt-0.5">No messages yet</p>
         )}
       </div>
     </button>

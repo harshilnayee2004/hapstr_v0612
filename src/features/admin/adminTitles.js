@@ -30,6 +30,8 @@ export function adminTitleLabel(pathname = '') {
   const path = String(pathname).split(/[?#]/)[0].replace(/\/+$/, '') || '/admin';
   if (Object.prototype.hasOwnProperty.call(LABELS, path)) return LABELS[path];
   if (/^\/admin\/users\/.+/.test(path)) return 'User profile';
+  // Redirects (/admin/ai, /admin/heatmap) never reach the title; anything else under /admin is a 404.
+  if (/^\/admin\/.+/.test(path)) return 'Page not found';
   return null;
 }
 

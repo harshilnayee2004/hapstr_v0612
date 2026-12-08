@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { X, Copy, Check, Mail, Plus, Send, Loader2, Share2, QrCode, Printer, ImagePlus, ChevronDown } from 'lucide-react';
+import { X, Copy, Check, Mail, Plus, Send, Loader2, Share2, QrCode, Printer, Download, ImagePlus, ChevronDown } from 'lucide-react';
 import QRCode from 'qrcode';
+import { isImageDataUrl, qrFileName } from '@/lib/qrDownload';
 import { base44 } from '@/api/base44Client';
 import { track } from '@/lib/analytics';
 import { buyerViewUrl } from '@/lib/buyerViewNavigation';
@@ -370,6 +371,18 @@ export function ShareShowcasePanel({ showcase, onClose, showClose = false, compa
     setTimeout(() => { w.print(); }, 250);
   };
 
+  // Saves the QR image on this device. Built from the on-screen data URL: no network call.
+  const downloadQr = ({ dataUrl, label } = {}) => {
+    if (!isImageDataUrl(dataUrl)) return;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = qrFileName({ label, token: showcase?.share_token, address: showcase?.address });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    track('share_qr_downloaded', { showcase_id: showcase?.id });
+  };
+
   const shareQr = async ({ dataUrl, url, label } = {}) => {
     if (!dataUrl || !url) return;
     const shareTitle = `${headline || 'Property Showcase'} — ${label || 'QR Code'}`;
@@ -409,25 +422,20 @@ export function ShareShowcasePanel({ showcase, onClose, showClose = false, compa
 
   const renderQrCard = (entry) => (
     <div key={entry.id} style={{ padding: '16px', borderRadius: '16px', background: SURFACE, border: `1px solid ${BORDER}`, textAlign: 'center' }}>
-      <p style={{ fontSize: '11px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 2px' }}>{entry.label}</p>
+      <p style={{ fontSize: '12px', fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 2px' }}>{entry.label}</p>
       <p style={{ fontSize: '12px', color: MUTED, margin: '0 0 10px' }}>{entry.hint}</p>
       <img src={entry.dataUrl} alt={`QR code — ${entry.label}`} style={{ width: '200px', height: '200px', borderRadius: '12px', margin: '0 auto 12px', display: 'block', border: `1px solid ${BORDER}` }} />
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <button
-          type="button"
-          onClick={() => printQr(entry)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '10px 12px', borderRadius: '12px', background: '#FFFFFF', border: `1px solid ${BORDER}`, color: INK, fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#EEF2F7'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#FFFFFF'; }}
-        >
-          <Printer size={14} /> Print
+      {/* Daisy polish (8 Dec 2026): one primary (Share) on its own row, Print and Download as quiet
+          equals below. Shared .hk-btn look: 44px on phones, 40px from 640px, focus ring, 150ms hover. */}
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => shareQr(entry)} className="hk-btn hk-btn-primary col-span-2 px-3">
+          <Share2 size={16} aria-hidden="true" /> Share
         </button>
-        <button
-          type="button"
-          onClick={() => shareQr(entry)}
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '10px 12px', borderRadius: '12px', background: INK, border: 'none', color: 'white', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
-        >
-          <Share2 size={14} /> Share
+        <button type="button" onClick={() => printQr(entry)} className="hk-btn px-3">
+          <Printer size={16} aria-hidden="true" /> Print
+        </button>
+        <button type="button" onClick={() => downloadQr(entry)} aria-label="Download QR code image" className="hk-btn px-3">
+          <Download size={16} aria-hidden="true" /> Download
         </button>
       </div>
     </div>

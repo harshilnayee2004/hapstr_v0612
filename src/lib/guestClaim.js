@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { restoreClaimedAlbums } from '@/lib/guestTourProgress';
+import { clearClaimStatus, getClaimStatus, isClaimDue, recordClaimFailure, recordClaimSuccess } from '@/lib/guestClaimStatus';
 
 const STORAGE_KEY = 'hapstr-guest-claim-token';
 const CLAIMED_FLAG_KEY = 'hapstr-guest-claim-done';
@@ -75,11 +76,21 @@ export async function getGuestClaimId() {
   return hashClaimToken(token);
 }
 
+function claimStore() {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Transfer guest showcases to the authenticated user via service-role claimAssets.
- * Clears the local claim token on success.
+ * Clears the local claim token only on success. On any failure (for example the backend is not ready and
+ * answers HTTP 400) the guest token and local folders are kept, the failure is remembered with a growing
+ * delay, and a pending result is returned instead of throwing. Pass { force: true } to retry now.
  */
-export async function claimGuestAssets() {
+export async function claimGuestAssets({ force = false } = {}) {
   const token = getGuestClaimToken();
   if (!token) return { skipped: true, transferred_count: 0 };
 
@@ -91,8 +102,19 @@ export async function claimGuestAssets() {
     // ignore
   }
 
-  const res = await base44.functions.invoke('guest/claimAssets', { claim_token: token });
-  const data = res?.data || res;
+  const store = claimStore();
+  if (!force && store && !isClaimDue(store, 'assets')) {
+    return { skipped: true, deferred: true, pending: true, transferred_count: 0 };
+  }
+
+  let data;
+  try {
+    const res = await base44.functions.invoke('guest/claimAssets', { claim_token: token });
+    data = res?.data || res;
+  } catch (err) {
+    if (store) recordClaimFailure(store, 'assets', err);
+    return { error: 'claim_failed', pending: true, status: err?.status ?? err?.originalError?.response?.status ?? null };
+  }
 
   if (data && !data.error) {
     try {
@@ -105,8 +127,35 @@ export async function claimGuestAssets() {
     } catch {
       // ignore
     }
-    clearGuestClaim();
+    if (store) recordClaimSuccess(store, 'assets');
+    // Keep the guest token while the folder claim is still waiting to be retried: without it the folders
+    // on the server could no longer be linked to this account.
+    if (!store || !getClaimStatus(store).pending) {
+      clearGuestClaim();
+      if (store) clearClaimStatus(store);
+    }
+    return data;
   }
 
-  return data;
+  if (store) recordClaimFailure(store, 'assets', { status: null });
+  return { ...(data || {}), error: data?.error || 'claim_failed', pending: true };
+}
+
+/**
+ * Once the assets claim has gone through in this tab and no folder claim is waiting, the local guest token
+ * has done its job and can be dropped. Safe to call repeatedly.
+ */
+export function finalizeGuestClaimIfDone() {
+  const token = getGuestClaimToken();
+  const store = claimStore();
+  if (!token || !store) return false;
+  try {
+    if (sessionStorage.getItem(CLAIMED_FLAG_KEY) !== token) return false;
+  } catch {
+    return false;
+  }
+  if (getClaimStatus(store).pending) return false;
+  clearGuestClaim();
+  clearClaimStatus(store);
+  return true;
 }

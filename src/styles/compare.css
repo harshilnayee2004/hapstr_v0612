@@ -62,3 +62,11 @@
   .cmp-card:hover { transform: none !important; }
   .cmp .animate-pulse { animation: none !important; }
 }
+
+/* Daisy polish 8 Dec: cream runs to the bottom of the scroller even when the page is short
+   (the shell column was showing its grey #F8FAFC under a 1-home view). */
+.hs-shell:has(.cmp) .hs-column { background: #FAF7F2; }
+
+/* "Ask your realtor" panel opens with the same calm 200ms rise. */
+.cmp-ask { animation: cmp-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .cmp-ask { animation: none; } }

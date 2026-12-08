@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, MessageSquare, Plus, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, MessageSquare, Plus, RotateCw, Search, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import IntentBadge from "@/components/IntentBadge";
 import ThreadListItem from "@/components/messages/ThreadListItem";
@@ -15,6 +15,7 @@ import {
 } from "@/hooks/useWorkspaceData";
 import { useWorkspaceMode } from "@/hooks/useWorkspaceMode";
 import { defaultContentForMedia } from "@/lib/messageMedia";
+import { THREAD_FILTERS, filterThreads } from "@/lib/realtorThreadFilters";
 import { scopeThreadsToShowcase, selectActiveThread } from "@/lib/messageThreadSelection";
 import {
   formatMessageTime,
@@ -32,6 +33,8 @@ export default function Messages() {
   const [demoMessages, setDemoMessages] = useState(null);
   const [composeOpen, setComposeOpen] = useState(false);
   const [composeQuery, setComposeQuery] = useState("");
+  const [threadQuery, setThreadQuery] = useState("");
+  const [threadFilter, setThreadFilter] = useState("all");
 
   const showcaseParam = searchParams.get("showcase");
   const buyerParam = (searchParams.get("buyer") || searchParams.get("email") || "").toLowerCase();
@@ -87,9 +90,16 @@ export default function Messages() {
   // ?showcase= scopes the whole screen to that listing: its threads or an empty state, never another listing's.
   const threads = useMemo(() => scopeThreadsToShowcase(allThreads, showcaseParam), [allThreads, showcaseParam]);
 
+  // Search / filter only changes the list; the open conversation is chosen from `threads`.
+  const visibleThreads = useMemo(
+    () => filterThreads(threads, { query: threadQuery, filter: threadFilter }),
+    [threads, threadQuery, threadFilter],
+  );
+  const showThreadTools = threads.length >= 3 || threadQuery !== "" || threadFilter !== "all";
+
   const grouped = useMemo(() => {
     const map = new Map();
-    for (const t of threads) {
+    for (const t of visibleThreads) {
       const pid = t.showcase?.id || t.lead.showcase_id || "unknown";
       if (!map.has(pid)) {
         map.set(pid, {
@@ -103,7 +113,7 @@ export default function Messages() {
       map.get(pid).threads.push(t);
     }
     return Array.from(map.values());
-  }, [threads]);
+  }, [visibleThreads]);
 
   useEffect(() => {
     if (!showcaseParam || !buyerParam) return;
@@ -212,6 +222,39 @@ export default function Messages() {
           <span className="hidden sm:inline">New</span>
         </button>
       </div>
+      {showThreadTools && !loading && !loadFailed ? (
+        <div className="shrink-0 space-y-2 border-b border-[#E4DCD2] px-3 pb-2 pt-3" data-testid="thread-tools">
+          <div className="hk-field">
+            <Search className="hk-field-icon" aria-hidden />
+            <input
+              type="search"
+              value={threadQuery}
+              onChange={(e) => setThreadQuery(e.target.value)}
+              aria-label="Search conversations"
+              placeholder="Search buyers or addresses"
+              className={`hk-input ${threadQuery ? "hk-has-clear" : ""}`}
+            />
+            {threadQuery ? (
+              <button type="button" onClick={() => setThreadQuery("")} aria-label="Clear search" className="hk-clear">
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+          <div role="group" aria-label="Filter conversations" className="hk-chips">
+            {THREAD_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={threadFilter === f.id}
+                onClick={() => setThreadFilter(f.id)}
+                className="hk-chip"
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {partialFail ? (
         <div role="alert" className="mx-2 mt-2 flex items-center gap-2 rounded-xl border border-[#F3D4D4] bg-[#FEF2F2] px-3 py-2 text-[13px] text-[#7F1D1D]">
           <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" aria-hidden />
@@ -229,56 +272,59 @@ export default function Messages() {
         {loading ? (
           <MessageListSkeleton />
         ) : loadFailed ? (
-          <div className="text-center py-14 px-4" role="alert">
-            <MessageSquare className="w-8 h-8 mx-auto mb-3 text-muted-foreground/30" />
-            <p className="text-sm font-medium text-foreground">Couldn&apos;t load your messages</p>
-            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">Check your connection and try again.</p>
-            <button
-              type="button"
-              onClick={() => { refetchShowcases?.(); refetch?.(); }}
-              className="tap44 mt-4 inline-flex min-h-[44px] items-center rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground"
-            >
-              Retry
-            </button>
+          <div className="hk-empty hk-plain" role="alert">
+            <span className="hk-empty-icon text-[#A3231B]" aria-hidden><AlertTriangle className="h-4 w-4" /></span>
+            <p className="hk-empty-title">Couldn&apos;t load your messages</p>
+            <p className="hk-empty-body">Your chats are safe. Check your connection and try again.</p>
+            <div className="hk-empty-actions">
+              <button type="button" onClick={() => { refetchShowcases?.(); refetch?.(); }} className="hk-btn">
+                <RotateCw className="h-4 w-4" aria-hidden />
+                Retry
+              </button>
+            </div>
           </div>
         ) : threads.length === 0 ? (
-          <div className="text-center py-14 px-4">
-            <MessageSquare className="w-8 h-8 mx-auto mb-3 text-muted-foreground/30" />
-            <p className="text-sm font-medium text-foreground">{showcaseParam ? "No conversations for this listing yet" : "No messages yet"}</p>
-            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+          <div className="hk-empty hk-plain">
+            <span className="hk-empty-icon" aria-hidden><MessageSquare className="h-4 w-4" /></span>
+            <p className="hk-empty-title">{showcaseParam ? "No conversations for this listing yet" : "No messages yet"}</p>
+            <p className="hk-empty-body">
               {showcaseParam ? "Buyers who message about this listing will appear here." : "Buyers who visit your open houses will appear here."}
             </p>
-            {showcaseParam ? (
-              <Link to="/app/messages" className="mt-3 block text-xs font-medium text-primary hover:underline">
-                View all conversations
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setComposeOpen(true)}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Start a conversation
-            </button>
-            <Link
-              to="/app/open-houses"
-              className="mt-3 block text-xs font-medium text-primary hover:underline"
-            >
-              Open house activity
-            </Link>
+            <div className="hk-empty-actions flex-col items-center">
+              <button type="button" onClick={() => setComposeOpen(true)} className="hk-btn hk-btn-primary">
+                <Plus className="h-4 w-4" aria-hidden />
+                Start a conversation
+              </button>
+              {showcaseParam ? (
+                <Link to="/app/messages" className="hk-link">View all conversations</Link>
+              ) : (
+                <Link to="/app/open-houses" className="hk-link">Open house activity</Link>
+              )}
+            </div>
+          </div>
+        ) : visibleThreads.length === 0 ? (
+          <div className="hk-empty hk-plain" data-testid="no-thread-match">
+            <span className="hk-empty-icon" aria-hidden><Search className="h-4 w-4" /></span>
+            <p className="hk-empty-title">No conversations match</p>
+            <p className="hk-empty-body">Try another name or address.</p>
+            <div className="hk-empty-actions">
+              <button type="button" onClick={() => { setThreadQuery(""); setThreadFilter("all"); }} className="hk-btn">
+                Clear search and filter
+              </button>
+            </div>
           </div>
         ) : (
           grouped.map((group) => (
             <div key={group.propertyId} className="space-y-1">
-              <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground truncate">
+              <p className="truncate px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.04em] text-[#5B5666]">
                 {group.address || group.title}
               </p>
               {group.threads.map((t) => (
                 <ThreadListItem
                   key={t.key}
                   name={t.lead.lead_name || t.lead.email}
-                  subtitle={t.showcase?.address || t.showcase?.title || t.lead.property_viewed || "Property"}
+                  // Daisy polish: the group header above already names the home, so each row skips the repeat.
+                  subtitle={(t.showcase?.address || t.showcase?.title) === (group.address || group.title) ? null : (t.showcase?.address || t.showcase?.title || t.lead.property_viewed || "Property")}
                   photoUrl={null}
                   lastMessage={t.lastMessage}
                   timeLabel={formatMessageTime(t.lastAt)}

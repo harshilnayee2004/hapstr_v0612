@@ -25,6 +25,7 @@ function ThFilter({ label, active, children }) {
           <PopoverTrigger asChild>
             <button
               type="button"
+              aria-label={`Filter ${label}`}
               className={`p-0.5 rounded hover:bg-secondary/80 transition-colors ${active ? "text-primary" : "text-muted-foreground/50 hover:text-muted-foreground"}`}
             >
               <ListFilter className="w-3 h-3" />

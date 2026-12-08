@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, UserPlus, Home, MapPin, ChevronDown, ChevronUp, MessageSquare, Send, Reply, Loader2, Paperclip, Plus } from 'lucide-react';
+import { X, UserPlus, Home, MapPin, ChevronDown, ChevronUp, MessageSquare, Reply, Loader2 } from 'lucide-react';
 import InviteModal from '../workspace/InviteModal';
 import ParticipantsBar from '../workspace/ParticipantsBar';
 import PinRecipientMenu from '../workspace/PinRecipientMenu';

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, Home, MoreHorizontal, Search } from 'lucide-react';
+import { ExternalLink, Home, MoreHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,15 +24,18 @@ import {
   AdminConfirmButton,
   AdminEmptyState,
   AdminErrorState,
+  AdminExportButton,
   AdminPageHeader,
+  AdminSearchInput,
   AdminSortHeader,
   AdminStatusBadge,
   AdminTablePagination,
   AdminTableShell,
+  AdminUpdatedAt,
 } from '@/features/admin/components/AdminPrimitives';
 
 function formatUploaded(iso) {
-  if (!iso) return '—';
+  if (!iso || Number.isNaN(new Date(iso).getTime())) return '—';
   return new Date(iso).toLocaleString(undefined, {
     year: 'numeric',
     month: '2-digit',
@@ -112,6 +115,20 @@ function ListingRowActions({ isProduction, onAction, large = false }) {
   );
 }
 
+/** Moderation is not wired to live data, so on live data the menu is replaced by a plain dash. */
+function NoRowActions({ large = false }) {
+  return (
+    <span
+      tabIndex={0}
+      data-tip="Listing moderation is not connected to live data yet"
+      aria-label="No actions available: listing moderation is not connected to live data yet"
+      className={`hk-tip ${large ? 'h-11 w-11' : 'h-8 w-8'} items-center justify-center text-ds-text-3`}
+    >
+      —
+    </span>
+  );
+}
+
 function ListingUrlCell({ url }) {
   if (!url) return <span className="text-muted-foreground">—</span>;
   const short = url.replace(/^https?:\/\//i, '').slice(0, 42);
@@ -131,7 +148,7 @@ function ListingUrlCell({ url }) {
 }
 
 export default function AdminListingsPage() {
-  const { data: listings = [], isLoading, isError, refetch } = useAdminListings();
+  const { data: listings = [], isLoading, isError, refetch, dataUpdatedAt, isFetching } = useAdminListings();
   const { isProduction } = useAdminDashboardMode();
   const [source, setSource] = useState('all');
 
@@ -144,8 +161,25 @@ export default function AdminListingsPage() {
     pageSize: 8,
     defaultSortKey: 'createdAt',
     defaultSortDir: 'desc',
-    getSearchText: (l) => `${l.address} ${l.owner} ${l.source} ${l.listingUrl || ''}`,
+    getSearchText: (l) => `${l.address || ''} ${l.owner || ''} ${l.source || ''} ${l.status || ''} ${l.listingUrl || ''}`,
   });
+
+  const exportRows = table.selectedCount > 0
+    ? table.viewRows.filter((l) => table.selectedIds.has(l.id))
+    : table.viewRows;
+  const exportColumns = [
+    { label: 'Address', key: 'address' },
+    { label: 'Owner', key: 'owner' },
+    { label: 'Source', key: 'source' },
+    { label: 'Status', key: 'status' },
+    { label: 'Created', get: (l) => (l.createdAt ? new Date(l.createdAt) : '') },
+    { label: 'Views', key: 'views' },
+    { label: 'Shares', key: 'shares' },
+    { label: 'Favorites', key: 'favorites' },
+    { label: 'AI summary', get: (l) => (l.aiSummaryGenerated ? 'yes' : 'no') },
+    { label: 'Listing URL', key: 'listingUrl' },
+    { label: 'Sample', get: (l) => (l.isSample ? 'yes' : 'no') },
+  ];
 
   const act = (title) => toast({
     title,
@@ -163,34 +197,46 @@ export default function AdminListingsPage() {
             ? 'Every published listing on the platform, with views, shares and favourites.'
             : 'Demo inventory synced with the realtor portal — Crystyl Ranch, 55 Water St, and 75 Park Lane South.'
         }
-        actions={table.selectedCount > 0 ? (
-          <AdminConfirmButton
-            label={`Hide ${table.selectedCount} selected`}
-            title="Hide selected listings?"
-            description="Selected listings will be hidden from buyers until approved again."
-            confirmLabel="Hide"
-            className="adm-btn adm-btn-sm adm-btn-danger"
-            onConfirm={() => {
-              act(`Hidden ${table.selectedCount} listings`);
-              table.clearSelection();
-            }}
-          />
-        ) : null}
+        actions={(
+          <div className="flex flex-wrap items-center gap-3">
+            <AdminUpdatedAt updatedAt={dataUpdatedAt} onRefresh={() => refetch()} refreshing={isFetching} />
+            <AdminExportButton
+              name={table.selectedCount > 0 ? 'listings-selected' : 'listings'}
+              columns={exportColumns}
+              rows={exportRows}
+            />
+            {table.selectedCount > 0 ? (
+              <>
+                <span className="text-[12px] font-semibold text-ds-text-2">{table.selectedCount} selected</span>
+                <button type="button" className="adm-btn adm-btn-sm adm-press" onClick={table.clearSelection}>Clear</button>
+                <AdminConfirmButton
+                  label={`Hide ${table.selectedCount} selected`}
+                  title="Hide selected listings?"
+                  description="Selected listings will be hidden from buyers until approved again."
+                  confirmLabel="Hide"
+                  className="adm-btn adm-btn-sm adm-btn-danger"
+                  disabled={isProduction}
+                  disabledReason="Hiding listings is not connected to live data yet."
+                  onConfirm={() => {
+                    act(`Hidden ${table.selectedCount} listings`);
+                    table.clearSelection();
+                  }}
+                />
+              </>
+            ) : null}
+          </div>
+        )}
       />
       {isError ? <AdminErrorState title="Couldn't load listings" onRetry={() => refetch()} /> : (
       <AdminTableShell
         toolbar={(
           <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ds-text-3" aria-hidden />
-              <input
-                value={table.search}
-                onChange={(e) => table.setSearch(e.target.value)}
-                placeholder="Search listings…"
-                aria-label="Search listings"
-                className="adm-input pl-9"
-              />
-            </div>
+            <AdminSearchInput
+              value={table.search}
+              onChange={table.setSearch}
+              placeholder="Search address, owner, URL…"
+              label="Search listings"
+            />
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
@@ -244,7 +290,7 @@ export default function AdminListingsPage() {
                 </p>
                 {listing.listingUrl ? <div className="mt-1"><ListingUrlCell url={listing.listingUrl} /></div> : null}
               </div>
-              <ListingRowActions isProduction={isProduction} onAction={act} large />
+              {isProduction ? <NoRowActions large /> : <ListingRowActions isProduction={isProduction} onAction={act} large />}
             </div>
           ))}
         </div>
@@ -265,9 +311,15 @@ export default function AdminListingsPage() {
               <th className="text-left px-4 py-3">
                 <AdminSortHeader label="Listing" sortKey="address" activeKey={table.sortKey} sortDir={table.sortDir} onSort={table.toggleSort} />
               </th>
-              <th className="text-left px-4 py-3">Owner</th>
-              <th className="text-left px-4 py-3">Source</th>
-              <th className="text-left px-4 py-3">Status</th>
+              <th className="text-left px-4 py-3">
+                <AdminSortHeader label="Owner" sortKey="owner" activeKey={table.sortKey} sortDir={table.sortDir} onSort={table.toggleSort} />
+              </th>
+              <th className="text-left px-4 py-3">
+                <AdminSortHeader label="Source" sortKey="source" activeKey={table.sortKey} sortDir={table.sortDir} onSort={table.toggleSort} />
+              </th>
+              <th className="text-left px-4 py-3">
+                <AdminSortHeader label="Status" sortKey="status" activeKey={table.sortKey} sortDir={table.sortDir} onSort={table.toggleSort} />
+              </th>
               <th className="text-left px-4 py-3">
                 <AdminSortHeader label="Views" sortKey="views" activeKey={table.sortKey} sortDir={table.sortDir} onSort={table.toggleSort} />
               </th>
@@ -332,7 +384,7 @@ export default function AdminListingsPage() {
                 <td className="px-4 py-3">{listing.aiSummaryGenerated ? 'Yes' : 'No'}</td>
                 <td className="px-4 py-3"><ListingUrlCell url={listing.listingUrl} /></td>
                 <td className="w-14 px-2 py-0 align-middle">
-                  <ListingRowActions isProduction={isProduction} onAction={act} />
+                  {isProduction ? <NoRowActions /> : <ListingRowActions isProduction={isProduction} onAction={act} />}
                 </td>
               </tr>
             ))}

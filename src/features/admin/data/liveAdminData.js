@@ -123,14 +123,14 @@ function mapEntityUser(u) {
   };
 }
 
-export async function fetchLiveAdminUsers() {
+async function loadAdminUsers() {
   const primary = await withTimeout(
     base44.functions.invoke('admin/listPlatformUsers', {}),
     8_000,
     'listPlatformUsers',
   );
   const users = primary.value?.data?.users;
-  if (Array.isArray(users)) return await filterAdminRecords(users);
+  if (Array.isArray(users)) return { users: await filterAdminRecords(users), failed: false };
 
   // Fallback when the function is undeployed / 403 / slow — still fill the Users table.
   const fallback = await withTimeout(
@@ -139,9 +139,21 @@ export async function fetchLiveAdminUsers() {
     'User.list',
   );
   if (Array.isArray(fallback.value) && fallback.value.length) {
-    return await filterAdminRecords(fallback.value.map(mapEntityUser));
+    return { users: await filterAdminRecords(fallback.value.map(mapEntityUser)), failed: false };
   }
-  return [];
+  // Both sources errored or timed out: that is "unavailable", not "no users".
+  return { users: [], failed: !primary.ok && !fallback.ok };
+}
+
+export async function fetchLiveAdminUsers() {
+  return (await loadAdminUsers()).users;
+}
+
+/** Same list, but throws when both sources failed, so the Users page can show an error with Retry instead of "No users yet". */
+export async function fetchLiveAdminUsersStrict() {
+  const { users, failed } = await loadAdminUsers();
+  if (failed) throw new Error('Users are unavailable');
+  return users;
 }
 
 const POSTHOG_GEO_LINKS = {
@@ -369,9 +381,11 @@ export async function fetchLiveAdminVisitors() {
   }
 }
 
-export async function fetchLiveAdminListings() {
+export async function fetchLiveAdminListings({ strict = false } = {}) {
   const [showcases, leads] = await Promise.all([
-    safeList('Showcase', () => base44.entities.Showcase.list('-created_date', 500)),
+    strict
+      ? base44.entities.Showcase.list('-created_date', 500).then((rows) => filterAdminRecords(Array.isArray(rows) ? rows : []))
+      : safeList('Showcase', () => base44.entities.Showcase.list('-created_date', 500)),
     safeList('BuyerLead', () => base44.entities.BuyerLead.list('-created_date', 500)),
   ]);
 

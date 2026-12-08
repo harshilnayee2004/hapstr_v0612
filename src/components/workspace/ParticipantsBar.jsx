@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Users, UserPlus, Palette, Crown } from 'lucide-react';
+import { Palette, Crown } from 'lucide-react';
 
 const AVATAR_COLORS = ['bg-blue-500', 'bg-purple-500', 'bg-emerald-500', 'bg-orange-500', 'bg-pink-500', 'bg-cyan-500'];
 function avatarColor(name) {
