@@ -131,19 +131,33 @@ export function formatStateLabel(stateCode) {
   return STATE_NAMES[stateCode] || stateCode;
 }
 
-function formatRealtorName(showcase) {
-  if (showcase?.realtor_name) return showcase.realtor_name;
-  if (showcase?.created_by && !showcase.created_by.includes('@')) return showcase.created_by;
-  const email = showcase?.created_by;
-  if (email?.includes('@')) {
-    return email
-      .split('@')[0]
+/** Text that is really "no value": null, "null", "undefined", "NaN", "n/a", "-" ... */
+export function cleanText(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.trim();
+  if (!text || /^(null|undefined|nan|none|n\/a|na|-|—)$/i.test(text)) return '';
+  return text;
+}
+
+/** The agent's real name, or '' when the data has none (never "null"). */
+export function agentDisplayName(showcase) {
+  const named = cleanText(showcase?.realtor_name);
+  if (named) return named;
+  const createdBy = cleanText(showcase?.created_by);
+  if (createdBy && !createdBy.includes('@')) return createdBy;
+  if (createdBy.includes('@')) {
+    const fromEmail = cleanText(createdBy.split('@')[0])
       .split(/[._-]/)
       .filter(Boolean)
       .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
+    if (fromEmail) return fromEmail;
   }
-  return 'Your agent';
+  return '';
+}
+
+function formatRealtorName(showcase) {
+  return agentDisplayName(showcase) || 'Your agent';
 }
 
 function getRealtorKey(showcase) {
@@ -440,6 +454,11 @@ export function showcaseToCardListing(showcase) {
   };
 }
 
+/** Card image for the saved-cards page: a real card/photo or null (never a stock map). */
+function resolveSavedCardImageUrl(showcase) {
+  return cleanText(showcase?.business_card_url) || getDemoBusinessCardUrl() || null;
+}
+
 export function buildSavedListingCards(wallet, showcases = [], leads = []) {
   const store = normalizeWalletStore(wallet);
   const leadByShowcase = new Map(leads.map((lead) => [lead.showcase_id, lead]));
@@ -451,13 +470,16 @@ export function buildSavedListingCards(wallet, showcases = [], leads = []) {
       if (!showcase) return null;
       const lead = leadByShowcase.get(entry.showcaseId);
       const location = parseShowcaseLocation(showcase.address);
+      const brokerage = cleanText(showcase.realtor_brokerage) || cleanText(showcase.brokerage) || '';
       return {
         showcaseId: entry.showcaseId,
         realtorId: entry.realtorId || getRealtorIdFromShowcase(showcase),
-        realtorName: formatRealtorName(showcase),
-        businessCardUrl: resolveBusinessCardUrl(showcase),
+        realtorName: agentDisplayName(showcase) || brokerage || 'Unknown agent',
+        hasAgentName: Boolean(agentDisplayName(showcase)),
+        brokerage,
+        businessCardUrl: resolveSavedCardImageUrl(showcase),
         listing: showcaseToCardListing(showcase),
-        listingTitle: showcase.title || lead?.property_viewed || 'Property',
+        listingTitle: cleanText(showcase.title) || cleanText(lead?.property_viewed) || 'Property',
         locationLabel: formatLocationLine(location),
         source: entry.source || formatLeadSource(lead),
         savedAt: entry.savedAt,

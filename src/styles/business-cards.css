@@ -1,0 +1,90 @@
+/* Buyer Business cards page (Daisy, 8 Dec 2026) — additive, scoped to .bcw.
+ * Manrope · 8px grid · type 12/14/16/20/28/40 · cream #FAF7F2 / ink #1A1A2E / border #E4DCD2.
+ * Muted text #5B5666 (6.3:1 on #FAF7F2, 6.9:1 on white). Focus ring ink 2px. */
+.bcw {
+  --bcw-bg: #FAF7F2;
+  --bcw-ink: #1A1A2E;
+  --bcw-muted: #5B5666;
+  --bcw-line: #E4DCD2;
+  --bcw-line-strong: #CFC3B4;
+  --bcw-tint: #F3EDE4;
+  --bcw-good: #1F5A3D;
+  --bcw-star: #E8A317;
+  min-height: 100%;
+  background: var(--bcw-bg);
+  /* Paint cream over the whole scroll area (the shell's <main> clips it), so short pages never show grey below. */
+  box-shadow: 0 0 0 100vmax var(--bcw-bg);
+  clip-path: inset(0 -100vmax -100vmax -100vmax);
+  color: var(--bcw-ink);
+  font-family: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+.bcw :focus-visible { outline: 2px solid var(--bcw-ink); outline-offset: 2px; border-radius: 8px; }
+
+/* Calm enter: fade + 8px rise, 240ms, 60ms stagger (capped). `backwards` so nothing stays filled. */
+@keyframes bcw-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.bcw-enter { animation: bcw-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(min(var(--i, 0), 8) * 50ms); }
+
+/* Card hover lift. */
+.bcw-card { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms; }
+@media (hover: hover) {
+  .bcw-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26, 26, 46, 0.08); border-color: var(--bcw-line-strong); }
+}
+.bcw-card[data-active='true'] { border-color: var(--bcw-ink); box-shadow: 0 0 0 1px var(--bcw-ink), 0 8px 24px rgba(26, 26, 46, 0.08); }
+
+/* Card header image: slow, tiny zoom on hover (scan stays crisp with contain). */
+.bcw-media img { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) { .bcw-card:hover .bcw-media img { transform: scale(1.02); } }
+
+/* Monogram card (fallback): ink gradient with a faint cream ring, like a printed card. */
+.bcw-mono {
+  background: linear-gradient(135deg, #1A1A2E 0%, #2A2A4A 60%, #3A3560 100%);
+  color: #FAF7F2;
+  position: relative;
+  overflow: hidden;
+}
+.bcw-mono::after {
+  content: ''; position: absolute; right: -48px; top: -48px; width: 160px; height: 160px; border-radius: 50%;
+  border: 1px solid rgba(250, 247, 242, 0.14); box-shadow: 0 0 0 24px rgba(250, 247, 242, 0.04);
+  pointer-events: none;
+}
+
+/* Stars: 36px hit area, calm pop on select. */
+.bcw-star { transition: transform 120ms ease-out, background-color 120ms ease-out; }
+.bcw-star:active { transform: scale(0.9); }
+@media (hover: hover) { .bcw-star:hover { background: var(--bcw-tint); transform: scale(1.08); } }
+@keyframes bcw-pop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.bcw-star[data-pop='true'] svg { animation: bcw-pop 220ms ease-out; }
+
+/* "Saved" tick: fades in, stays. */
+@keyframes bcw-fade { from { opacity: 0; } to { opacity: 1; } }
+.bcw-saved { animation: bcw-fade 160ms ease-out; }
+
+.bcw-shimmer { background: linear-gradient(90deg, #F3EDE4 0%, #FAF7F2 50%, #F3EDE4 100%); background-size: 200% 100%; animation: bcw-shimmer 1.4s linear infinite; }
+@keyframes bcw-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Horizontal "which card" scroller is not used; the grid below is 1 / 2 / 3 columns. */
+.bcw-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 768px) { .bcw-grid[data-view='grid'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+@media (min-width: 1280px) { .bcw-grid[data-view='grid'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* List view (md+): image left, identity + CTA, then rating and notes side by side. */
+@media (min-width: 768px) {
+  .bcw-grid[data-view='list'] .bcw-card { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+  .bcw-grid[data-view='list'] .bcw-card > button { display: block; height: 100%; border-bottom: 0; border-right: 1px solid var(--bcw-line); background: var(--bcw-tint); }
+  .bcw-grid[data-view='list'] .bcw-media { height: 100%; aspect-ratio: auto; min-height: 160px; }
+  .bcw-grid[data-view='list'] .bcw-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto auto 1fr; column-gap: 32px; row-gap: 16px;
+  }
+  .bcw-grid[data-view='list'] .bcw-id { grid-column: 1; grid-row: 1 / span 2; }
+  .bcw-grid[data-view='list'] .bcw-cta { grid-column: 1; grid-row: 3; align-self: end; margin-top: 0; }
+  .bcw-grid[data-view='list'] .bcw-rate { grid-column: 2; grid-row: 1; border-top: 0; padding-top: 0; }
+  .bcw-grid[data-view='list'] .bcw-notes { grid-column: 2; grid-row: 2 / span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bcw-enter, .bcw-saved, .bcw-shimmer, .bcw-star[data-pop='true'] svg { animation: none !important; }
+  .bcw-card, .bcw-media img, .bcw-star { transition: none !important; }
+  .bcw-card:hover, .bcw-card:hover .bcw-media img, .bcw-star:hover, .bcw-star:active { transform: none !important; }
+}

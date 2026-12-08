@@ -1,24 +1,46 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, RotateCw, MapPinned } from 'lucide-react';
 import { loadPhotorealisticTiles } from '@/lib/cesiumPlacement';
 import { applyHapstrCesiumSceneStyle } from '@/lib/cesiumMapStyle';
 import { attachAdaptiveTileQuality, prefersReducedMotion, trackTileProgress } from '@/lib/cesiumComfort';
-import MapPosterLoader from '@/components/maps/MapPosterLoader';
+import BuyerMapFallback from '@/components/buyer/BuyerMapFallback';
 
 window.CESIUM_BASE_URL = 'https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/';
 
 const CESIUM_TOKEN = import.meta.env.VITE_CESIUM_TOKEN || '';
 
+// The 3D scene is slow on cold caches and impossible without a map token / network. Never leave the
+// buyer on an endless spinner: after SLOW_MS say so, after GIVE_UP_MS show the pin-board fallback.
+const SLOW_MS = 12000;
+const GIVE_UP_MS = 25000;
+
 export default function BuyerPropertiesCesiumMap({
   properties = [],
   selectedId = null,
+  hoveredId = null,
   onSelect,
+  onHover,
 }) {
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const entityMapRef = useRef(new Map());
   const onSelectRef = useRef(onSelect);
-  const [ready, setReady] = useState(false);
+  // 'loading' | 'slow' | 'ready' | 'error'  (+ reason for the error copy: 'tiles' | 'start' | 'timeout')
+  const [status, setStatus] = useState('loading');
+  const [reason, setReason] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState(null);
+  const ready = status === 'ready';
+  const retry = useCallback(() => { setStatus('loading'); setReason(null); setProgress(null); setAttempt((n) => n + 1); }, []);
+
+  useEffect(() => {
+    const slow = setTimeout(() => setStatus((s) => (s === 'loading' ? 'slow' : s)), SLOW_MS);
+    const giveUp = setTimeout(() => {
+      setStatus((s) => (s === 'ready' || s === 'error' ? s : 'error'));
+      setReason((r) => r || 'timeout');
+    }, GIVE_UP_MS);
+    return () => { clearTimeout(slow); clearTimeout(giveUp); };
+  }, [attempt]);
 
   onSelectRef.current = onSelect;
 
@@ -77,10 +99,14 @@ export default function BuyerPropertiesCesiumMap({
       if (tiles) {
         detachQuality = attachAdaptiveTileQuality(viewer, tiles);
         detachProgress = trackTileProgress(tiles, setProgress);
+      } else {
+        // No Google / Ion tiles (usually: no map token). A bare globe is not a map, so say so.
+        setReason('tiles');
+        setStatus('error');
       }
       viewerRef.current = viewer;
       window._CesiumRef = Cesium;
-      setReady(true);
+      if (tiles) setStatus('ready');
 
       handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
       handler.setInputAction((movement) => {
@@ -93,7 +119,7 @@ export default function BuyerPropertiesCesiumMap({
 
     init().catch((err) => {
       console.warn('[BuyerPropertiesCesiumMap] init failed', err);
-      if (!cancelled) setReady(true);
+      if (!cancelled) { setReason('start'); setStatus('error'); }
     });
 
     return () => {
@@ -107,7 +133,7 @@ export default function BuyerPropertiesCesiumMap({
       }
       viewerRef.current = null;
     };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -137,16 +163,14 @@ export default function BuyerPropertiesCesiumMap({
         },
         label: {
           text: property.title || 'Property',
-          font: '12px sans-serif',
-          fillColor: Cesium.Color.WHITE,
-          outlineColor: Cesium.Color.BLACK,
-          outlineWidth: 2,
-          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          font: '700 12px Manrope, sans-serif',
+          fillColor: Cesium.Color.fromCssColorString('#1A1A2E'),
+          style: Cesium.LabelStyle.FILL,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
           pixelOffset: new Cesium.Cartesian2(0, -18),
           showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('#1a1a2e').withAlpha(0.75),
-          backgroundPadding: new Cesium.Cartesian2(8, 4),
+          backgroundColor: Cesium.Color.WHITE.withAlpha(0.94),
+          backgroundPadding: new Cesium.Cartesian2(8, 5),
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 25000),
           heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         },
@@ -185,10 +209,101 @@ export default function BuyerPropertiesCesiumMap({
     });
   }, [properties, selectedId, ready]);
 
+  // Hover sync with the list: enlarge the hovered pin (no camera move).
+  useEffect(() => {
+    entityMapRef.current.forEach((entity, id) => {
+      if (entity?.point) entity.point.pixelSize = id === selectedId ? 16 : (id === hoveredId ? 15 : 12);
+    });
+    viewerRef.current?.scene?.requestRender?.();
+  }, [hoveredId, selectedId, ready]);
+
+  // Keep the fallback mounted for a short cross-fade once the real 3D scene is ready.
+  const [fallbackMounted, setFallbackMounted] = useState(true);
+  useEffect(() => {
+    if (!ready) { setFallbackMounted(true); return undefined; }
+    const t = setTimeout(() => setFallbackMounted(false), 600);
+    return () => clearTimeout(t);
+  }, [ready]);
+  const showFallback = fallbackMounted;
+  const failed = status === 'error';
+
   return (
-    <div className="absolute inset-0 bg-[#EEF1F5]">
+    <div className="absolute inset-0 bg-[#F3EEE6]">
       <div ref={containerRef} className="absolute inset-0" />
-      <MapPosterLoader ready={ready} progress={progress} />
+
+      {showFallback && (
+        <div className={`absolute inset-0 z-10 transition-opacity duration-500 motion-reduce:duration-150 ${ready ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+          <BuyerMapFallback
+            properties={properties}
+            selectedId={selectedId}
+            hoveredId={hoveredId}
+            onSelect={onSelect}
+            onHover={onHover}
+          />
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center">
+            <div
+              role="status"
+              aria-live="polite"
+              className="pointer-events-auto w-full max-w-[420px] rounded-2xl border border-[#E4DCD2] bg-white/95 px-4 py-3 shadow-[0_8px_24px_rgba(26,26,46,0.10)] backdrop-blur"
+            >
+              {failed ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:items-start">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#1A1A2E]">
+                    <MapPinned className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-bold leading-5 text-[#1A1A2E]">The 3D view isn&rsquo;t available right now</p>
+                    <p className="mt-0.5 hidden text-[12px] leading-4 text-[#5E5A68] sm:block">
+                      {reason === 'tiles'
+                        ? 'No 3D map tiles are set up here, so you\u2019re seeing a simple map of your homes.'
+                        : 'It couldn\u2019t load, so you\u2019re seeing a simple map of your homes.'}{' '}
+                      Your list and Buyer View still work.
+                    </p>
+                    <p className="text-[12px] leading-4 text-[#5E5A68] sm:hidden">Showing a simple map of your homes instead.</p>
+                    <button
+                      type="button"
+                      onClick={retry}
+                      className="mt-2 hidden h-8 items-center gap-1.5 rounded-lg border border-[#E4DCD2] bg-white px-3 text-[12px] font-semibold text-[#1A1A2E] transition-colors hover:bg-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2 sm:inline-flex"
+                    >
+                      <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Try again
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={retry}
+                    aria-label="Try again"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E4DCD2] bg-white text-[#1A1A2E] transition-colors hover:bg-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1A2E] focus-visible:ring-offset-2 sm:hidden"
+                  >
+                    <RotateCw className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#1A1A2E] motion-reduce:animate-none" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[14px] font-semibold leading-5 text-[#1A1A2E]">
+                      {status === 'slow' ? 'Still loading 3D\u2026' : 'Preparing the 3D view\u2026'}
+                    </p>
+                    <p className="text-[12px] leading-4 text-[#5E5A68]">
+                      {status === 'slow'
+                        ? 'This is taking a while. You can keep using the list.'
+                        : 'Your homes are shown on a simple map meanwhile.'}
+                    </p>
+                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#E4DCD2]" aria-hidden="true">
+                      {Number.isFinite(progress) ? (
+                        <div className="h-full rounded-full bg-[#1A1A2E] transition-[width] duration-300" style={{ width: `${Math.round(Math.max(0.06, progress) * 100)}%` }} />
+                      ) : (
+                        <div className="bm-bar h-full w-1/3 rounded-full bg-[#1A1A2E]" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
